@@ -1,0 +1,67 @@
+// !$*UTF8*$!
+{
+	0A9D38F60B2A254900F7949D /* qPlot.app */ = {
+		isa = PBXFileReference;
+		name = qPlot.app;
+		path = dist/qPlot.app;
+		sourceTree = "<absolute>";
+	};
+	88230FFE05D9926E00FE8D22 /* Project object */ = {
+		activeBuildConfigurationName = Release;
+		activeExecutable = 88934D45061E10E600F42905 /* qPlot */;
+		activeTarget = 8823100505D9929B00FE8D22 /* qPlot */;
+		addToTargets = (
+			8823100505D9929B00FE8D22 /* qPlot */,
+		);
+		executables = (
+			88934D45061E10E600F42905 /* qPlot */,
+		);
+	};
+	8823100505D9929B00FE8D22 /* qPlot */ = {
+		activeExec = 0;
+	};
+	0A3CC2080B94A5DE00F6BA26 /* qPlot.app */ = {
+		isa = PBXFileReference;
+		explicitFileType = wrapper.application;
+		name = qPlot.app;
+		path = dist/qPlot.app;
+		sourceTree = "<absolute>";
+	};
+	88934D45061E10E600F42905 /* qPlot */ = {
+		isa = PBXExecutable;
+		activeArgIndex = 2147483647;
+		activeArgIndices = (
+		);
+		argumentStrings = (
+		);
+		autoAttachOnCrash = 1;
+		configStateDict = {
+			"PBXLSLaunchAction-0" = {
+				PBXLSLaunchAction = 0;
+				PBXLSLaunchStartAction = 1;
+				PBXLSLaunchStdioStyle = 2;
+				PBXLSLaunchStyle = 0;
+				class = PBXLSRunLaunchConfig;
+				displayName = "Executable Runner";
+				identifier = com.apple.Xcode.launch.runConfig;
+				remoteHostInfo = "";
+				startActionInfo = "";
+			};
+		};
+		customDataFormattersEnabled = 1;
+		debuggerPlugin = JavaDebugging;
+		disassemblyDisplayState = 0;
+		dylibVariantSuffix = "";
+		enableDebugStr = 1;
+		environmentEntries = (
+		);
+		executableSystemSymbolLevel = 0;
+		executableUserSymbolLevel = 0;
+		launchableReference = 0A3CC2080B94A5DE00F6BA26 /* qPlot.app */;
+		libgmallocEnabled = 0;
+		name = "qPlot";
+		sourceDirectories = (
+		);
+		startupPath = "<<ProjectDirectory>>";
+	};
+}
