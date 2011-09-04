@@ -152,29 +152,29 @@ public class MainWindow extends JFrame {
 		ResourceBundle resBundle = qPlot.RESBUNDLE;
 		
 		// Layout the main application window's user interface.
-		JLabel selectLabel = new JLabel("Select run:", JLabel.LEFT);
+		JLabel selectLabel = new JLabel(resBundle.getString("selectRunLabel"), JLabel.LEFT);
 		selectLabel.setAlignmentX(JLabel.LEFT_ALIGNMENT);
 
 		// Set up buttons.
-		JButton removeButton = new JButton( "Remove" );
+		JButton removeButton = new JButton( resBundle.getString("removeBtnText") );
 		removeButton.addActionListener( AppUtilities.getActionListenerForMethod(this, "handleRemove") );
 		removeButton.setCursor( Cursor.getPredefinedCursor( Cursor.HAND_CURSOR ) );
-		removeButton.setToolTipText( "Removes selected runs" );
+		removeButton.setToolTipText( resBundle.getString("removeBtnToolTip") );
 		
-		JButton addButton = new JButton( "Add" );
+		JButton addButton = new JButton( resBundle.getString("addBtnText") );
 		addButton.addActionListener( AppUtilities.getActionListenerForMethod(this, "handleAdd") );
 		addButton.setCursor( Cursor.getPredefinedCursor( Cursor.HAND_CURSOR ) );
-		addButton.setToolTipText( "Adds new runs from selected file" );
+		addButton.setToolTipText( resBundle.getString("addBtnToolTip") );
 		
 		JPanel addRemoveBtnPanel = new JPanel( new GridLayout( 2, 1, 15, 15 ) );
 		addRemoveBtnPanel.setBorder( new EmptyBorder( 20, 10, 20, 10 ) );
 		addRemoveBtnPanel.add( addButton );
 		addRemoveBtnPanel.add( removeButton );
 
-		JButton plotButton = new JButton( "Plot" );
+		JButton plotButton = new JButton( resBundle.getString("plotBtnText") );
 		plotButton.addActionListener( AppUtilities.getActionListenerForMethod(this, "handlePlot") );
 		plotButton.setCursor( Cursor.getPredefinedCursor( Cursor.HAND_CURSOR ) );
-		plotButton.setToolTipText( "Create a plot of the selected run" );
+		plotButton.setToolTipText( resBundle.getString("plotBtnToolTip") );
 		
 		JPanel plotBtnPanel = new JPanel( new FlowLayout( FlowLayout.CENTER, 10, 5 ) );
 		plotBtnPanel.add( plotButton );
@@ -202,7 +202,7 @@ public class MainWindow extends JFrame {
 		Font font = appName.getFont().deriveFont(Font.BOLD);
 		font = font.deriveFont(font.getSize2D()*1.2F);
 		appName.setFont(font);
-		JLabel version = new JLabel( "Version " + resBundle.getString("appVersion") );
+		JLabel version = new JLabel( resBundle.getString("version") + " " + resBundle.getString("appVersion") );
 		Box vbox = Box.createVerticalBox();
 		vbox.add( appName );
 		vbox.add( version );
@@ -210,10 +210,10 @@ public class MainWindow extends JFrame {
 		
 		// Layout this window's content pane.
 		Container cp = this.getContentPane();
-		cp.add( "North", appInfoPanel );
-		cp.add( "East", addRemoveBtnPanel );
-		cp.add( "South", plotBtnPanel );
-		cp.add( "Center", listBox );
+		cp.add( appInfoPanel, BorderLayout.NORTH );
+		cp.add( addRemoveBtnPanel, BorderLayout.EAST );
+		cp.add( plotBtnPanel, BorderLayout.SOUTH );
+		cp.add( listBox, BorderLayout.CENTER );
 		
 		
 		//  Add support for drag and drop to the run list.
@@ -478,6 +478,7 @@ public class MainWindow extends JFrame {
 		**/
 		private void handleSaveAs() {
 			if (_data.size() < 1)	return;
+			ResourceBundle resBundle = qPlot.RESBUNDLE;
 			
 			//	Set up the file name filter.
 			String extension = reader.getExtension();
@@ -485,7 +486,7 @@ public class MainWindow extends JFrame {
 
 			//	Build the directory and filename to prompt the user with.
 			String dir = app.getPreferences().getLastPath();
-			String fileName = "Untitled." + extension;
+			String fileName = resBundle.getString("untitled") + "." + extension;
 			
 			//	Replace any ":" characters with "_".
 			fileName = fileName.replace(':', '_');
@@ -499,7 +500,6 @@ public class MainWindow extends JFrame {
 			fileName += "." + extension;
 			
 			//	Ask the user to select a file for saving.
-			ResourceBundle resBundle = qPlot.RESBUNDLE;
 			File chosenFile = AppUtilities.selectFile4Save(MainWindow.this,
 									resBundle.getString("fileSaveDialog1") + " " +
 									reader.toString() + " " + resBundle.getString("fileSaveDialog2"),
@@ -543,11 +543,13 @@ public class MainWindow extends JFrame {
 				
 			} catch( IOException e ) {
 				outFile.delete();
-				JOptionPane.showMessageDialog( MainWindow.this, e.getMessage(), qPlot.RESBUNDLE.getString("ioErrorTitle"),
+				ResourceBundle resBundle = app.getResourceBundle();
+				JOptionPane.showMessageDialog( MainWindow.this, e.getMessage(), resBundle.getString("ioErrorTitle"),
 							JOptionPane.ERROR_MESSAGE );
 			} catch( ArrayIndexOutOfBoundsException e ) {
 				outFile.delete();
-				JOptionPane.showMessageDialog( MainWindow.this, e.getMessage(), qPlot.RESBUNDLE.getString("ioErrorTitle"),
+				ResourceBundle resBundle = app.getResourceBundle();
+				JOptionPane.showMessageDialog( MainWindow.this, e.getMessage(), resBundle.getString("ioErrorTitle"),
 							JOptionPane.ERROR_MESSAGE );
 			} finally {
 				//  Make sure an close the file when we are done.
@@ -616,15 +618,19 @@ public class MainWindow extends JFrame {
 			int length = selection.length;
 
 			// Create a message to display to the user.
-			StringBuffer buffer = new StringBuffer( "Are you sure you want to remove these runs?\n    " );
+			ResourceBundle resBundle = app.getResourceBundle();
+			StringBuffer buffer = new StringBuffer( "<html>" );
+			buffer.append(resBundle.getString("removeConfirmText"));
+			buffer.append("<br>");
 			for ( int i = 0; i < length; ++i ) {
 				buffer.append( selection[i].toString() );
 				if ( i < length - 1 )
 					buffer.append( ", " );
 			}
+			buffer.append("</html>");
 
 			// Ask the user for confirmation.
-			int result = JOptionPane.showConfirmDialog( this, buffer.toString(), "Warning",
+			int result = JOptionPane.showConfirmDialog( this, buffer.toString(), resBundle.getString("warningTitle"),
 			JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE );
 			if ( result == JOptionPane.YES_OPTION ) {
 
@@ -648,6 +654,7 @@ public class MainWindow extends JFrame {
 	*  plot window and displays the currently selected run's data.
 	**/
 	public void handlePlot( ActionEvent event ) {
+		ResourceBundle resBundle = app.getResourceBundle();
 		try {
 		
 			//	If only 1 case is loaded, select it automatically.
@@ -671,9 +678,10 @@ public class MainWindow extends JFrame {
 					//	Plot multitple selections in a single window.
 					PlotWindow plot = null;
 					if (_plotDefs == null)
-						plot = new PlotWindow(_data.getName() + " Plot", app, tempSet);
+						plot = new PlotWindow(_data.getName() + " " + resBundle.getString("plotText"), app, tempSet);
 					else
-						plot = new PlotDefPlotWindow(_data.getName() + " Plot", app, tempSet, _plotDefs);
+						plot = new PlotDefPlotWindow(_data.getName() + " " + resBundle.getString("plotText"),
+														app, tempSet, _plotDefs);
 					plot.setVisible(true);
 				
 				} else {
@@ -682,9 +690,10 @@ public class MainWindow extends JFrame {
 						// Create an instance of a plot window for each selected run.
 						PlotWindow plot = null;
 						if (_plotDefs == null)
-							plot = new PlotWindow( theData.getName() + " Plot", app, theData );
+							plot = new PlotWindow( theData.getName() + " " + resBundle.getString("plotText"), app, theData );
 						else
-							plot = new PlotDefPlotWindow(theData.getName() + " Plot", app, theData, _plotDefs);
+							plot = new PlotDefPlotWindow(theData.getName() + " " + resBundle.getString("plotText"),
+														app, theData, _plotDefs);
 						plot.setVisible(true);
 					}
 				}
@@ -692,8 +701,8 @@ public class MainWindow extends JFrame {
 			
         } catch (NoSuchMethodException e) {
 			e.printStackTrace();
-			AppUtilities.showException(null, "No Such Method Error",
-								"Copy the following message and e-mail it to the author:", e);
+			AppUtilities.showException(null, resBundle.getString("noSuchMethodErr"),
+								resBundle.getString("unexpectedMsg"), e);
 		}
 	}
 	
@@ -842,6 +851,7 @@ public class MainWindow extends JFrame {
 	*                     If <code>false</code>, then files with unknown types are reported to the user.
 	**/
 	private static DataSet readData(Frame parent, File theFile, boolean skipUnkown) {
+		ResourceBundle resBundle = qPlot.RESBUNDLE;
 		DataSet data = null;
 		
 		if (theFile != null) {
@@ -849,7 +859,8 @@ public class MainWindow extends JFrame {
 			FileInputStream is = null;
 			try {
 				if (!theFile.exists())
-					throw new IOException("The file \"" + theFile.getName() + "\" doesn't exist!");
+					throw new IOException(resBundle.getString("fileDoesntExistErr")
+								.replace("<FILE/>", theFile.getName()));
 				
 				//	Get a reader for the specified file.
 				DataReader reader = null;
@@ -872,17 +883,17 @@ public class MainWindow extends JFrame {
 				if (msg == null && e.getCause() != null)
 					msg = e.getCause().getMessage();
 				
-				JOptionPane.showMessageDialog( parent, msg, qPlot.RESBUNDLE.getString("ioErrorTitle"),
+				JOptionPane.showMessageDialog( parent, msg, resBundle.getString("ioErrorTitle"),
 								JOptionPane.ERROR_MESSAGE );
 				e.printStackTrace();
 				
 			} catch ( IllegalArgumentException e) {
-				JOptionPane.showMessageDialog( parent, e.getMessage(), qPlot.RESBUNDLE.getString("errorTitle"),
+				JOptionPane.showMessageDialog( parent, e.getMessage(), resBundle.getString("errorTitle"),
 								JOptionPane.ERROR_MESSAGE );
 				e.printStackTrace();
 			
 			} catch (Exception e) {
-				AppUtilities.showException(null, qPlot.RESBUNDLE.getString("unexpectedTitle"),
+				AppUtilities.showException(null, resBundle.getString("unexpectedTitle"),
 								qPlot.RESBUNDLE.getString("unexpectedMsg"), e);
 				e.printStackTrace();
 				
@@ -924,45 +935,6 @@ public class MainWindow extends JFrame {
 	**/
 	private boolean handleQuit() {
 		ResourceBundle resBundle = qPlot.RESBUNDLE;
-	
-/*		//	If there are unsaved changes, ask the user what to do.
-		if (unsavedChanges()) {
-			String msg = resBundle.getString("saveChangesMsg1") + this.getTitle() + resBundle.getString("saveChangesMsg2");
-			String[] options = {resBundle.getString("saveChangesSave"), resBundle.getString("cancel"),
-								resBundle.getString("dontSaveChanges")};
-			JOptionPane pane = new JOptionPane(msg, JOptionPane.QUESTION_MESSAGE, JOptionPane.YES_NO_CANCEL_OPTION,
-								null, options, options[0]);
-			JDialog dialog = pane.createDialog(this, "");
-			dialog.setVisible(true);
-			
-			Object selectedValue = pane.getValue();
-			if (selectedValue == null || selectedValue.equals(options[1]))
-				return true;	//	Quit was canceled, but user doesn't want to "Save...".
-			
-			if (selectedValue.equals(options[2]))	return false;	//	Quit without saving.
-			
-			//	User wants to save changes and then quit.
-			try {
-				//	Go off and actually do the save.  Catch exceptions here.
-				return doSave();
-				
-			} catch( IOException e ) {
-				msg = e.getMessage();
-				if (msg == null) {
-					Throwable cause = e.getCause();
-					if (cause != null)
-						msg = cause.getMessage();
-				}
-				JOptionPane.showMessageDialog( this, msg, resBundle.getString("ioErrorTitle"), JOptionPane.ERROR_MESSAGE );
-				return true;	//	Cancel the quit.
-				
-			} catch (Exception e) {
-				AppUtilities.showException(this, resBundle.getString("unexpectedTitle"), resBundle.getString("unexpectedMsg"), e);
-				e.printStackTrace();
-				return true;	//	Cancel the quit.
-			}
-		}
-*/			
 		return false;
 	}
 	
@@ -1002,7 +974,7 @@ public class MainWindow extends JFrame {
 			if (msg == null && e.getCause() != null)
 				msg = e.getCause().getMessage();
 			
-			JOptionPane.showMessageDialog( this, msg, qPlot.RESBUNDLE.getString("ioErrorTitle"), JOptionPane.ERROR_MESSAGE );
+			JOptionPane.showMessageDialog( this, msg, app.getResourceBundle().getString("ioErrorTitle"), JOptionPane.ERROR_MESSAGE );
 			e.printStackTrace();
 			
 		} finally {

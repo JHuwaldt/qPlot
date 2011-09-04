@@ -51,7 +51,7 @@ public class AppGUI extends MDIApplication {
 		setResourceBundle(resBundle);
 		
 		//	Set the application title.
-		setName(getResourceBundle().getString("appName"));
+		setName(resBundle.getString("appName"));
 		
 		//  Get the list of data readers that are available.
 		DataReader[] allReaders = DataReaderFactory.getAllReaders();
@@ -64,11 +64,10 @@ public class AppGUI extends MDIApplication {
 				fnFilter.addExtension( allReaders[i].getExtension() );
 				
 			//  Add any other extensions that might be encountered that we might be able to read.
-			fnFilter.addExtension( "dat" );
-			fnFilter.addExtension( "csv" );
-			fnFilter.addExtension( "tab" );
-			fnFilter.addExtension( "plot" );
-			fnFilter.addFilename("profil");
+			String fileExtensions = resBundle.getString("fileExtensions");
+			String[] tokens = fileExtensions.split(",");
+			for (String token : tokens)
+				fnFilter.addExtension( token.trim() );
 		}
 		this.setFilenameFilter(fnFilter);
 		
@@ -288,18 +287,6 @@ public class AppGUI extends MDIApplication {
 		menu = AppUtilities.buildMenu( this, resBundle.getString("editMenuText"), menuStrings );
 		menuBar.add( menu );
 		
-		//  Add a Preferencves menu item.
-/*		PreferencesJMenuItem preferences = this.getPreferencesJMenuItem();
-		preferences.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
-				app.getPreferences().showPreferenceDialog();
-			}
-		});
-		if (!preferences.isAutomaticallyPresent()) {
-			menu.addSeparator();
-			menu.add(preferences);
-		}
-*/
 		//	Create an about menu item.
 		AboutJMenuItem about = createAboutMenuItem();
 

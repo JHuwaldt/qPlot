@@ -56,8 +56,8 @@ public class qPlot implements MainApp {
 		
 	    } catch (Throwable e) {
 			e.printStackTrace();
-			AppUtilities.showException(null, "Unexpected Error",
-					"Copy the following message and e-mail it to the author:", e);
+			AppUtilities.showException(null, RESBUNDLE.getString("unexpectedTitle"),
+					RESBUNDLE.getString("unexpectedMsg"), e);
 			System.exit(0);
 	    }
 	    

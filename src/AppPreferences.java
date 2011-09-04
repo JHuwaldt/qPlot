@@ -11,6 +11,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 import java.util.Properties;
 import java.util.Locale;
+import java.util.ResourceBundle;
 import java.io.File;
 import java.io.IOException;
 import java.io.FileNotFoundException;
@@ -42,8 +43,8 @@ import jahuwaldt.swing.JButtonGroup;
 *
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
-*  @author  Joseph A. Huwaldt   Date:  September 13, 2011
-*  @version September 13, 2011
+*  @author  Joseph A. Huwaldt   Date:  September 3, 2011
+*  @version September 3, 2011
 **/
 public class AppPreferences implements Preferences {
 
@@ -78,14 +79,15 @@ public class AppPreferences implements Preferences {
 		
 		} catch (IOException e) {
 			e.printStackTrace();
-			JOptionPane.showMessageDialog( null, "<html>An error occured reading in the preference file.<br>"
-								+ "The default preferences will be used.</html>",
-								"Preference File Error", JOptionPane.ERROR_MESSAGE );
+			ResourceBundle resBundle = app.getResourceBundle();
+			JOptionPane.showMessageDialog( null, resBundle.getString("readPrefsErr"),
+								resBundle.getString("prefFileErrTitle"), JOptionPane.ERROR_MESSAGE );
 		
 		} catch (Exception e) {
 			e.printStackTrace();
-			AppUtilities.showException(null, "Preference Error",
-								"Copy the following message and e-mail it to the author:", e);
+			ResourceBundle resBundle = app.getResourceBundle();
+			AppUtilities.showException(null, resBundle.getString("prefErrTitle"),
+								resBundle.getString("unexpectedMsg"), e);
 		}
 		
 		if (app.getGUIApplication() != null) {
@@ -101,9 +103,10 @@ public class AppPreferences implements Preferences {
 						
 					} catch (IOException e) {
 						e.printStackTrace();
-						JOptionPane.showMessageDialog( null, "<html>An error occured writing out the preference file:<br>"
-									+ e.getMessage() + "</html>",
-									"Preference File Error", JOptionPane.ERROR_MESSAGE );
+						ResourceBundle resBundle = AppPreferences.this.app.getResourceBundle();
+						JOptionPane.showMessageDialog( null, resBundle.getString("writePrefsErr")
+									.replace("<FILE/>", e.getMessage()),
+									resBundle.getString("prefFileErrTitle"), JOptionPane.ERROR_MESSAGE );
 					}
 					
 					return false;

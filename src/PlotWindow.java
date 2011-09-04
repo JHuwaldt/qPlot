@@ -151,9 +151,9 @@ public class PlotWindow extends AbstractPlotWindow {
 		//	Make sure the input data set is compatible wit this plot window.
 		int compatibleFlag = checkForMultiCaseCompatibility(data);
 		if (compatibleFlag == 1)
-			throw new IllegalArgumentException("All plotted cases must have the same number of arrays.");
+			throw new IllegalArgumentException(_app.getResourceBundle().getString("inconsistantArrayLengthsErr"));
 		else if (compatibleFlag == 2)
-			throw new IllegalArgumentException("All cases must have arrays with the same names.");
+			throw new IllegalArgumentException(_app.getResourceBundle().getString("inconsistantArrayNamesErr"));
 		
 		//	Store the initially plotted parameters from each case.
 		for (DataCase aCase : data) {
@@ -759,7 +759,6 @@ public class PlotWindow extends AbstractPlotWindow {
 			renderer.setBaseShapesVisible(true);
 
 		//	Change the color for the line drawn from red to blue.
-		renderer.setSeriesPaint(0,java.awt.Color.BLUE);
 		renderer.setSeriesStroke(0, new java.awt.BasicStroke(1.2F));
 		
 		//	Make the plot use the new renderer.
