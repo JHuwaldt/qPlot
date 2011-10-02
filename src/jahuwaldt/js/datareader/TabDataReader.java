@@ -29,8 +29,6 @@ import java.util.NoSuchElementException;
 import javax.measure.quantity.*;
 import javax.measure.unit.Unit;
 import javax.measure.unit.UnitFormat;
-import javax.measure.unit.NonSI;
-
 import javolution.text.Text;
 import javolution.text.TypeFormat;
 import javolution.util.FastTable;
@@ -50,14 +48,14 @@ import jahuwaldt.swing.AppUtilities;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  May 19, 2003
-*  @version  July 7, 2011
+*  @version  October 2, 2011
 **/
 public class TabDataReader implements DataReader {
 
 	//	The default name given to DAT data sets.
 	private CharSequence _defaultSetName = "Delimited Data";
 
-	//	The delimiters to use to seperate columns in the file.
+	//	The delimiters to use to separate columns in the file.
 	//	Use space, tab, and comma as delimiters.
 	private String DELIMITERS = " \t,";
 	
@@ -67,7 +65,7 @@ public class TabDataReader implements DataReader {
 	//	Text displayed when there are no units defined for an item.
 	public static final Text NO_UNITS = Text.intern("nd");
 	
-	//  A brief description of the data read by this reaader.
+	//  A brief description of the data read by this reader.
 	private static final String DESCRIPTION = "Tab delimited arrays";
 	
 	//  The preferred file extension for files of this reader's type.
@@ -96,7 +94,7 @@ public class TabDataReader implements DataReader {
 	* zero, or a positive integer as this object is less than, equal to, or
 	* greater than the specified object.
 	**/
-	public int compareTo(Object o) {
+	public int compareTo(DataReader o) {
 		return this.toString().compareTo(o.toString());
 	}
 	
@@ -202,7 +200,7 @@ public class TabDataReader implements DataReader {
 		FastTable<Text> names = inputParameterNames(reader);
 		
 		//	Read in the optional units from the 2nd line.
-		FastTable<Unit> units = inputUnits(reader, names.size());
+		FastTable<Unit<?>> units = inputUnits(reader, names.size());
 		
 		//	Now read in the arrays of data.
 		inputDataArrays(reader, aCase, names, units);
@@ -247,7 +245,7 @@ public class TabDataReader implements DataReader {
 		//	Extract the 1st case from the data set.
 		DataCase aCase = set.get(0);
 
-		//	Extact all the array parameters.
+		//	Extract all the array parameters.
 		List<ArrayParam> arrays = aCase.getAllArrays();
 		if (arrays == null || arrays.size() < 1)
 			throw new IOException("Specified data set contains no arrays.");
@@ -256,7 +254,7 @@ public class TabDataReader implements DataReader {
 		writeArrays(writer, arrays);
 
 		//	Clean up before leaving.
-		FastTable.recycle((FastTable)arrays);
+		FastTable.recycle((FastTable<?>)arrays);
 		
 		writer.flush();
 	}
@@ -308,7 +306,7 @@ public class TabDataReader implements DataReader {
 			token = token.replace("\"", " ").trim();	//	Trim off any quote characters.
 			columns.add(token);
 			try {
-				double value = TypeFormat.parseDouble(token);
+				TypeFormat.parseDouble(token);
 				
 				//	Conversion to double did not fail, we have a number -- use default label.
 				pNames.add(Text.valueOf("Column").concat(Text.valueOf(i)));
@@ -341,10 +339,10 @@ public class TabDataReader implements DataReader {
 	*  them in a list.  The specified number of parameter units are returned or
 	*  an empty list if there are no units at all.
 	**/
-	private FastTable<Unit> inputUnits(LineNumberReader reader, int numParams) throws IOException {
+	private FastTable<Unit<?>> inputUnits(LineNumberReader reader, int numParams) throws IOException {
 	
 		//	Create a list of "no units" units.
-		FastTable<Unit> units = FastTable.newInstance();
+		FastTable<Unit<?>> units = FastTable.newInstance();
 		for (int i=0; i < numParams; ++i)
 			units.add(Dimensionless.UNIT);
 		int i=-1;
@@ -368,7 +366,7 @@ public class TabDataReader implements DataReader {
 					//	Is this "unit" actually a number?
 					if (i == 0) {
 						try {
-							double value = TypeFormat.parseDouble(unitName);
+							TypeFormat.parseDouble(unitName);
 							
 							//	If that didn't cause an exception, stop processing.
 							//	We have found numbers, not units.
@@ -383,7 +381,7 @@ public class TabDataReader implements DataReader {
 					unitName = unitName.replace("sec", "s");
 					unitName = unitName.replace("-", "*");
 					unitName = unitName.replace("deg", "\u00B0");
-					Unit unit = Unit.valueOf(unitName);
+					Unit<?> unit = Unit.valueOf(unitName);
 					units.set(i, unit);
 				}
 			}
@@ -407,7 +405,7 @@ public class TabDataReader implements DataReader {
 	*  @param  nf      The NumberFormat used to parse the numbers.
 	**/
 	private void inputDataArrays(LineNumberReader reader, DataCase aCase,
-							List<Text> names, List<Unit> units) throws IOException {
+							List<Text> names, FastTable<Unit<?>> units) throws IOException {
 
 		int numParams = names.size();
 		int lineNum = reader.getLineNumber();
@@ -523,7 +521,7 @@ public class TabDataReader implements DataReader {
 		//	Now write out the units.
 		UnitFormat fmt = UnitFormat.getUCUMInstance();
 		for (ArrayParam array : arrays) {
-			Unit units = array.getUnits();
+			Unit<?> units = array.getUnits();
 			if (units != null && !units.equals(Dimensionless.UNIT))
 				fmt.format(units, writer);
 			else

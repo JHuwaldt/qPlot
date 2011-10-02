@@ -1,7 +1,7 @@
 /*
 * FloatTable -- A table of functional values of arbitrary dimension.
 *
-* Copyright (C) 1999-2004 by Joseph A. Huwaldt
+* Copyright (C) 1999-2011 by Joseph A. Huwaldt
 * All rights reserved.
 *
 * This library is free software; you can redistribute it and/or
@@ -37,8 +37,9 @@ import java.io.Serializable;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  July 17, 1999
-*  @version   October 17, 2008
+*  @version   October 2, 2011
 **/
+@SuppressWarnings("serial")
 public class FloatTable implements Cloneable, Serializable {
 
 	/**
@@ -69,7 +70,7 @@ public class FloatTable implements Cloneable, Serializable {
 	/**
 	*  The database notes stored as one note (String) per entry.
 	**/
-	private List notes = null;
+	private List<String> notes = null;
 
 	// The following are used by the recursive iteration routine in the "lookup()" method.
 	protected transient float[] indep;
@@ -624,7 +625,7 @@ public class FloatTable implements Cloneable, Serializable {
 	**/
 	public void addNote( String note ) {
 		if ( notes == null && note != null )
-			notes = new ArrayList();
+			notes = new ArrayList<String>();
 		
 		if ( note != null )
 			notes.add( note );
@@ -639,7 +640,7 @@ public class FloatTable implements Cloneable, Serializable {
 	**/
 	public void addAllNotes( String[] noteArr ) {
 		if ( notes == null && noteArr != null )
-			notes = new ArrayList( noteArr.length+1 );
+			notes = new ArrayList<String>( noteArr.length+1 );
 		
 		if ( noteArr != null ) {
 			int numNotes = noteArr.length;
@@ -662,7 +663,7 @@ public class FloatTable implements Cloneable, Serializable {
 		if ( notes == null )
 			throw new ArrayIndexOutOfBoundsException( "There are no notes in this table." );
 		
-		String theNote = (String) notes.get( index );
+		String theNote = notes.get( index );
 		return theNote;
 	}
 
@@ -699,7 +700,7 @@ public class FloatTable implements Cloneable, Serializable {
 		if ( notes == null )
 			throw new ArrayIndexOutOfBoundsException( "There are no notes in this table." );
 		
-		String theNote = (String) notes.get( index );
+		String theNote = notes.get( index );
 		notes.remove( index );
 		return theNote;
 	}
@@ -716,6 +717,7 @@ public class FloatTable implements Cloneable, Serializable {
 	*
 	*  @return  Returns a clone of this FloatTable object.
 	**/
+	@SuppressWarnings("unchecked")
 	public Object clone() {
 		FloatTable newObject = null;
 
@@ -731,8 +733,7 @@ public class FloatTable implements Cloneable, Serializable {
 				for ( int i = 0; i < length; ++i ) {
 					int length2 = this.breakpoints[i].length;
 					newObject.breakpoints[i] = new float [ length2 ];
-					System
-					.arraycopy( this.breakpoints[i], 0,
+					System.arraycopy( this.breakpoints[i], 0,
 					newObject.breakpoints[i], 0, length2 );
 				}
 			}
@@ -748,8 +749,8 @@ public class FloatTable implements Cloneable, Serializable {
 			}
 			
 			if (notes != null) {
-				ArrayList thisNotes = (ArrayList)this.notes;
-				newObject.notes = (ArrayList)thisNotes.clone();
+				ArrayList<String> thisNotes = (ArrayList<String>)this.notes;
+				newObject.notes = (ArrayList<String>)thisNotes.clone();
 			}
 			
 			newObject.indep = null;

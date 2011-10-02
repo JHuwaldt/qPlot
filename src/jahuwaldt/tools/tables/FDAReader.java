@@ -1,7 +1,7 @@
 /*
 *   FDAReader	-- A class that can read and write FDA formatted multi-table files.
 *
-*   Copyright (C) 2000-2004 by Joseph A. Huwaldt
+*   Copyright (C) 2000-2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -22,9 +22,7 @@
 package jahuwaldt.tools.tables;
 
 import java.io.*;
-import java.util.List;
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.Date;
 import java.text.NumberFormat;
 import java.text.DecimalFormat;
@@ -38,7 +36,7 @@ import java.text.DateFormat;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  April 3, 2000
-*  @version   May 3, 2005
+*  @version   October 2, 2011
 **/
 public class FDAReader implements FTableReader {
 
@@ -151,8 +149,7 @@ public class FDAReader implements FTableReader {
 		
 		// Loop over all the tables in the collection and write them out
 		// to the same file.
-		for (Iterator i=tables.iterator(); i.hasNext(); ) {
-			FloatTable table = (FloatTable)i.next();
+		for (FloatTable table : tables ) {
 			writeFDATable( writer, table );
 		}
 		
@@ -202,7 +199,7 @@ public class FDAReader implements FTableReader {
 		tokenizer.eolIsSignificant( false );
 		
 		// Create a vector to temporarily hold the names read in from the file.
-		List names = new ArrayList();
+		ArrayList<String> names = new ArrayList<String>();
 		
 		// *** Read in the FDA file header.
 		
@@ -225,11 +222,11 @@ public class FDAReader implements FTableReader {
 		
 		// Start filling in some variables.
 		int numDims = names.size() - 1;
-		String tblName = (String) names.get( 0 );
+		String tblName = names.get( 0 );
 		String[] indepNames = new String [ numDims ];
 		i = 0;
 		for ( int j = numDims - 1; j >= 0; --j ) {
-			indepNames[i] = (String) names.get( j + 1 );
+			indepNames[i] = names.get( j + 1 );
 			++i;
 		}
 		names = null;

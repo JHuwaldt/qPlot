@@ -1,7 +1,7 @@
 /*
 *   OTISTableReader -- A class that can read and write OTIS table (*.itd or *.dat) multi-table files.
 *
-*   Copyright (C) 2008 by Joseph A. Huwaldt
+*   Copyright (C) 2008-2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -23,13 +23,9 @@ package jahuwaldt.tools.tables;
 
 import java.io.*;
 import java.util.StringTokenizer;
-import java.util.Date;
 import java.text.NumberFormat;
 import java.text.DecimalFormat;
-import java.text.DateFormat;
 import java.text.ParseException;
-
-import jahuwaldt.tools.math.MathTools;
 
 
 /**
@@ -42,7 +38,7 @@ import jahuwaldt.tools.math.MathTools;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  January 10, 2008
-*  @version   January 10, 2008
+*  @version   October 2, 2011
 **/
 public class OTISTableReader implements FTableReader {
 
@@ -350,29 +346,6 @@ public class OTISTableReader implements FTableReader {
 			aLine = reader.readLine();
 		
 		return aLine;
-	}
-	
-	
-	/**
-	*  Format a number for output to a table file.
-	*  This method formats the given number using the supplied
-	*  NumberFormat object.  It then adds spaces to the start
-	*  of the formatted number until the string reaches the
-	*  specified length.
-	*
-	*  @param  size   The overall length of the formatted number including
-	*                 the decimal point, minus sign, "E" notation, etc.
-	*  @param  nf     The NumberFormat to use when formatting this number.
-	*  @param  number The number to be formatted.
-	**/
-	private static String formatNumber( int size, NumberFormat nf, double number ) {
-	    //  Remove a bunch of extraneous digits from the float's converted to doubles
-	    //  by rounding them properly.
-	    number = MathTools.roundToPlace(number, -8);
-	    
-		StringBuffer buffer = new StringBuffer( nf.format( number ) );
-		TRUtils.addSpaces( size, buffer );
-		return buffer.toString();
 	}
 
 }

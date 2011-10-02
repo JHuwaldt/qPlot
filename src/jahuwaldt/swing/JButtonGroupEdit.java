@@ -28,8 +28,9 @@ import javax.swing.undo.CannotRedoException;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: June 6, 2008
-*  @version June 26, 2008
+*  @version October 2, 2011
 **/
+@SuppressWarnings("serial")
 public class JButtonGroupEdit extends AbstractUndoableEdit {
 
 	private JButtonGroup btnGroup;

@@ -1,7 +1,7 @@
 /*
 *   DataReader  -- Interface for classes that read and write data files.
 *
-*   Copyright (C) 2003-2010 by Joseph A. Huwaldt
+*   Copyright (C) 2003-2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -38,9 +38,9 @@ import java.util.List;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  March 6, 2003
-*  @version   February 25, 2010
+*  @version   October 2, 2011
 **/
-public interface DataReader extends Comparable {
+public interface DataReader extends Comparable<DataReader> {
 
 	/**
 	*  Constant indicating that a reader can not read a specified file stream.

@@ -12,7 +12,6 @@ import com.centerkey.utils.BareBonesBrowserLaunch;
 
 import net.roydesign.app.QuitJMenuItem;
 import net.roydesign.app.AboutJMenuItem;
-import net.roydesign.app.PreferencesJMenuItem;
 import net.roydesign.ui.StandardMacAboutFrame;
 
 import jahuwaldt.io.ExtFilenameFilter;
@@ -29,7 +28,7 @@ import jahuwaldt.js.datareader.DataReaderFactory;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: September 3, 2011
-*  @version September 3, 2011
+*  @version October 2, 2011
 **/
 public class AppGUI extends MDIApplication {
 
@@ -113,11 +112,11 @@ public class AppGUI extends MDIApplication {
 	
 		try {
 			String dir = app.getPreferences().getLastPath();
-			File theFile = MainWindow.selectFile(null, FileDialog.LOAD, getFilenameFilter(), dir,
-										getResourceBundle().getString("fileDialogLoad"));
+			File theFile = AppUtilities.selectFile(null, FileDialog.LOAD, getResourceBundle().getString("fileDialogLoad"),
+								dir, null, getFilenameFilter() );
 			if (theFile == null)	return;		//	User canceled.
 			
-			ArrayList<File> fileList = new ArrayList();
+			ArrayList<File> fileList = new ArrayList<File>();
 			fileList.add(theFile);
 			MainWindow.newWindowFromDataFile(app, null, fileList, false, null);
 			
@@ -254,7 +253,7 @@ public class AppGUI extends MDIApplication {
 				handleQuit(e);
 			}
 		});
-		if (!quit.isAutomaticallyPresent()) {
+		if (!QuitJMenuItem.isAutomaticallyPresent()) {
 			menu.addSeparator();
 			menu.add(quit);
 		}
@@ -291,7 +290,7 @@ public class AppGUI extends MDIApplication {
 		AboutJMenuItem about = createAboutMenuItem();
 
 		//	Create a "Help" menu for non-MacOS platforms.
-		if (!about.isAutomaticallyPresent()) {
+		if (!AboutJMenuItem.isAutomaticallyPresent()) {
 			//	Create Help menu.
 			menu = new JMenu(resBundle.getString("helpMenuText"));
 			menuBar.add(menu);

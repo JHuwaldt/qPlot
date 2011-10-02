@@ -1,7 +1,7 @@
 /*
 *   ScalarParam  -- A parameter that contains a single scalar value.
 *
-*   Copyright (C) 2003-2009 by Joseph A. Huwaldt
+*   Copyright (C) 2003-2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -23,8 +23,6 @@ package jahuwaldt.js.datareader;
 
 import javax.measure.unit.Unit;
 import javax.measure.converter.ConversionException;
-import javax.measure.converter.UnitConverter;
-
 import javolution.context.ObjectFactory;
 import javolution.text.Text;
 
@@ -37,8 +35,9 @@ import jahuwaldt.js.param.Parameter;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  March 5, 2003
-*  @version   March 17, 2009
+*  @version   October 2, 2011
 **/
+@SuppressWarnings("serial")
 public class ScalarParam extends UnitParameter {
 
 	//	The value of the parameter in current units.
@@ -56,7 +55,6 @@ public class ScalarParam extends UnitParameter {
 	*
 	*  @param  name    The name to be assigned to this parameter (may not be <code>null</code>).
 	**/
-	@SuppressWarnings("unchecked")
 	public static ScalarParam newInstance(CharSequence name) {
 		ScalarParam o = FACTORY.object();
 		try {
@@ -68,7 +66,6 @@ public class ScalarParam extends UnitParameter {
 		return o;
 	}
 
-	@SuppressWarnings("unchecked")
 	private static final ObjectFactory<ScalarParam> FACTORY = new ObjectFactory<ScalarParam>() {
 		@Override
 		protected ScalarParam create() {
@@ -104,7 +101,7 @@ public class ScalarParam extends UnitParameter {
 	*  Returns a scalar with the specified name, value and units
 	*  (units may be <code>null</code> for no units).
 	**/
-	public static ScalarParam valueOf(CharSequence name, Unit units, double value) {
+	public static ScalarParam valueOf(CharSequence name, Unit<?> units, double value) {
 		
 		ScalarParam param = ScalarParam.newInstance(name);
 		param.changeUnits(units);
@@ -118,8 +115,8 @@ public class ScalarParam extends UnitParameter {
 	*  <strong>while converting</strong> any values associated with this parameter
 	*  to the new units.
 	**/
-	public void setUnits(Unit units) throws ConversionException {
-		Unit oldUnits = getUnits();
+	public void setUnits(Unit<?> units) throws ConversionException {
+		Unit<?> oldUnits = getUnits();
 		super.setUnits(units);
 
 		//	Convert the value from the old units to the new units.
@@ -218,7 +215,7 @@ public class ScalarParam extends UnitParameter {
 	*  consists of the parameter's name, value and unit.
 	**/
 	public Text toText() {
-		Parameter param = Parameter.valueOf(_value, getUnits());
+		Parameter<?> param = Parameter.valueOf(_value, getUnits());
 		return param.toText();
 	}
 

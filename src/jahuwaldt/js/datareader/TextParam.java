@@ -1,7 +1,7 @@
 /*
 *   TextParam  -- A parameter that contains a single text string.
 *
-*   Copyright (C) 2003-2009 by Joseph A. Huwaldt
+*   Copyright (C) 2003-2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -32,8 +32,9 @@ import javolution.text.TextBuilder;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  March 5, 2003
-*  @version   March 17, 2009
+*  @version   October 2, 2011
 **/
+@SuppressWarnings("serial")
 public class TextParam extends DataParam {
 
 	//	The text held by this parameter.
@@ -51,7 +52,6 @@ public class TextParam extends DataParam {
 	*
 	*  @param  name    The name to be assigned to this parameter (may not be <code>null</code>).
 	**/
-	@SuppressWarnings("unchecked")
 	public static TextParam newInstance(CharSequence name) {
 		TextParam o = FACTORY.object();
 		try {
@@ -63,7 +63,6 @@ public class TextParam extends DataParam {
 		return o;
 	}
 
-	@SuppressWarnings("unchecked")
 	private static final ObjectFactory<TextParam> FACTORY = new ObjectFactory<TextParam>() {
 		@Override
 		protected TextParam create() {

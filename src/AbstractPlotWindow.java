@@ -1,52 +1,44 @@
 
+import jahuwaldt.io.ExtFilenameFilter;
+import jahuwaldt.swing.AppUtilities;
+import jahuwaldt.swing.ImageSelection;
+import jahuwaldt.swing.MainApp;
+
 import java.awt.Dimension;
-import java.awt.GridLayout;
-import java.awt.BorderLayout;
-import java.awt.SystemColor;
-import java.awt.Container;
-import java.awt.FileDialog;
-import java.awt.Toolkit;
 import java.awt.Image;
-import java.awt.print.PrinterJob;
-import java.awt.print.PageFormat;
-import java.awt.print.PrinterException;
+import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.WindowEvent;
-import javax.swing.*;
-import javax.swing.event.ListSelectionListener;
-import javax.swing.event.ListSelectionEvent;
-import javax.swing.text.*;
-import java.text.NumberFormat;
-import java.text.DecimalFormat;
-import java.util.List;
+import java.awt.print.PageFormat;
+import java.awt.print.PrinterException;
+import java.awt.print.PrinterJob;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.io.OutputStreamWriter;
+import java.io.Writer;
 import java.util.ResourceBundle;
-import java.io.*;
 
-import net.roydesign.app.QuitJMenuItem;
+import javax.swing.JFrame;
+import javax.swing.JMenu;
+import javax.swing.JMenuBar;
+import javax.swing.JMenuItem;
+import javax.swing.JOptionPane;
+import javax.swing.JPopupMenu;
+import javax.swing.WindowConstants;
+
 import net.roydesign.app.AboutJMenuItem;
+import net.roydesign.app.QuitJMenuItem;
 
-import org.jfree.chart.JFreeChart;
-import org.jfree.chart.ChartUtilities;
-import org.jfree.chart.ChartFactory;
-import org.jfree.chart.ChartPanel;
-import org.jfree.chart.title.LegendTitle;
-import org.jfree.data.xy.XYSeries;
-import org.jfree.data.xy.XYSeriesCollection;
-import org.jfree.chart.plot.XYPlot;
-import org.jfree.chart.renderer.xy.StandardXYItemRenderer;
-import org.jfree.chart.plot.PlotOrientation;
-
-import org.w3c.dom.DOMImplementation;
-import org.apache.batik.dom.svg.SVGDOMImplementation;
 import org.apache.batik.dom.GenericDOMImplementation;
+import org.apache.batik.dom.svg.SVGDOMImplementation;
 import org.apache.batik.svggen.SVGGraphics2D;
-
-import jahuwaldt.swing.AppUtilities;
-import jahuwaldt.swing.MainApp;
-import jahuwaldt.swing.ImageSelection;
-import jahuwaldt.io.ExtFilenameFilter;
-import jahuwaldt.tools.tables.*;
+import org.jfree.chart.ChartPanel;
+import org.jfree.chart.ChartUtilities;
+import org.jfree.chart.JFreeChart;
+import org.w3c.dom.DOMImplementation;
 
 
 /**
@@ -55,21 +47,14 @@ import jahuwaldt.tools.tables.*;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  September 3, 2011
-*  @version   September 3, 2011
+*  @version   October 2, 2011
 **/
+@SuppressWarnings("serial")
 public abstract class AbstractPlotWindow extends JFrame {
 
-	private static final short	fWidth = 1000;					//	Application frame width & height.
-	private static final short	fHeight = 700;
+	private static final short	fWidth = 1020;					//	Application frame width & height.
+	private static final short	fHeight = 640;
 
-	//  Menu items for the Edit menu.
-	private static final int kEditMenu = 1;
-	private static final int kUndoItem = 0;
-	private static final int kRedoItem = 1;
-	private static final int kCutItem = 3;
-	private static final int kCopyItem = 4;
-	private static final int kPasteItem = 5;
-	
 	/**
 	*  Reference to the main application class.
 	**/
@@ -100,7 +85,7 @@ public abstract class AbstractPlotWindow extends JFrame {
 		_app.getGUIApplication().addWindow(this);
 		_dataName = dataName;
 		
-		ResourceBundle resBundle = _app.getResourceBundle();
+		_app.getResourceBundle();
 		
 		setResizable( true );
 		setSize(fWidth, fHeight);
@@ -203,7 +188,7 @@ public abstract class AbstractPlotWindow extends JFrame {
 				_app.getGUIApplication().handleQuit(e);
 			}
 		});
-		if (!quit.isAutomaticallyPresent()) {
+		if (!QuitJMenuItem.isAutomaticallyPresent()) {
 			menu.addSeparator();
 			menu.add(quit);
 		}
@@ -242,7 +227,7 @@ public abstract class AbstractPlotWindow extends JFrame {
 		AboutJMenuItem about = _app.getGUIApplication().createAboutMenuItem();
 		
 		//	Create a "Help" menu for non-MacOS platforms.
-		if (!about.isAutomaticallyPresent()) {
+		if (!AboutJMenuItem.isAutomaticallyPresent()) {
 			//	Create Help menu.
 			menu = new JMenu(resBundle.getString("helpMenuText"));
 			menuBar.add(menu);

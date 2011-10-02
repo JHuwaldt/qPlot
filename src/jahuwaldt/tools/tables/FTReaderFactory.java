@@ -1,7 +1,7 @@
 /*
 *   FReaderFactory	-- A factory object that returns FTableReader objects.
 *
-*   Copyright (C) 2003-2004 by Joseph A. Huwaldt
+*   Copyright (C) 2003-2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -24,13 +24,9 @@ package jahuwaldt.tools.tables;
 import java.io.*;
 import java.net.URL;
 import java.util.Arrays;
-import java.util.Comparator;
-import java.util.List;
 import java.util.ArrayList;
-import java.util.Set;
 import java.util.HashSet;
 import java.util.Enumeration;
-import java.util.Iterator;
 import java.util.Properties;
 import javax.swing.JOptionPane;
 
@@ -47,7 +43,7 @@ import jahuwaldt.util.ToStringComparator;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  April 3, 2000
-*  @version   July 30, 2005
+*  @version   October 2, 2011
 **/
 public final class FTReaderFactory {
 
@@ -55,7 +51,7 @@ public final class FTReaderFactory {
     private static final boolean DEBUG = true;
 
     /**
-	* All classloader resources with this name ("FTableReader.properties") are loaded
+	* All class loader resources with this name ("FTableReader.properties") are loaded
 	* as .properties definitions and merged together to create a global list of
 	* reader handler mappings.
 	**/
@@ -99,7 +95,7 @@ public final class FTReaderFactory {
 		if (allReaders == null || allReaders.length < 1)
 			throw new IOException("There are no readers available at all.");
 		
-		ArrayList list = new ArrayList();
+		ArrayList<FTableReader> list = new ArrayList<FTableReader>();
 		BufferedInputStream input = null;
 		
 		try {
@@ -140,7 +136,7 @@ public final class FTReaderFactory {
 		//  If there is only one reader in the list, try and use it.
 		FTableReader selectedReader = null;
 		if (list.size() == 1)
-			selectedReader = (FTableReader)list.get(0);
+			selectedReader = list.get(0);
 			
 		else {
 			//  Ask the user to select which reader they want to try and use.
@@ -169,7 +165,7 @@ public final class FTReaderFactory {
 		if (allReaders == null || allReaders.length < 1)
 			throw new IOException("There are no readers available at all.");
 		
-		ArrayList list = new ArrayList();
+		ArrayList<FTableReader> list = new ArrayList<FTableReader>();
 		BufferedInputStream input = null;
 		
 		try {
@@ -216,7 +212,7 @@ public final class FTReaderFactory {
 		//  If there is only one reader in the list, try and use it.
 		FTableReader selectedReader = null;
 		if (list.size() == 1)
-			selectedReader = (FTableReader)list.get(0);
+			selectedReader = list.get(0);
 			
 		else {
 			//  Ask the user to select which reader they want to try and use.
@@ -245,14 +241,14 @@ public final class FTReaderFactory {
      * 'resourceName' as seen by 'loader'. Null 'loader' is equivalent to the
      * application loader.
      */
-    private static FTableReader[] loadResourceList(final String resourceName, ClassLoader loader) {
+	private static FTableReader[] loadResourceList(final String resourceName, ClassLoader loader) {
         if (loader == null) loader = ClassLoader.getSystemClassLoader();
         
-        final Set result = new HashSet();
+        final HashSet<FTableReader> result = new HashSet<FTableReader>();
         
         try {
             // NOTE: using getResources() here
-            final Enumeration resources = loader.getResources(resourceName);
+            final Enumeration<URL> resources = loader.getResources(resourceName);
             
             if (resources != null) {
                 // merge all mappings in 'resources':
@@ -279,11 +275,11 @@ public final class FTReaderFactory {
                     
                     // load all readers specified in 'mapping':
                      
-                    for (Enumeration keys = mapping.propertyNames(); keys.hasMoreElements (); ) {
+                    for (Enumeration<?> keys = mapping.propertyNames(); keys.hasMoreElements (); ) {
                         final String format = (String) keys.nextElement();
                         final String implClassName = mapping.getProperty(format);
                         
-                        result.add(loadResource(implClassName, loader));
+                        result.add((FTableReader) loadResource(implClassName, loader));
                     }
                 }
             }
@@ -293,10 +289,10 @@ public final class FTReaderFactory {
         }
         
 		//  Convert result Set to an array.
-		FTableReader[] resultArr = (FTableReader[])result.toArray(new FTableReader[result.size()]);
+		FTableReader[] resultArr = (FTableReader[])result.toArray();
 		
 		//  Sort the array using the specified comparator.
-		Arrays.sort(resultArr, new ToStringComparator());
+		Arrays.sort(resultArr, new ToStringComparator<FTableReader>());
 		
 		//  Output the sorted array.
         return resultArr;  
@@ -304,14 +300,14 @@ public final class FTReaderFactory {
 
     /*
      * Loads and initializes a single resource for a given format name via a
-     * given classloader. For simplicity, all errors are converted to
+     * given class loader. For simplicity, all errors are converted to
      * RuntimeExceptions.
      */    
     private static Object loadResource(final String className, final ClassLoader loader) {
         if (className == null) throw new IllegalArgumentException ("null input: className");
         if (loader == null) throw new IllegalArgumentException ("null input: loader");
         
-        final Class cls;
+        final Class<?> cls;
         final Object reader;
         try {
             cls = Class.forName(className, true, loader);
@@ -330,7 +326,7 @@ public final class FTReaderFactory {
     }
     
     /**
-     * This method decides on which classloader is to be used by all resource/class
+     * This method decides on which class loader is to be used by all resource/class
      * loading in this class. At the very least you should use the current thread's
      * context loader. A better strategy would be to use techniques shown in
      * http://www.javaworld.com/javaworld/javaqa/2003-06/01-qa-0606-load.html 

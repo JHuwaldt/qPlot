@@ -23,7 +23,6 @@ package jahuwaldt.js.datareader;
 import java.awt.Frame;
 import java.awt.event.ActionEvent;
 import java.util.List;
-import java.util.ArrayList;
 
 
 /**
@@ -33,8 +32,9 @@ import java.util.ArrayList;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  May 7, 2003
-*  @version   March 31, 2011
+*  @version   October 2, 2011
 **/
+@SuppressWarnings("serial")
 public class SelectParamsDialog extends SelectCasesDialog {
 
 	//	A list of column names to display above the table.

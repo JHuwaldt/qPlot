@@ -1,7 +1,7 @@
 /*
 *   DataElement  -- Defines the interface in common to all data elements..
 *
-*   Copyright (C) 2003-2009 by Joseph A. Huwaldt
+*   Copyright (C) 2003-2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -31,9 +31,9 @@ import javolution.xml.XMLSerializable;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author Joseph A. Huwaldt    Date:  March 5, 2003
-*  @version March 16, 2009
+*  @version October 2, 2011
 **/
-public interface DataElement extends Realtime, XMLSerializable, Comparable {
+public interface DataElement extends Realtime, XMLSerializable, Comparable<DataElement> {
 
 	/**
 	*  Return the name of this data element.

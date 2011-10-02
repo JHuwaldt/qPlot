@@ -15,12 +15,9 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import javax.swing.AbstractListModel;
-import javax.swing.DefaultListModel;
 import javax.swing.ListModel;
-import javax.swing.event.EventListenerList;
 import javax.swing.event.ListDataEvent;
 import javax.swing.event.ListDataListener;
-import java.text.Collator;
 
 /**
  * SortedListModel decorates an unsorted ListModel to provide
@@ -28,11 +25,13 @@ import java.text.Collator;
  * already have. Place the SortedListModel into a JList, for example, to provide
  * a sorted view of your underlying model.
  *
+ * <p> Modified by:  Joseph A. Huwaldt </p>
+ *
  * @author John O'Conner
+ * @version October 2, 2011
  */
+@SuppressWarnings("serial")
 public class SortedListModel extends AbstractListModel {
-    
-    private SortedListModel() {}
     
     /**
      * Create a SortedListModel from an existing model
@@ -65,7 +64,7 @@ public class SortedListModel extends AbstractListModel {
      *@param comp
      *
      */
-    public SortedListModel(ListModel model, SortOrder sortOrder, Comparator comp) {
+    public SortedListModel(ListModel model, SortOrder sortOrder, Comparator<Object> comp) {
         unsortedModel = model;
         unsortedModel.addListDataListener(new ListDataListener() {
             public void intervalAdded(ListDataEvent e) {
@@ -198,7 +197,8 @@ public class SortedListModel extends AbstractListModel {
         }
     }
     
-    public void setComparator(Comparator comp) {
+    @SuppressWarnings("unchecked")
+	public void setComparator(Comparator<Object> comp) {
         if (comp == null) {
             sortOrder = SortOrder.UNORDERED;
             comparator = Collator.getInstance();
@@ -214,7 +214,8 @@ public class SortedListModel extends AbstractListModel {
      * Change the sort order of the model at runtime
      * @param sortOrder
      */
-    public void setSortOrder(SortOrder sortOrder) {
+    @SuppressWarnings("unchecked")
+	public void setSortOrder(SortOrder sortOrder) {
         if (this.sortOrder != sortOrder) {
             this.sortOrder = sortOrder;
             if (sortOrder == SortOrder.UNORDERED) {
@@ -302,7 +303,8 @@ public class SortedListModel extends AbstractListModel {
      * unsorted model. Let any listeners know about changes. Since I don't
      * track specific changes, sort everywhere and redisplay all items.
      */
-    private void unsortedContentsChanged(ListDataEvent e) {
+    @SuppressWarnings("unchecked")
+	private void unsortedContentsChanged(ListDataEvent e) {
         Collections.sort(sortedModel);
         fireContentsChanged(ListDataEvent.CONTENTS_CHANGED, 0, sortedModel.size()-1);
     }
@@ -311,7 +313,8 @@ public class SortedListModel extends AbstractListModel {
      * Internal helper method to find the insertion point for a new 
      * entry in the sorted model.
      */
-    private int findInsertionPoint(SortedListEntry entry) {
+    @SuppressWarnings({ "unchecked", "rawtypes" })
+	private int findInsertionPoint(SortedListEntry entry) {
         int insertionPoint = sortedModel.size();
         if (sortOrder != SortOrder.UNORDERED)  {
             insertionPoint = Collections.binarySearch((List)sortedModel, entry);
@@ -324,7 +327,7 @@ public class SortedListModel extends AbstractListModel {
     
     private List<SortedListEntry> sortedModel;
     private ListModel unsortedModel;
-    private Comparator comparator;
+    private Comparator<Object> comparator;
     private SortOrder sortOrder;
     
     public enum SortOrder {
@@ -333,11 +336,8 @@ public class SortedListModel extends AbstractListModel {
         DESCENDING;
     }
     
-    class SortedListEntry  implements Comparable {
-        private SortedListEntry() {
-            
-        }
-        
+    @SuppressWarnings("rawtypes")
+	class SortedListEntry  implements Comparable {
         public SortedListEntry(int index) {
             this.index = index;
         }

@@ -65,10 +65,15 @@ import javax.realtime.MemoryArea;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: November 15, 2008
-*  @version August 9, 2011
+*  @version October 2, 2011
 **/
 public final class Parameter<Q extends Quantity> implements
 		Measurable<Q>, Field<Parameter<Q>>, ValueType, Realtime, XMLSerializable {
+
+	/**
+	 * Serial ID for this class.
+	 */
+	private static final long serialVersionUID = -7209871188244228767L;
 
 	/**
 	*  The resource bundle for this package.
@@ -268,7 +273,7 @@ public final class Parameter<Q extends Quantity> implements
 			return (Parameter<R>) this;
 		UnitConverter cvtr = Parameter.converterOf(_unit, unit);
 		if (cvtr == UnitConverter.IDENTITY) { // No conversion necessary.
-			Parameter result = Parameter.copyOf(this);
+			Parameter<R> result = (Parameter<R>) Parameter.copyOf(this);
 			result._unit = unit;
 			return result;
 		}
@@ -291,7 +296,9 @@ public final class Parameter<Q extends Quantity> implements
  	* 		does not have a public static field named "UNIT" holding the 
  	* 		standard unit for the quantity.
  	*/
+	@SuppressWarnings("unchecked")
 	public final <T extends Quantity> Parameter<T> asType(Class<T> type) throws ClassCastException {
+		@SuppressWarnings("unused")
 		Unit<T> u = _unit.asType(type);	//	If no exception is thrown, the cast is valid.
 		return (Parameter<T>)this;
 	}
@@ -315,9 +322,8 @@ public final class Parameter<Q extends Quantity> implements
  	* @throws ConversionException if the current model does not allows for
  	* 		these quantities to be added.
  	*/
-	@SuppressWarnings("unchecked")
-	public Parameter<Q> plus(Parameter that) throws ConversionException {
-		final Parameter thatToUnit = that.to(_unit);
+	public Parameter<Q> plus(Parameter<Q> that) throws ConversionException {
+		final Parameter<Q> thatToUnit = that.to(_unit);
 		Parameter<Q> m = Parameter.newInstance(_unit);
 		double value = this._value + thatToUnit._value;
 		m._value = value;
@@ -332,9 +338,8 @@ public final class Parameter<Q extends Quantity> implements
  	* @throws ConversionException if the current model does not allows for
  	* 		these quantities to be subtracted.
  	*/
-	@SuppressWarnings("unchecked")
-	public Parameter<Q> minus(Parameter that) throws ConversionException {
-		final Parameter thatToUnit = that.to(_unit);
+	public Parameter<Q> minus(Parameter<? extends Q> that) throws ConversionException {
+		final Parameter<Q> thatToUnit = that.to(_unit);
 		Parameter<Q> m = Parameter.newInstance(_unit);
 		double value = this._value - thatToUnit._value;
 		m._value = value;
@@ -361,8 +366,8 @@ public final class Parameter<Q extends Quantity> implements
  	* @param  that the measure multiplier.
  	* @return <code>this · that</code>.
  	*/
-	@SuppressWarnings("unchecked")
-	public Parameter<? extends Quantity> times(Parameter that) {
+	@SuppressWarnings({ "unchecked", "rawtypes" })
+	public Parameter times(Parameter that) {
 		Unit unit = Parameter.productOf(this._unit, that._unit);
 		Parameter m = Parameter.newInstance(unit);
 		double value = _value * that._value;
@@ -487,7 +492,6 @@ public final class Parameter<Q extends Quantity> implements
  	* @throws ConversionException if the current model does not allows for
  	* 		these measure to be compared.
  	*/
-	@SuppressWarnings("unchecked")
 	public int compareTo(Measurable<Q> that) {
 		double thatValue = that.doubleValue(_unit);
 		return Double.compare(_value, thatValue);
@@ -893,11 +897,11 @@ public final class Parameter<Q extends Quantity> implements
  	* Holds the default XML representation for measures.
  	* This representation consists of a <code>value</code>, 
  	* and an <code>unit</code>.
- 	* The unit attribute determinates the measurement type. For example:<pre>
+ 	* The unit attribute determines the measurement type. For example:<pre>
  	* &lt;Parameter value="12" unit="µA"/&gt;</pre>
  	* represents an electric current measurement.
  	*/
-	@SuppressWarnings("unchecked")
+	@SuppressWarnings({ "rawtypes" })
 	protected static final XMLFormat<Parameter> XML = new XMLFormat<Parameter>(
 			Parameter.class) {
 		
@@ -935,14 +939,14 @@ public final class Parameter<Q extends Quantity> implements
 	}
 
 	@SuppressWarnings("unchecked")
-	private static <Q extends Quantity> Parameter<Q> copyOf(Parameter original) {
+	private static <Q extends Quantity> Parameter<Q> copyOf(Parameter<Q> original) {
 		Parameter<Q> measure = FACTORY.object();
 		measure._value = original._value;
 		measure._unit = original._unit;
 		return measure;
 	}
 
-	@SuppressWarnings("unchecked")
+	@SuppressWarnings({ "rawtypes" })
 	private static final ObjectFactory<Parameter> FACTORY = new ObjectFactory<Parameter>() {
 
 		@Override
@@ -956,6 +960,7 @@ public final class Parameter<Q extends Quantity> implements
 	/**
 	*  Testing code for this class.
 	**/
+	@SuppressWarnings("unchecked")
 	public static void main (String args[]) {
 		// insert code here...
 		System.out.println("Testing Parameter:  test = result [correct result]");
@@ -997,7 +1002,7 @@ public final class Parameter<Q extends Quantity> implements
 		System.out.println("  p3.isGreaterThan(p1) = " + p3.isGreaterThan(p1) + " [false]");
 		System.out.println("  p3.isLargerThan(p1)  = " + p3.isLargerThan(p1) + " [true]");
 		
-		Parameter a1 = Parameter.valueOf("2.5 ft^2");
+		Parameter<?> a1 = Parameter.valueOf("2.5 ft^2");
 		System.out.println("Parameter.valueOf(\"2.5 ft^2\") = " + a1);
 		
 	}

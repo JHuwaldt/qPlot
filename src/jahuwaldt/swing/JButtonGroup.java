@@ -14,17 +14,19 @@
 package jahuwaldt.swing;
 
 import java.util.*;
+
 import javax.swing.*;
 
 
 /** Extends <code>javax.swing.ButtonGroup</code> to provide methods that allow working with button references instead of button models.
  *
- *  Modified by Joseph A. Huwaldt, Date:  July 21, 2008
+ *  Modified by Joseph A. Huwaldt, Date:  October 2, 2011
  *
  *	@author Daniel Tofan
  *	@version 1.0	April 2003
  *	@see ButtonGroup
  */
+@SuppressWarnings("serial")
 public class JButtonGroup extends ButtonGroup
 	{
 		/**
@@ -144,12 +146,9 @@ public class JButtonGroup extends ButtonGroup
 		 */
 		public AbstractButton getButton(ButtonModel model)
 			{
-				Iterator it = buttons.iterator();
-				while (it.hasNext())
-					{
-						AbstractButton ab = (AbstractButton)it.next();
-						if (ab.getModel() == model) return ab;
-					}
+				for (AbstractButton ab : buttons) {
+					if (ab.getModel() == model) return ab;
+				}
 				return null;
 			}
 
@@ -186,7 +185,7 @@ public class JButtonGroup extends ButtonGroup
 		 *	Returns the buttons in the group as a <code>List</code>
 		 *	@return a <code>List</code> containing the buttons in the group, in the order they were added to the group
 		 */
-		public List getButtons()
+		public List<AbstractButton> getButtons()
 			{
 				return Collections.unmodifiableList(buttons);
 			}
@@ -204,10 +203,8 @@ public class JButtonGroup extends ButtonGroup
 		*  Enables or disables all the buttons in this button group.
 		**/
 		public void setEnabled(boolean flag) {
-			List buttons = getButtons();
-			int size = buttons.size();
-			for (int i=0; i < size; ++i) {
-				AbstractButton button = (AbstractButton)buttons.get(i);
+			List<AbstractButton> buttons = getButtons();
+			for (AbstractButton button : buttons) {
 				button.setEnabled(flag);
 			}
 		}
@@ -216,10 +213,8 @@ public class JButtonGroup extends ButtonGroup
 		*  Returns true if any button in this button group is enabled.
 		**/
 		public boolean isEnabled() {
-			List buttons = getButtons();
-			int size = buttons.size();
-			for (int i=0; i < size; ++i) {
-				AbstractButton button = (AbstractButton)buttons.get(i);
+			List<AbstractButton> buttons = getButtons();
+			for (AbstractButton button : buttons) {
 				if (button.isEnabled())	return true;
 			}
 			return false;

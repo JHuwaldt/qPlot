@@ -1,7 +1,7 @@
 /*
 *   UnitParameter  -- Any parameter that has units associated with it.
 *
-*   Copyright (C) 2003-2009 by Joseph A. Huwaldt
+*   Copyright (C) 2003-2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -32,12 +32,13 @@ import javax.measure.converter.ConversionException;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  March 5, 2003
-*  @version   February 10, 2010
+*  @version   October 2, 2011
 **/
+@SuppressWarnings("serial")
 public abstract class UnitParameter extends DataParam {
 
 	//	The units of the parameter.
-	private Unit _units;
+	private Unit<?> _units;
 
 
 	/**
@@ -49,7 +50,7 @@ public abstract class UnitParameter extends DataParam {
 	*  Return the units currently associated with this parameter.
 	*  Could return <code>null</code> if there are no units.
 	**/
-	public Unit getUnits() {
+	public Unit<?> getUnits() {
 		return _units;
 	}
 	
@@ -60,7 +61,7 @@ public abstract class UnitParameter extends DataParam {
 	*
 	*  @see #changeUnits
 	**/
-	public void setUnits(Unit units) throws ConversionException {
+	public void setUnits(Unit<?> units) throws ConversionException {
 
 		if (units == null || _units == null || _units.isCompatible(units)) {
 			_units = units;
@@ -78,7 +79,7 @@ public abstract class UnitParameter extends DataParam {
 	*
 	*  @see #setUnits
 	**/
-	public void changeUnits(Unit units) {
+	public void changeUnits(Unit<?> units) {
 		_units = units;
 	}
 

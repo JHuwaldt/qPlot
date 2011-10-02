@@ -1,17 +1,15 @@
 
-import java.util.ResourceBundle;
-import java.util.Locale;
-import java.util.List;
-import java.util.ArrayList;
-import java.awt.Frame;
-import java.io.File;
-import java.net.URL;
-
-import jahuwaldt.swing.MainApp;
 import jahuwaldt.swing.AppUtilities;
 import jahuwaldt.swing.MDIApplication;
+import jahuwaldt.swing.MainApp;
 import jahuwaldt.swing.Preferences;
-import jahuwaldt.swing.SplashScreen;
+
+import java.awt.Frame;
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.ResourceBundle;
 
 
 /**
@@ -20,14 +18,14 @@ import jahuwaldt.swing.SplashScreen;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: September 3, 2011
-*  @version September 3, 2011
+*  @version October 2, 2011
 **/
 public class qPlot implements MainApp {
 
 	/**
 	*  The resource bundle containing the string resources for this application.
 	*  Resource bundles are useful for localizing applications.  New localities (languages)
-	*  can be added by additing properties files only -- no code modifications.
+	*  can be added by adding properties files only -- no code modifications.
 	**/
 	public static final ResourceBundle RESBUNDLE = ResourceBundle.getBundle("appStrings", Locale.getDefault());
 	
@@ -110,7 +108,7 @@ public class qPlot implements MainApp {
 		
 		//	Create an instance of the application window using the supplied data file.
 		if (argsNoOptions.size() > 0) {
-			List<File> files = new ArrayList();
+			List<File> files = new ArrayList<File>();
 			for (String filename : argsNoOptions) {
 				File file = new File(filename);
 				files.add(file);
@@ -138,7 +136,7 @@ public class qPlot implements MainApp {
 	*  (i.e.: start with "-").
 	**/
 	private List<String> argumentsWithoutOptions(String[] args) {
-		List<String> list = new java.util.ArrayList();
+		List<String> list = new ArrayList<String>();
 		int length = args.length;
 		for (int i=0; i < length; ++i) {
 			if (!args[i].startsWith("-"))

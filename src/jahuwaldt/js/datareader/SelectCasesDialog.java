@@ -21,7 +21,6 @@
 package jahuwaldt.js.datareader;
 
 import java.awt.Frame;
-import java.awt.Container;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.BorderLayout;
@@ -47,13 +46,11 @@ import javax.swing.event.DocumentListener;
 import javax.swing.event.DocumentEvent;
 import java.util.List;
 import java.util.ArrayList;
-import java.util.Iterator;
 import javax.swing.table.TableColumn;
 import javax.swing.table.TableCellRenderer;
 import javax.swing.table.AbstractTableModel;
 import javax.swing.table.TableRowSorter;
 
-import jahuwaldt.swing.AppUtilities;
 import jahuwaldt.swing.EscapeJDialog;
 
 
@@ -64,23 +61,24 @@ import jahuwaldt.swing.EscapeJDialog;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  March 25, 2003
-*  @version   March 31, 2011
+*  @version   October 2, 2011
 **/
+@SuppressWarnings("serial")
 public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
 
 	//	A list of column names to display above the table.
 	private static final String[] columnNames = {"Data Set Name       ","Case Name           "};
 
 	//	A list of lists of strings.
-	private List rowData = new ArrayList();
+	private List<List<Object>> rowData = new ArrayList<List<Object>>();
 
 	/**
 	*  The full list of DataElements displayed to the user.
 	**/
-	private List<DataElement> elements = new ArrayList();
+	private List<DataElement> elements = new ArrayList<DataElement>();
 	
 	/**
-	*  The tatal number of input DataSets.
+	*  The total number of input DataSets.
 	**/
 	private int numSets = 0;
 	
@@ -114,8 +112,8 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
 	private boolean singleSelection = false;
 
 	//	A list of lists of selected elements.
-	private java.util.List selRowData = new ArrayList();
-	private java.util.List selElements = new ArrayList();
+	private ArrayList<ArrayList<Object>> selRowData = new ArrayList<ArrayList<Object>>();
+	private ArrayList<DataElement> selElements = new ArrayList<DataElement>();
 
 
     /**
@@ -132,18 +130,17 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
 	*  @param showArraySizes Append the size of ArrayParam objects to the parameter names if set to true.
 	*						 Show only the parameter names if set to false.
     **/
-    public SelectCasesDialog(Frame parent, String title, String message, List<? extends DataElementList> data,
+    public SelectCasesDialog(Frame parent, String title, String message, List<? extends DataElementList<?>> data,
 				boolean singleSelection, boolean showArraySizes) {
         super(parent, title, true);
 
 		//	Copy all the cases from the input data sets into the list.
 		numSets = data.size();
-		for (DataElementList list : data) {
+		for (DataElementList<?> list : data) {
 			
-			for (Iterator<DataElement> i = list.iterator(); i.hasNext();) {
-				DataElement element = i.next();
+			for (DataElement element : list) {
 				elements.add(element);
-				List colData = new ArrayList();
+				ArrayList<Object> colData = new ArrayList<Object>();
 				colData.add(list.getName().toString());
 				if (element instanceof ArrayParam) {
 					String str = element.toString();
@@ -198,7 +195,7 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
 				}
 				public Object getValueAt(int row, int col) {
 					if (numSets == 1) col = 1;
-					return ((ArrayList)rowData.get(row)).get(col);
+					return ((ArrayList<?>)rowData.get(row)).get(col);
 				}
 				public boolean isCellEditable(int row, int col) {
 					return false;
@@ -212,7 +209,7 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
 		inputTable.setColumnSelectionAllowed(false);
 		inputTable.setRowSelectionAllowed(true);
 		inputTable.clearSelection();
-		inputTable.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);	//	Show hoirz. scroll bars.
+		inputTable.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);	//	Show horiz. scroll bars.
 		inputTable.addMouseListener(new MouseAdapter() {
 			public void mouseClicked(MouseEvent e) {
 				if (e.getClickCount() == 2) {
@@ -276,7 +273,7 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
 					}
 					public Object getValueAt(int row, int col) {
 						if (numSets == 1) col = 1;
-						return ((ArrayList)selRowData.get(row)).get(col);
+						return ((ArrayList<?>)selRowData.get(row)).get(col);
 					}
 					public boolean isCellEditable(int row, int col) {
 						return false;
@@ -466,7 +463,7 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
 			int modelRow = inputTable.convertRowIndexToModel(selected[i]);	//	Convert from View to Model indexes.
 			DataElement element = (DataElement)elements.get(modelRow);
 			selElements.add(element);
-			ArrayList colData = new ArrayList();
+			ArrayList<Object> colData = new ArrayList<Object>();
 			colData.add(inputTable.getValueAt(selected[i], 0));
 			colData.add(inputTable.getValueAt(selected[i], 1));
 			selRowData.add(colData);
@@ -489,7 +486,7 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
 			int modelRow = inputTable.convertRowIndexToModel(i);	//	Convert from View to Model indexes.
 			DataElement element = (DataElement)elements.get(modelRow);
 			selElements.add(element);
-			ArrayList colData = new ArrayList();
+			ArrayList<Object> colData = new ArrayList<Object>();
 			colData.add(inputTable.getValueAt(i, 0));
 			colData.add(inputTable.getValueAt(i, 1));
 			selRowData.add(colData);

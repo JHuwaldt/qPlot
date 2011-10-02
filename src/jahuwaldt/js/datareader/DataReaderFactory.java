@@ -1,7 +1,7 @@
 /*
 *   DataReaderFactory  -- Factory that returns appropriate DataReader objects.
 *
-*   Copyright (C) 2003-2010 by Joseph A. Huwaldt
+*   Copyright (C) 2003-2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -43,7 +43,7 @@ import javolution.util.FastComparator;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  March 25, 2003
-*  @version   February 28, 2010
+*  @version   October 2, 2011
 **/
 public final class DataReaderFactory {
 
@@ -236,7 +236,7 @@ public final class DataReaderFactory {
                     }
                     
                     // load all readers specified in 'mapping':
-                    for (Enumeration keys = mapping.propertyNames(); keys.hasMoreElements (); ) {
+                    for (Enumeration<?> keys = mapping.propertyNames(); keys.hasMoreElements (); ) {
                         final String format = (String) keys.nextElement();
                         final String implClassName = mapping.getProperty(format);
                         
@@ -272,7 +272,7 @@ public final class DataReaderFactory {
         if (className == null) throw new IllegalArgumentException ("null input: className");
         if (loader == null) throw new IllegalArgumentException ("null input: loader");
         
-        final Class cls;
+        final Class<?> cls;
         final Object reader;
         try {
             cls = Class.forName(className, true, loader);

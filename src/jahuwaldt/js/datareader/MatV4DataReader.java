@@ -23,7 +23,6 @@ package jahuwaldt.js.datareader;
 
 import java.awt.Frame;
 import java.util.List;
-import java.util.ArrayList;
 import java.io.*;
 import java.nio.*;
 
@@ -43,7 +42,7 @@ import jahuwaldt.tools.math.MathTools;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  September 7, 2008
-*  @version   July 7, 2011
+*  @version   October 2, 2011
 **/
 public class MatV4DataReader implements DataReader {
 
@@ -52,7 +51,7 @@ public class MatV4DataReader implements DataReader {
 	//	The default name given to data sets.
 	private CharSequence _defaultSetName = "MatLab V4 Data";
 
-	//  A brief description of the data read by this reaader.
+	//  A brief description of the data read by this reader.
 	private static final String DESCRIPTION = "MatLab V4 Array";
 	
 	//  The preferred file extension for files of this reader's type.
@@ -83,7 +82,7 @@ public class MatV4DataReader implements DataReader {
 	* zero, or a positive integer as this object is less than, equal to, or
 	* greater than the specified object.
 	**/
-	public int compareTo(Object o) {
+	public int compareTo(DataReader o) {
 		return this.toString().compareTo(o.toString());
 	}
 	
@@ -109,7 +108,7 @@ public class MatV4DataReader implements DataReader {
 				input.mark(5*4);	//	We will be reading in a 20 byte header (five 4-byte integers).
 			
 				//	Read in the header data, checking for validity.
-				HeaderData hd = readHeaderData(input);
+				readHeaderData(input);
 			
 			} finally {
 				//	Reset the buffer back to where it was before reading from it.

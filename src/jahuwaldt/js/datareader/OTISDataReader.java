@@ -26,8 +26,6 @@ import java.io.*;
 import java.util.List;
 import java.util.NoSuchElementException;
 
-import javax.measure.quantity.*;
-
 import javolution.text.Text;
 import javolution.text.TypeFormat;
 import javolution.util.FastTable;
@@ -43,21 +41,18 @@ import jahuwaldt.swing.AppUtilities;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  September 3, 2011
-*  @version   September 3, 2011
+*  @version   October 2, 2011
 **/
 public class OTISDataReader implements DataReader {
 
 	//	The default name given to DAT data sets.
 	private CharSequence _defaultSetName = "OTIS Data";
 
-	//	The delimiters to use to seperate columns in the file.
+	//	The delimiters to use to separate columns in the file.
 	//	Use space, tab, and comma as delimiters.
 	private static final String DELIMITERS = " \t,";
 	
-	//	The delimiter to use when writing out files.
-	private static final String DELIM = "\t";
-
-	//  A brief description of the data read by this reaader.
+	//  A brief description of the data read by this reader.
 	private static final String DESCRIPTION = "OTIS Data";
 	
 	//  The preferred file extension for files of this reader's type.
@@ -86,7 +81,7 @@ public class OTISDataReader implements DataReader {
 	* zero, or a positive integer as this object is less than, equal to, or
 	* greater than the specified object.
 	**/
-	public int compareTo(Object o) {
+	public int compareTo(DataReader o) {
 		return this.toString().compareTo(o.toString());
 	}
 	
@@ -194,7 +189,7 @@ public class OTISDataReader implements DataReader {
 		FastTable<Text> names = inputParameterNames(aLine);
 
 		//	Skip the 2nd line (it is blank).
-		reader.readLine();
+		aLine = reader.readLine();
 		if (aLine == null)	throw new IOException("Unexpected EOF encountered on line #" + reader.getLineNumber() + ".");
 		
 		//	Begin reading data.

@@ -1,7 +1,7 @@
 /*
 *   TextTokenizer -- A javolution.text.Text compatible replacement for java.util.StringTokenizer
 *
-*   Copyright (C) 2009-2010 by Joseph A. Huwaldt.
+*   Copyright (C) 2009-2011 by Joseph A. Huwaldt.
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -86,7 +86,7 @@ import javolution.text.Text;
  *  <p>  Modified by:  Joseph A. Huwaldt   </p>
  *
  *  @author  Joseph A. Huwaldt   Date: March 12, 2009
- *  @version February 25, 2010
+ *  @version October 2, 2011
  */
 public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, Iterable<Text>, Realtime, Reusable {
 	private static final Text DEFAULT_DELIMS = Text.intern(" \t\n\r\f");
@@ -574,7 +574,6 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
 	 * no delimiters. Use {@link #setText} and {@link #setDelimiters} to make
 	 * this instance useful.
 	 */
-	@SuppressWarnings("unchecked")
 	public static TextTokenizer newInstance() {
 		TextTokenizer o = FACTORY.object();
 		o._text = Text.EMPTY;
@@ -589,7 +588,6 @@ public final class TextTokenizer implements Enumeration<Text>, Iterator<Text>, I
 		return o;
 	}
 
-	@SuppressWarnings("unchecked")
 	private static final ObjectFactory<TextTokenizer> FACTORY = new ObjectFactory<TextTokenizer>() {
 		@Override
 		protected TextTokenizer create() {

@@ -1,7 +1,7 @@
 /*
 *   ParameterFormat -- Provides formatting and parsing for Parameter objects.
 *
-*   Copyright (C) 2008-2009 by Joseph A. Huwaldt.
+*   Copyright (C) 2008-2011 by Joseph A. Huwaldt.
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -31,8 +31,6 @@ import javax.measure.unit.Unit;
 import javax.measure.unit.UnitFormat;
 
 import javolution.lang.MathLib;
-import javolution.text.Text;
-import javolution.text.TextBuilder;
 import javolution.text.TextFormat;
 import javolution.text.TypeFormat;
 import javolution.context.LocalContext;
@@ -45,7 +43,7 @@ import javolution.context.LocalContext;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: November 15, 2008
-*  @version February 4, 2009
+*  @version October 2, 2011
 **/
 public abstract class ParameterFormat extends TextFormat<Parameter<?>> {
 
@@ -101,10 +99,10 @@ public abstract class ParameterFormat extends TextFormat<Parameter<?>> {
 
 		@SuppressWarnings("unchecked")
 		@Override
-		public Appendable format(Parameter arg0, Appendable arg1)
+		public Appendable format(Parameter<?> arg0, Appendable arg1)
 				throws IOException {
 			if (arg0.getUnit() instanceof Currency)
-				return formatMoney(arg0, arg1);
+				return formatMoney((Parameter<Money>) arg0, arg1);
 			double value = arg0.getValue();
 			double error = MathLib.abs(value) * DOUBLE_RELATIVE_ERROR;
 			int log10Value = (int) MathLib.floor(MathLib.log10(MathLib

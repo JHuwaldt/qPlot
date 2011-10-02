@@ -1,7 +1,7 @@
 /*
 *   CSVReader -- A class that can read and write specially organized CSV table file.
 *
-*   Copyright (C) 2000-2006 by Joseph A. Huwaldt
+*   Copyright (C) 2000-2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -39,7 +39,7 @@ import java.text.DateFormat;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  April 3, 2000
-*  @version   June 2, 2006
+*  @version   October 2, 2011
 **/
 public class CSVReader implements FTableReader {
 
@@ -174,7 +174,7 @@ public class CSVReader implements FTableReader {
 		tokenizer.eolIsSignificant( true );
 
 		// Read in four comment lines.
-		List comments = new ArrayList();
+		List<String> comments = new ArrayList<String>();
 		for ( i = 0; i < 4; ++i ) {
 			int count = 0;
 			StringBuffer comment = new StringBuffer();
@@ -195,7 +195,7 @@ public class CSVReader implements FTableReader {
 		tokenizer.parseNumbers();
 
 		// Read in the number of breakpoints for each independent variable.
-		List indepNum = new ArrayList();
+		ArrayList<Integer> indepNum = new ArrayList<Integer>();
 		int numDims = 0;
 		while ( (tokentype = tokenizer.nextToken()) != StreamTokenizer.TT_EOF ) {
 			if ( tokentype == StreamTokenizer.TT_NUMBER ) {
@@ -230,7 +230,7 @@ public class CSVReader implements FTableReader {
 		int numElements = 1;
 		float[][] breakpoints = new float[ numDims ][];
 		for ( i = 0; i < numDims; ++i ) {
-			int num = ((Integer) indepNum.get( i )).intValue();
+			int num = indepNum.get( i ).intValue();
 			breakpoints[i] = new float [ num ];
 			numElements *= num;
 		}
@@ -290,11 +290,9 @@ public class CSVReader implements FTableReader {
 		FTableDatabase db = new FTableDatabase( tables );
 
 		// Add any file notes found to the database.
-		if ( comments.size() > 0 ) {
-			int size = comments.size();
-			for ( i = 0; i < size; ++i )
-				db.addNote( (String) comments.get( i ) );
-		}
+		for ( String comment : comments )
+			db.addNote( comment );
+		
 		return db;
 	}
 
@@ -308,7 +306,7 @@ public class CSVReader implements FTableReader {
 	private static String[] readDependentNames( StreamTokenizer tokenizer ) throws IOException {
 	
 		// Read in words (names) until we run out of them.
-		List list = new ArrayList();
+		ArrayList<String> list = new ArrayList<String>();
 		int tokentype = tokenizer.nextToken();
 		while ( tokentype == StreamTokenizer.TT_WORD ) {
 			list.add( tokenizer.sval );
@@ -319,10 +317,7 @@ public class CSVReader implements FTableReader {
 		tokenizer.pushBack();
 
 		// Create an array of Strings out of the list for convenience.
-		int length = list.size();
-		String[] names = new String [ length ];
-		for ( int i = 0; i < length; ++i )
-			names[i] = (String)list.get( i );
+		String[] names = (String[]) list.toArray();
 
 		return names;
 	}

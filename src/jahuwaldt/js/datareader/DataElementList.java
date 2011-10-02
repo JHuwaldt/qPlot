@@ -1,7 +1,7 @@
 /*
 *   DataElementList  -- Interface in common to all data element lists.
 *
-*   Copyright (C) 2003-2009 by Joseph A. Huwaldt
+*   Copyright (C) 2003-2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -21,7 +21,6 @@
 **/
 package jahuwaldt.js.datareader;
 
-import java.util.List;
 import java.util.AbstractList;
 
 import javolution.lang.Reusable;
@@ -35,8 +34,9 @@ import javolution.util.FastTable;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author Joseph A. Huwaldt    Date:  March 5, 2003
-*  @version March 17, 2009
+*  @version October 2, 2011
 **/
+@SuppressWarnings("serial")
 public abstract class DataElementList<E extends DataElement> extends AbstractList<E> implements DataElement, Reusable {
 
 	//	The list behind this implementation.  We must do this rather than extend FastTable directly
@@ -143,7 +143,6 @@ public abstract class DataElementList<E extends DataElement> extends AbstractLis
 		if (elements != null) {
 			
 			for (E element : elements) {
-			int length = elements.length;
 				this.add(index, element);
 				++index;
 			}
@@ -336,7 +335,7 @@ public abstract class DataElementList<E extends DataElement> extends AbstractLis
 		if ((obj == null) || (obj.getClass() != this.getClass()))
 			return false;
 		
-		DataElementList that = (DataElementList)obj;
+		DataElementList<?> that = (DataElementList<?>)obj;
 		if (!this._name.equals(that._name))
 			return false;
 		if (this._userData == null) {
@@ -390,9 +389,9 @@ public abstract class DataElementList<E extends DataElement> extends AbstractLis
 	*  @throw ClassCastException if the specified object's type prevents
 	*         it from being compared to this Object.
 	**/
-	public int compareTo(Object otherElement) {
+	public int compareTo(DataElement otherElement) {
 		Text thisName = Text.valueOf(this.getName());
-		Text otherName = Text.valueOf(((DataElement)otherElement).getName());
+		Text otherName = Text.valueOf(otherElement.getName());
 		return thisName.compareTo(otherName);
 	}
 

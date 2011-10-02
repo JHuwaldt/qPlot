@@ -24,8 +24,9 @@ import java.awt.*;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Elliotte Rusty Harold		Date:  1999
-*  @version   July 25, 2003
+*  @version   October 2, 2011
 **/
+@SuppressWarnings("serial")
 public class JStreamedTextArea extends JTextArea {
 
   OutputStream theOutput = new TextAreaOutputStream();

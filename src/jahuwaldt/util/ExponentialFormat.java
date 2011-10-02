@@ -1,7 +1,7 @@
 /*
 *   ExponentialFormat - Class that formats and parses large and small numbers into/from exponetial notation.
 *
-*   Copyright (C) 1998-2009 by Joseph A. Huwaldt
+*   Copyright (C) 1998-2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -45,8 +45,9 @@ import java.text.ParsePosition;
 *  @see      java.util.Format
 *  @see      java.text.NumberFormat
 *  @author   Joseph A. Huwaldt    Date:  January 24, 2000
-*  @version  February 18, 2009
+*  @version  October 2, 2011
 **/
+@SuppressWarnings("serial")
 public class ExponentialFormat extends NumberFormat {
 
     //  The natural logarithm of 10.
@@ -345,9 +346,7 @@ public class ExponentialFormat extends NumberFormat {
 			text = text.substring(0,text.length()-2);
 
 
-        //  Now use the standard decimal parser.
-		int idx = parsePosition.getIndex();
-		Number result = parser.parse( text, parsePosition );
+        Number result = parser.parse( text, parsePosition );
 		if (result == null)	return null;		//	Could not parse the text.
 		
 		//	Increment parse position if we removed a trailing E, had a lone minus or lone decimal.

@@ -1,7 +1,7 @@
 /*
 * FTableDatabase	-- A dictionary or keyed database of FloatTable objects.
 *
-* Copyright (C) 1999-2006 by Joseph A. Huwaldt
+* Copyright (C) 1999-2011 by Joseph A. Huwaldt
 * All rights reserved.
 *
 * This library is free software; you can redistribute it and/or
@@ -39,19 +39,20 @@ import java.util.Iterator;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  January 6, 2000
-*  @version   June 2, 2006
+*  @version   October 2, 2011
 **/
-public class FTableDatabase implements Cloneable, Serializable {
+@SuppressWarnings("serial")
+public class FTableDatabase implements Iterable<FloatTable>, Cloneable, Serializable {
 
 	/**
 	*  The database is stored in a List.
 	**/
-	private transient List tdb = new ArrayList();
+	private transient List<FloatTable> tdb = new ArrayList<FloatTable>();
 
 	/**
 	*  The database notes stored as one note (String) per entry.
 	**/
-	private List notes = null;
+	private List<String> notes = null;
 
 	//-----------------------------------------------------------------------------
 	/**
@@ -102,7 +103,7 @@ public class FTableDatabase implements Cloneable, Serializable {
 	*  Returns an Iterator of the table objects contained
 	*  in this database.
 	**/
-	public Iterator iterator() {
+	public Iterator<FloatTable> iterator() {
 		return tdb.iterator();
 	}
 
@@ -191,7 +192,7 @@ public class FTableDatabase implements Cloneable, Serializable {
 	**/
 	public void putAll( FTableDatabase database ) {
 		if (database != null) {
-			for (Iterator i = database.iterator(); i.hasNext();) {
+			for (Iterator<FloatTable> i = database.iterator(); i.hasNext();) {
 				FloatTable table = (FloatTable)i.next();
 				put(table);
 			}
@@ -271,7 +272,7 @@ public class FTableDatabase implements Cloneable, Serializable {
 	**/
 	public void addNote( String note ) {
 		if ( notes == null && note != null )
-			notes = new ArrayList( 4 );
+			notes = new ArrayList<String>( 4 );
 		
 		if ( note != null )
 			notes.add( note );
@@ -286,7 +287,7 @@ public class FTableDatabase implements Cloneable, Serializable {
 	**/
 	public void addAllNotes( String[] noteArr ) {
 		if ( notes == null && noteArr != null )
-			notes = new ArrayList( noteArr.length );
+			notes = new ArrayList<String>( noteArr.length );
 		
 		if ( noteArr != null ) {
 			int numNotes = noteArr.length;
@@ -365,6 +366,7 @@ public class FTableDatabase implements Cloneable, Serializable {
 	*  @return  A deep clone of this FTableDatabase object and
 	*           all the tables it contains.
 	**/
+	@SuppressWarnings("unchecked")
 	public Object clone() {
 		FTableDatabase newObject = null;
 		
@@ -374,7 +376,7 @@ public class FTableDatabase implements Cloneable, Serializable {
 			newObject = (FTableDatabase) super.clone();
 
 			// Now make deep copy of the data contained in this object.
-			newObject.tdb = new ArrayList( tdb.size() + 10 );
+			newObject.tdb = new ArrayList<FloatTable>( tdb.size() + 10 );
 			int size = tdb.size();
 			for (int i=0; i < size; ++i) {
 				FloatTable table = (FloatTable)tdb.get(i);
@@ -382,7 +384,7 @@ public class FTableDatabase implements Cloneable, Serializable {
 			}
 
 			// Copy the database notes.
-			newObject.notes = (ArrayList)((ArrayList)(this.notes)).clone();
+			newObject.notes = (ArrayList<String>)((ArrayList<String>)(this.notes)).clone();
 
 		} catch( CloneNotSupportedException e ) {
 			// Can't happen.
@@ -466,7 +468,7 @@ public class FTableDatabase implements Cloneable, Serializable {
 		in.defaultReadObject();
 
 		// Create a new list to store our tables.
-		tdb = new ArrayList();
+		tdb = new ArrayList<FloatTable>();
 
 		// Read in the number of tables in the file.
 		int size = in.readInt();

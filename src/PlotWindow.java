@@ -1,62 +1,66 @@
 
-import java.awt.Dimension;
-import java.awt.BorderLayout;
-import java.awt.GridLayout;
-import java.awt.SystemColor;
-import java.awt.Container;
-import java.awt.Insets;
-import java.awt.Color;
-import java.awt.event.*;
-import java.awt.print.PrinterJob;
-import java.awt.print.PageFormat;
-import java.awt.print.PrinterException;
-import javax.swing.*;
-import javax.swing.border.Border;
-import javax.swing.event.ListSelectionListener;
-import javax.swing.event.ListSelectionEvent;
-import java.util.List;
-import java.util.ArrayList;
-import java.util.ResourceBundle;
-import java.io.File;
-import java.io.OutputStream;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.Writer;
-import java.io.OutputStreamWriter;
-import java.net.URL;
-
-import javax.measure.quantity.Dimensionless;
-
-import org.jfree.chart.JFreeChart;
-import org.jfree.chart.ChartUtilities;
-import org.jfree.chart.ChartFactory;
-import org.jfree.chart.ChartPanel;
-import org.jfree.chart.ChartMouseListener;
-import org.jfree.chart.ChartMouseEvent;
-import org.jfree.chart.title.LegendTitle;
-import org.jfree.data.xy.XYSeries;
-import org.jfree.data.xy.XYSeriesCollection;
-import org.jfree.chart.plot.XYPlot;
-import org.jfree.chart.renderer.xy.XYLineAndShapeRenderer;
-import org.jfree.chart.labels.StandardXYToolTipGenerator;
-import org.jfree.chart.plot.PlotOrientation;
-
-import org.w3c.dom.DOMImplementation;
-import org.apache.batik.dom.svg.SVGDOMImplementation;
-import org.apache.batik.dom.GenericDOMImplementation;
-import org.apache.batik.svggen.SVGGraphics2D;
-
-import net.roydesign.app.QuitJMenuItem;
-import net.roydesign.app.AboutJMenuItem;
-
-import javolution.util.FastTable;
-
+import jahuwaldt.io.ExtFilenameFilter;
+import jahuwaldt.js.datareader.ArrayParam;
+import jahuwaldt.js.datareader.DataCase;
+import jahuwaldt.js.datareader.DataReader;
+import jahuwaldt.js.datareader.DataReaderFactory;
+import jahuwaldt.js.datareader.DataSet;
+import jahuwaldt.js.datareader.SelectParamsDialog;
+import jahuwaldt.js.datareader.UnitParameter;
 import jahuwaldt.swing.AppUtilities;
 import jahuwaldt.swing.MainApp;
 import jahuwaldt.swing.SortedListModel;
 import jahuwaldt.swing.SortedListModel.SortOrder;
-import jahuwaldt.js.datareader.*;
-import jahuwaldt.io.ExtFilenameFilter;
+
+import java.awt.BorderLayout;
+import java.awt.Color;
+import java.awt.Container;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.awt.event.MouseEvent;
+import java.awt.event.MouseMotionAdapter;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.ResourceBundle;
+
+import javax.measure.quantity.Dimensionless;
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.ButtonGroup;
+import javax.swing.DefaultListCellRenderer;
+import javax.swing.DefaultListModel;
+import javax.swing.JButton;
+import javax.swing.JCheckBox;
+import javax.swing.JList;
+import javax.swing.JMenu;
+import javax.swing.JMenuItem;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JRadioButton;
+import javax.swing.JScrollPane;
+import javax.swing.JSplitPane;
+import javax.swing.ListSelectionModel;
+import javax.swing.SwingConstants;
+import javax.swing.border.Border;
+import javax.swing.event.ListSelectionEvent;
+import javax.swing.event.ListSelectionListener;
+
+import javolution.util.FastTable;
+
+import org.jfree.chart.ChartFactory;
+import org.jfree.chart.ChartPanel;
+import org.jfree.chart.JFreeChart;
+import org.jfree.chart.labels.StandardXYToolTipGenerator;
+import org.jfree.chart.plot.PlotOrientation;
+import org.jfree.chart.plot.XYPlot;
+import org.jfree.chart.renderer.xy.XYLineAndShapeRenderer;
+import org.jfree.chart.title.LegendTitle;
+import org.jfree.data.xy.XYSeries;
+import org.jfree.data.xy.XYSeriesCollection;
 
 
 /**
@@ -69,8 +73,9 @@ import jahuwaldt.io.ExtFilenameFilter;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  September 3, 2011
-*  @version   September 3, 2011
+*  @version   October 2, 2011
 **/
+@SuppressWarnings("serial")
 public class PlotWindow extends AbstractPlotWindow {
 
 	/**
@@ -93,10 +98,10 @@ public class PlotWindow extends AbstractPlotWindow {
 	private DataSet _allData;
 
 	// A reference to the particular arrays we are doing the plot of.
-	private List<ArrayParam> _plottedData = new ArrayList();
+	private List<ArrayParam> _plottedData = new ArrayList<ArrayParam>();
 
 	//	The independent parameters for each of the plotted arrays in _plottedData.
-	private List<ArrayParam> _indepData = new ArrayList();
+	private List<ArrayParam> _indepData = new ArrayList<ArrayParam>();
 
 	//	A list of the parameters for plotting.
 	private JList _paramList;
@@ -160,7 +165,7 @@ public class PlotWindow extends AbstractPlotWindow {
 			List<ArrayParam> caseArrays = aCase.getAllArrays();
 			_indepData.add(caseArrays.get(0));
 			_plottedData.add(caseArrays.get(1));
-			FastTable.recycle((FastTable)caseArrays);
+			FastTable.recycle((FastTable<ArrayParam>)caseArrays);
 		}		
 		
 		// Set up some class variables.
@@ -201,9 +206,9 @@ public class PlotWindow extends AbstractPlotWindow {
 					return 2;
 			}
 			
-			FastTable.recycle((FastTable)caseArrays);
+			FastTable.recycle((FastTable<ArrayParam>)caseArrays);
 		}
-		FastTable.recycle((FastTable)refArrays);
+		FastTable.recycle((FastTable<ArrayParam>)refArrays);
 		
 		return 0;
 	}
@@ -600,10 +605,10 @@ public class PlotWindow extends AbstractPlotWindow {
 			try {
 				
 				//	Create a List of DataSet objects as required by the writer.
-				List<DataSet> list = new ArrayList();
+				List<DataSet> list = new ArrayList<DataSet>();
 				DataSet set = DataSet.newInstance("Temporary Set");
 				
-				//	Add the selected data to the list of data to be outout.
+				//	Add the selected data to the list of data to be output.
 				if (exportAllData) {
 					for (DataCase aCase : _allData) {
 						DataCase selectedData = DataCase.newInstance("Temporary Case");
@@ -690,7 +695,7 @@ public class PlotWindow extends AbstractPlotWindow {
 		//	Build up a run list.
 		XYSeriesCollection runList = new XYSeriesCollection();
 		
-		List<String> depNames = new ArrayList();
+		List<String> depNames = new ArrayList<String>();
 		int depPos = 0;
 		int numSets = indepData.size();	//	The indepData indicates how many sets of data are plotted.
 		int numArrays = depData.size()/numSets;

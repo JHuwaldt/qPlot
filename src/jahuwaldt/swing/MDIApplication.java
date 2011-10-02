@@ -26,7 +26,6 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.ResourceBundle;
 import java.io.FilenameFilter;
-import javax.swing.SwingUtilities;
 import javax.swing.JMenu;
 import javax.swing.JMenuItem;
 
@@ -46,25 +45,25 @@ import net.roydesign.app.AboutJMenuItem;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  April 25, 2004
-*  @version   April 21, 2009
+*  @version   October 2, 2011
 **/
 public class MDIApplication extends Application {
 
 	/**
 	*  A list of all open document windows.
 	**/
-	private static Stack openWindows = new Stack();
+	private static Stack<Frame> openWindows = new Stack<Frame>();
 	
 	/**
 	*  A list of references to JMenu objects used to hold "Windows" menus.
 	**/
-	private static List windowsMenus = new ArrayList();
+	private static ArrayList<SoftReference<JMenu>> windowsMenus = new ArrayList<SoftReference<JMenu>>();
 	
 	/**
 	*  A list of objects that want to be notified if the application is going'
 	*  to quit.
 	**/
-	private static List quitList = new ArrayList();
+	private static List<QuitListener> quitList = new ArrayList<QuitListener>();
 	
 	/**
 	*  The resource bundle for this application.
@@ -89,7 +88,7 @@ public class MDIApplication extends Application {
 			public void actionPerformed(ActionEvent e) {
 				// If a window exists, bring it to the front, otherwise create a new document window.
 				if (!openWindows.empty()) {
-					Frame window = (Frame)openWindows.peek();
+					Frame window = openWindows.peek();
 					window.setVisible(true);
 					
 				} else {
@@ -117,7 +116,7 @@ public class MDIApplication extends Application {
 			public void actionPerformed(ActionEvent e) {
 				// If a window exists, bring it to the front, otherwise create a new document window.
 				if (!openWindows.empty()) {
-					Frame window = (Frame)openWindows.peek();
+					Frame window = openWindows.peek();
 					window.setVisible(true);
 					
 				} else {
@@ -232,14 +231,14 @@ public class MDIApplication extends Application {
 	public Frame getTopWindow() {
 		Frame window = null;
 		if (!openWindows.empty())
-			window = (Frame)openWindows.peek();
+			window = openWindows.peek();
 		return window;
 	}
 	
 	/**
 	*  Get an unmodifiable list of all the currently open windows in the application.
 	**/
-	public List allOpenWindows() {
+	public List<Frame> allOpenWindows() {
 		return Collections.unmodifiableList(openWindows);
 	}
 	
@@ -252,7 +251,7 @@ public class MDIApplication extends Application {
 		JMenu menu = new JMenu(title);
 		
 		//  Add the new menu to our list of Windows menus.
-		windowsMenus.add(new SoftReference(menu));
+		windowsMenus.add(new SoftReference<JMenu>(menu));
 		
 		createNewMenuItems(menu);
 		
@@ -268,6 +267,7 @@ public class MDIApplication extends Application {
 	public void windowTitleChanged(Frame window) {
 		//  Find the window in the list of open windows.
 		int idx = openWindows.indexOf(window);
+		if (idx < 0)	return;
 		
 		//  Adjust the index to be top down instead of bottom up.
 		idx = openWindows.size() - idx - 1;
@@ -276,10 +276,9 @@ public class MDIApplication extends Application {
 			//  Get the new title.
 			String title = window.getTitle();
 			
-			//  Loop over all the Windows Menus in existance.
-			for (Iterator i=windowsMenus.iterator(); i.hasNext(); ) {
-				SoftReference ref = (SoftReference)i.next();
-				JMenu menu = (JMenu)ref.get();
+			//  Loop over all the Windows Menus in existence.
+			for (SoftReference<JMenu> ref : windowsMenus ) {
+				JMenu menu = ref.get();
 				
 				if (menu != null) {
 					JMenuItem item = menu.getItem(idx);
@@ -295,7 +294,7 @@ public class MDIApplication extends Application {
 	**/
 	private void createNewMenuItems(JMenu menu) {
 		for (int i=openWindows.size()-1; i >= 0; --i) {
-			Frame window = (Frame)openWindows.get(i);
+			Frame window = openWindows.get(i);
 			JMenuItem item = new JMenuItem(window.getTitle());
 			item.addActionListener(new MenuListener(window));
 			menu.add(item);
@@ -309,9 +308,8 @@ public class MDIApplication extends Application {
 		if (windowsMenus.size() > 0) {
 		
 			String title = window.getTitle();
-			for (Iterator i=windowsMenus.iterator(); i.hasNext();) {
-				SoftReference ref = (SoftReference)i.next();
-				JMenu menu = (JMenu)ref.get();
+			for (Iterator<SoftReference<JMenu>> i=windowsMenus.iterator(); i.hasNext();) {
+				JMenu menu = i.next().get();
 				
 				if (menu != null) {
 					JMenuItem item = new JMenuItem(title);
@@ -331,9 +329,8 @@ public class MDIApplication extends Application {
 	private static void removeMenuItem(int idx) {
 		if (windowsMenus.size() > 0) {
 		
-			for (Iterator i=windowsMenus.iterator(); i.hasNext();) {
-				SoftReference ref = (SoftReference)i.next();
-				JMenu menu = (JMenu)ref.get();
+			for (Iterator<SoftReference<JMenu>> i=windowsMenus.iterator(); i.hasNext();) {
+				JMenu menu = i.next().get();
 				if (menu != null) {
 					menu.remove(idx);
 				} else {
@@ -383,7 +380,7 @@ public class MDIApplication extends Application {
 	**/
 	public void handleClose( ActionEvent event ) {
 		if (openWindows.size() > 0) {
-			Frame window = (Frame)openWindows.peek();
+			Frame window = openWindows.peek();
 			window.dispatchEvent( new WindowEvent( window, WindowEvent.WINDOW_CLOSING ) );
 		}
 	}
@@ -394,7 +391,7 @@ public class MDIApplication extends Application {
 	*  Handle the user choosing "Quit" from the File menu.  This implementation
 	*  safely works around a bug in Java on early versions of MacOS X that could
 	*  cause a hang when displaying dialogs after choosing quit.  This implementation
-	*  dispatches a seperate "window closing" event to each window.  This gives each
+	*  dispatches a separate "window closing" event to each window.  This gives each
 	*  window an opportunity to cancel the quit process.
 	**/
 	public synchronized void handleQuit( ActionEvent event ) {
@@ -406,11 +403,9 @@ public class MDIApplication extends Application {
 			
 			// Loop over all the quit listeners, notifying them one at a time.
 			// When the last notification is made.  The application will quit.
-			int length = quitList.size();
-			QuitListener[] array = new QuitListener[length];
+			QuitListener[] array = new QuitListener[quitList.size()];
 			quitList.toArray(array);
-			for (int i=0; i < length; ++i) {
-				QuitListener next = array[i];
+			for (QuitListener next : array) {
 				
 				//  Tell the listener that we are going to quit.
 				boolean cancel = next.quit();

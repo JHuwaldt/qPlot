@@ -1,46 +1,60 @@
 
-import java.awt.Container;
-import java.awt.Dimension;
-import java.awt.Frame;
+import jahuwaldt.io.ExtFilenameFilter;
+import jahuwaldt.js.datareader.DataCase;
+import jahuwaldt.js.datareader.DataReader;
+import jahuwaldt.js.datareader.DataReaderFactory;
+import jahuwaldt.js.datareader.DataSet;
+import jahuwaldt.swing.AppUtilities;
+import jahuwaldt.swing.MDIApplication;
+import jahuwaldt.swing.MainApp;
+import jahuwaldt.swing.QuitListener;
+
 import java.awt.BorderLayout;
-import java.awt.GridLayout;
-import java.awt.FileDialog;
+import java.awt.Container;
 import java.awt.Cursor;
+import java.awt.FileDialog;
 import java.awt.FlowLayout;
 import java.awt.Font;
-import java.awt.event.*;
-import java.awt.print.PrinterJob;
-import java.awt.print.PageFormat;
-import java.awt.print.PrinterException;
-import java.io.IOException;
-import java.io.File;
-import java.io.FilenameFilter;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.OutputStream;
-import java.util.*;
-import java.net.URL;
-import java.text.NumberFormat;
-import java.text.DecimalFormat;
+import java.awt.Frame;
+import java.awt.GridLayout;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.dnd.DnDConstants;
 import java.awt.dnd.DropTarget;
 import java.awt.dnd.DropTargetAdapter;
 import java.awt.dnd.DropTargetDragEvent;
 import java.awt.dnd.DropTargetDropEvent;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.awt.event.WindowEvent;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.FilenameFilter;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.ResourceBundle;
 
-import javax.swing.*;
-import javax.swing.event.*;
-import javax.swing.border.*;
-import javax.swing.text.DefaultEditorKit;
-import javax.swing.text.Position;
+import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.DefaultListModel;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JList;
+import javax.swing.JMenu;
+import javax.swing.JMenuBar;
+import javax.swing.JMenuItem;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.ListSelectionModel;
+import javax.swing.WindowConstants;
+import javax.swing.border.EmptyBorder;
 
-import net.roydesign.app.QuitJMenuItem;
 import net.roydesign.app.AboutJMenuItem;
-
-import jahuwaldt.swing.*;
-import jahuwaldt.js.datareader.*;
-import jahuwaldt.io.ExtFilenameFilter;
+import net.roydesign.app.QuitJMenuItem;
 
 
 /**
@@ -50,28 +64,13 @@ import jahuwaldt.io.ExtFilenameFilter;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: September 3, 2011
-*  @version September 3, 2011
+*  @version October 2, 2011
 **/
+@SuppressWarnings("serial")
 public class MainWindow extends JFrame {
 
-	//  Menu items for the File menu.
-	private static final int kFileMenu = 0;
-	
-	//  Menu items for the Edit menu.
-	private static final int kEditMenu = 1;
-	private static final int kUndoItem = 0;
-	private static final int kRedoItem = 1;
-	private static final int kCutItem = 3;
-	private static final int kCopyItem = 4;
-	private static final int kPasteItem = 5;
-	
 	//  Reference to the main application object for this program.
 	private final MainApp app;
-	
-	/**
-	*  A count of the number of instances of the application window that have been opened.
-	**/
-	private static int instanceCount = 0;
 	
 	// The list of runs shown in the GUI.
 	private JList runList = null;
@@ -124,9 +123,6 @@ public class MainWindow extends JFrame {
 		
 		//  Position the window so that each new window can be seen.
 		AppUtilities.positionWindow( this, getWidth(), getHeight() );
-		
-		// Increment our instance counter.
-		++instanceCount;
 	}
 	
 
@@ -259,14 +255,14 @@ public class MainWindow extends JFrame {
 		* This implementation will process the drop event, extract the file list
 		* and load each file in the list.
 		**/
+		@SuppressWarnings("unchecked")
 		public void drop(DropTargetDropEvent ev) {
 			
 			//	Accept only COPY drops.
 			ev.acceptDrop(DnDConstants.ACTION_COPY);
 
 			try {
-				//	Get information about this drop.
-				DropTarget target = (DropTarget)ev.getSource();
+				ev.getSource();
 				List<File> files = (List<File>)ev.getTransferable().getTransferData(DataFlavor.javaFileListFlavor);
 				
 				//	Process the files, one at a time.
@@ -363,7 +359,7 @@ public class MainWindow extends JFrame {
 				app.getGUIApplication().handleQuit(e);
 			}
 		});
-		if (!quit.isAutomaticallyPresent()) {
+		if (!QuitJMenuItem.isAutomaticallyPresent()) {
 			menu.addSeparator();
 			menu.add(quit);
 		}
@@ -403,7 +399,7 @@ public class MainWindow extends JFrame {
 		AboutJMenuItem about = guiApp.createAboutMenuItem();
 		
 		//	Create a "Help" menu for non-MacOS platforms.
-		if (!about.isAutomaticallyPresent()) {
+		if (!AboutJMenuItem.isAutomaticallyPresent()) {
 			//	Create Help menu.
 			menu = new JMenu(resBundle.getString("helpMenuText"));
 			menuBar.add(menu);
@@ -435,7 +431,6 @@ public class MainWindow extends JFrame {
 		
 		//  Loop over all the readers.
 		boolean noneFound = true;
-		int numReaders = allReaders.length;
 		for (DataReader reader : allReaders) {
 			
 			if (reader.canWriteData()) {
@@ -534,7 +529,7 @@ public class MainWindow extends JFrame {
 			OutputStream output = null;
 			try {
 				//	Create a List of DataSet objects as required by the writer.
-				List list = new ArrayList();
+				List<DataSet> list = new ArrayList<DataSet>();
 				list.add(_data);
 				
 				// Write out the selected tables using the specified writer.
@@ -560,24 +555,6 @@ public class MainWindow extends JFrame {
 		}
 		
 	}   //  end class ExportAsMenuListener
-	
-	
-	/**
-	*  Method that sets the specified action to a menu item while preserving the existing,
-	*  item's text, accelerator key and mnemonic.
-	**/
-	private void setMenuItemAction(JMenuItem item, TransferActionListener transferActionListener, Action action, String actionCommand) {
-		String text = item.getText();
-		KeyStroke accel = item.getAccelerator();
-		int mnemonic = item.getMnemonic();
-		item.setAction(action);
-		item.setText(text);
-		item.setAccelerator(accel);
-		item.setMnemonic(mnemonic);
-		item.setActionCommand(actionCommand);
-		
-		item.addActionListener(transferActionListener);
-	}
 	
 	
 	/**
@@ -714,8 +691,8 @@ public class MainWindow extends JFrame {
 		
 		try {
 			String dir = app.getPreferences().getLastPath();
-			File theFile = selectFile(this, FileDialog.LOAD, app.getGUIApplication().getFilenameFilter(), dir,
-										qPlot.RESBUNDLE.getString("fileDialogLoad"));
+			File theFile = AppUtilities.selectFile(this, FileDialog.LOAD, qPlot.RESBUNDLE.getString("fileDialogLoad"), dir,
+										"", app.getGUIApplication().getFilenameFilter());
 			if (theFile == null)	return;
 			
 			//	Read the file and add it to the current window.
@@ -741,45 +718,6 @@ public class MainWindow extends JFrame {
 	}
 
 	/**
-	*  Method that brings up a file chooser and allows the user to select a file.
-	*
-	*  @param parentFrame     The owner of the dialog
-	*  @param mode            Either FileDialog.LOAD or FileDialog.SAVE.
-	*  @param fileNameFilter  The specified filter on files that are allowed.
-	*  @param directory       Optional directory to start the file dialog up in.
-	*  @param msg             The message to display to the user.
-	*  @return The file selected by the user, or null if no file was selected or the selected
-	*          file had the wrong extension.
-	**/
-	public static File selectFile(Frame parentFrame, int mode, FilenameFilter fileNameFilter, 
-						String directory, String msg) {
-		
-		if (parentFrame == null)
-			parentFrame = new Frame();
-
-		// Bring up a file chooser.
-		FileDialog fd = new FileDialog( parentFrame, msg, mode );
-		
-		if ( directory != null )
-			// Prompt the user with the existing directory path.
-			fd.setDirectory( directory );
-		
-		fd.setFilenameFilter( fileNameFilter );
-		fd.setVisible(true);
-		String fileName = fd.getFile();
-		
-		if ( fileName != null ) {
-
-			// The user has chosen a file.
-			File theFile = new File( fd.getDirectory(), fileName );
-			
-			return theFile;
-		}
-		
-		return null;
-	}
-	
-	/**
 	*  Method that reads in the specified file and creates a new window for displaying
 	*  it's contents.
 	*
@@ -794,7 +732,7 @@ public class MainWindow extends JFrame {
 								boolean autoPlot, File defsFile)
 										throws NoSuchMethodException {
 		
-		if (theFiles == null)	theFiles = new ArrayList();
+		if (theFiles == null)	theFiles = new ArrayList<File>();
 		if (theFiles.size() == 0)	theFiles.add(null);
 		
 		//	Read in the data from the input file.
@@ -934,7 +872,6 @@ public class MainWindow extends JFrame {
 	*  quitting the application is fine.
 	**/
 	private boolean handleQuit() {
-		ResourceBundle resBundle = qPlot.RESBUNDLE;
 		return false;
 	}
 	
@@ -946,7 +883,8 @@ public class MainWindow extends JFrame {
 		
 		String dir = app.getPreferences().getLastPath();
 		ExtFilenameFilter filter = new ExtFilenameFilter("dat");
-		File theFile = selectFile(this, FileDialog.LOAD, filter, dir, qPlot.RESBUNDLE.getString("fileDialogLoad"));
+		File theFile = AppUtilities.selectFile(this, FileDialog.LOAD, qPlot.RESBUNDLE.getString("fileDialogLoad"),
+										dir, null, filter);
 		if (theFile == null)	return;
 		
 		//	Read and parse file.

@@ -1,7 +1,7 @@
 /*
 *   DataParam  -- A data parameter or variable in a case.
 *
-*   Copyright (C) 2003-2009 by Joseph A. Huwaldt
+*   Copyright (C) 2003-2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -30,8 +30,9 @@ import javolution.text.Text;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  March 5, 2003
-*  @version   March 16, 2009
+*  @version   October 2, 2011
 **/
+@SuppressWarnings("serial")
 public abstract class DataParam implements DataElement {
 
 	//	The name of the parameter.
@@ -165,9 +166,9 @@ public abstract class DataParam implements DataElement {
 	*  @throw ClassCastException if the specified object's type prevents
 	*         it from being compared to this Object.
 	**/
-	public int compareTo(Object otherElement) {
+	public int compareTo(DataElement otherElement) {
 		Text thisName = Text.valueOf(getName());
-		Text otherName = Text.valueOf(((DataElement)otherElement).getName());
+		Text otherName = Text.valueOf(otherElement.getName());
 		return thisName.compareTo(otherName);
 	}
 

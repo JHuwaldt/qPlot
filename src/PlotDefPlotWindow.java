@@ -1,9 +1,10 @@
 
 import java.awt.BorderLayout;
-import java.awt.Container;
 import javax.swing.*;
 import javax.swing.event.ListSelectionListener;
 import javax.swing.event.ListSelectionEvent;
+
+import java.util.HashMap;
 import java.util.Map;
 import java.util.ResourceBundle;
 
@@ -27,15 +28,16 @@ import jahuwaldt.js.datareader.*;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  September 3, 2011
-*  @version   September 3, 2011
+*  @version   October 2, 2011
 **/
+@SuppressWarnings("serial")
 public class PlotDefPlotWindow extends PlotWindow {
 
 	//	The list of plot definitions from the user.
 	private final PlotDefinitionList _plotDefs;
 	
 	//	Mapping of plot definitions to parameter database index numbers.
-	private final Map<String,Integer> _varName2Index = new java.util.HashMap();
+	private final Map<String,Integer> _varName2Index = new HashMap<String, Integer>();
 	
 	//	The JList containing the plot definitions.
 	private JList _plotDefsJList = null;

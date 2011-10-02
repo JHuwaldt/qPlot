@@ -1,7 +1,7 @@
 /*
 * FloatArrayND -- An array of floats with an arbitrary number of dimension.
 *
-* Copyright (C) 1999-2006 by Joseph A. Huwaldt
+* Copyright (C) 1999-2011 by Joseph A. Huwaldt
 * All rights reserved.
 *
 * This library is free software; you can redistribute it and/or
@@ -31,8 +31,9 @@ import java.io.Serializable;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  July 15, 1999
-*  @version   October 21, 2006
+*  @version   October 2, 2011
 **/
+@SuppressWarnings("serial")
 public class FloatArrayNDim implements Cloneable, Serializable {
 
 	/**e

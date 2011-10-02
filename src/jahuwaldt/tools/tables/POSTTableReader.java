@@ -1,7 +1,7 @@
 /*
 *   POSTTableReader -- A class that can read and write POST table (*.dat) multi-table files.
 *
-*   Copyright (C) 2008 by Joseph A. Huwaldt
+*   Copyright (C) 2008-2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -32,8 +32,6 @@ import java.text.DecimalFormat;
 import java.text.DateFormat;
 import java.text.ParseException;
 
-import jahuwaldt.tools.math.MathTools;
-
 
 /**
 *  A class that provides methods for reading
@@ -45,7 +43,7 @@ import jahuwaldt.tools.math.MathTools;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  December 8, 2008
-*  @version   December 30, 2008
+*  @version   October 2, 2011
 **/
 public class POSTTableReader implements FTableReader {
 
@@ -156,7 +154,7 @@ public class POSTTableReader implements FTableReader {
 		writer.println("c");
 		
 		//	Write out the 1st table.
-		Iterator i = tables.iterator();
+		Iterator<FloatTable> i = tables.iterator();
 		FloatTable table = (FloatTable)i.next();
 		writeTable(writer, table);
 		
@@ -164,7 +162,7 @@ public class POSTTableReader implements FTableReader {
 		while ( i.hasNext() ) {
 			writer.println(" $");
 			writer.println("p$tab");
-			table = (FloatTable)i.next();
+			table = i.next();
 			writeTable(writer, table);
 		}
 		
@@ -194,12 +192,12 @@ public class POSTTableReader implements FTableReader {
 			
 			while (aLine != null) {
 				//	Read in any comments.
-				List noteList = new ArrayList();
+				ArrayList<String> noteList = new ArrayList<String>();
 				aLine = readComments(in, noteList);
 				if (aLine == null)
 					throw new IOException( kEOFErrMsg + in.getLineNumber() + ".");
 				if (noteList.size() > 0)
-					db.addAllNotes((String[])noteList.toArray(new String[noteList.size()]));
+					db.addAllNotes((String[])noteList.toArray());
 				
 				//	Parse the table definition line.
 				aLine = aLine.trim();
@@ -479,7 +477,7 @@ public class POSTTableReader implements FTableReader {
 	*  Method that reads in any table comments and places them in the specified list.
 	*  Returns the 1st non-comment line read.
 	**/
-	private static String readComments(LineNumberReader reader, List noteList) throws IOException {
+	private static String readComments(LineNumberReader reader, List<String> noteList) throws IOException {
 		
 		String aLine = reader.readLine();
 		while (aLine != null && (aLine.startsWith(kComment1) || aLine.startsWith(kComment2)) ) {

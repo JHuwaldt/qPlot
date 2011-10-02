@@ -1,7 +1,7 @@
 /*
 *   ArrayParam  -- An array of point values in a case.
 *
-*   Copyright (C) 2003-2009 by Joseph A. Huwaldt
+*   Copyright (C) 2003-2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -41,8 +41,9 @@ import org.jscience.mathematics.vector.Float64Vector;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  March 5, 2003
-*  @version  February 10, 2010
+*  @version  October 2, 2011
 **/
+@SuppressWarnings("serial")
 public class ArrayParam extends UnitParameter {
 
 	//	The number of elements in the array (the size of the array).
@@ -78,7 +79,7 @@ public class ArrayParam extends UnitParameter {
 	/**
 	*  Construct an array with the specified name and units and no data.
 	**/
-	public static ArrayParam valueOf(CharSequence name, Unit units, int size) {
+	public static ArrayParam valueOf(CharSequence name, Unit<?> units, int size) {
 		ArrayParam param = ArrayParam.newInstance(name);
 		param.changeUnits(units);
 		
@@ -93,7 +94,7 @@ public class ArrayParam extends UnitParameter {
 	*  Construct an array with the specified name, array of values and units
 	*  (name and units may be null).
 	**/
-	public static ArrayParam valueOf(CharSequence name, Unit units, double[] values) {
+	public static ArrayParam valueOf(CharSequence name, Unit<?> units, double[] values) {
 		
 		ArrayParam param = ArrayParam.newInstance(name);
 		param.changeUnits(units);
@@ -111,8 +112,8 @@ public class ArrayParam extends UnitParameter {
 	*  <strong>while converting</strong> any values associated with this parameter
 	*  to the new units.
 	**/
-	public void setUnits(Unit units) throws ConversionException {
-		Unit oldUnits = getUnits();
+	public void setUnits(Unit<?> units) throws ConversionException {
+		Unit<?> oldUnits = getUnits();
 		super.setUnits(units);
 
 		//	Convert the values from the old units to the new units.
@@ -199,7 +200,7 @@ public class ArrayParam extends UnitParameter {
 			FastTable<Float64> newValues = FastTable.newInstance();
 			UnitConverter cvtr = UnitConverter.IDENTITY;
 			
-			Unit units = getUnits();
+			Unit<?> units = getUnits();
 			if (units != null) 
 				cvtr = units.toStandardUnit();
 						
@@ -251,7 +252,7 @@ public class ArrayParam extends UnitParameter {
 			
 		UnitConverter cvtr = UnitConverter.IDENTITY;
 		
-		Unit units = getUnits();
+		Unit<?> units = getUnits();
 		if (units != null)
 			cvtr = units.toStandardUnit().inverse();
 		
@@ -353,7 +354,6 @@ public class ArrayParam extends UnitParameter {
 	*
 	*  @param  name    The name to be assigned to this parameter (may not be <code>null</code>).
 	**/
-	@SuppressWarnings("unchecked")
 	public static ArrayParam newInstance(CharSequence name) {
 		ArrayParam o = FACTORY.object();
 		o._numElements = 0;
@@ -366,7 +366,6 @@ public class ArrayParam extends UnitParameter {
 		return o;
 	}
 
-	@SuppressWarnings("unchecked")
 	private static final ObjectFactory<ArrayParam> FACTORY = new ObjectFactory<ArrayParam>() {
 		@Override
 		protected ArrayParam create() {

@@ -27,8 +27,9 @@ import javax.swing.*;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author  Joseph A. Huwaldt   Date:  May 2, 2001
-*  @version May 17, 2002
+*  @version October 2, 2011
 **/
+@SuppressWarnings("serial")
 public class SplashScreen extends JWindow {
 	
 	/**

@@ -15,16 +15,16 @@ import java.io.LineNumberReader;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  September 3, 2011
-*  @version   September 3, 2011
+*  @version   October 2, 2011
 **/
 public class PlotDefinitionList extends AbstractList<PlotDefinition> {
 
-	//	The delimiters to use to seperate columns in the file.
+	//	The delimiters to use to separate columns in the file.
 	//	Use tab, and comma as delimiters.
 	private static final String DELIMITERS = "\t,";
 	
 	//	The actual list of PlotDefinition objects stored.
-	private final List<PlotDefinition> _defs = new ArrayList();
+	private final List<PlotDefinition> _defs = new ArrayList<PlotDefinition>();
 	
 	
 	/**

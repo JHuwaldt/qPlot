@@ -1,7 +1,7 @@
 /*
 *   DataSet  -- A collection of cases that make up a data set.
 *
-*   Copyright (C) 2003-2009 by Joseph A. Huwaldt
+*   Copyright (C) 2003-2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -34,8 +34,9 @@ import javolution.context.ObjectFactory;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author Joseph A. Huwaldt    Date:  March 5, 2003
-*  @version March 16, 2006
+*  @version October 2, 2011
 **/
+@SuppressWarnings("serial")
 public class DataSet extends DataElementList<DataCase> {
 
 	//////////////////////
@@ -50,7 +51,6 @@ public class DataSet extends DataElementList<DataCase> {
 	*
 	*  @param  name    The name to be assigned to this set (may not be <code>null</code>).
 	**/
-	@SuppressWarnings("unchecked")
 	public static DataSet newInstance(CharSequence name) {
 		DataSet o = FACTORY.object();
 		try {
@@ -62,7 +62,6 @@ public class DataSet extends DataElementList<DataCase> {
 		return o;
 	}
 
-	@SuppressWarnings("unchecked")
 	private static final ObjectFactory<DataSet> FACTORY = new ObjectFactory<DataSet>() {
 		@Override
 		protected DataSet create() {
@@ -96,12 +95,12 @@ public class DataSet extends DataElementList<DataCase> {
 	*  @param  name    The name to be assigned to this set (may not be <code>null</code>).
 	*  @param  cases   A collection that contains a set of cases.
 	**/
-	public static DataSet valueOf(String name, Collection cases) {
+	public static DataSet valueOf(String name, Collection<?> cases) {
 		
 		DataSet set = DataSet.newInstance(name);
 		
 		if (cases instanceof DataSet) {
-			set.addAll(cases);
+			set.addAll((DataSet)cases);
 			
 		} else {
 			for (Object obj : cases) {

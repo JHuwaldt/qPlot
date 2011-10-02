@@ -23,7 +23,6 @@ package jahuwaldt.js.datareader;
 
 import java.awt.Frame;
 import java.util.List;
-import java.util.ArrayList;
 import java.io.*;
 import java.nio.*;
 
@@ -33,7 +32,6 @@ import javolution.text.Text;
 import org.jscience.mathematics.number.Integer64;
 
 import jahuwaldt.swing.AppUtilities;
-import jahuwaldt.tools.math.MathTools;
 
 
 /**
@@ -43,7 +41,7 @@ import jahuwaldt.tools.math.MathTools;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  September 3, 2011
-*  @version   September 3, 2011
+*  @version   October 2, 2011
 **/
 public class POST2DataReader implements DataReader {
 
@@ -52,14 +50,11 @@ public class POST2DataReader implements DataReader {
 	//	The default name given to data sets.
 	private CharSequence _defaultSetName = "POST II Data";
 
-	//  A brief description of the data read by this reaader.
+	//  A brief description of the data read by this reader.
 	private static final String DESCRIPTION = "POST II PROFIL Data";
 	
 	//	The size, in bytes, of a record block in the PROFIL file.
 	private static final int BLOCK_SIZE = 13312;
-	
-	//	Codes used for precision types.
-	private static final int DOUBLE=0, SINGLE=1, INTEGER=2, SHORT=3;
 	
 	/**
 	*  Returns a string representation of the object.  This will return a brief description of the format
@@ -83,7 +78,7 @@ public class POST2DataReader implements DataReader {
 	* zero, or a positive integer as this object is less than, equal to, or
 	* greater than the specified object.
 	**/
-	public int compareTo(Object o) {
+	public int compareTo(DataReader o) {
 		return this.toString().compareTo(o.toString());
 	}
 	
@@ -109,7 +104,7 @@ public class POST2DataReader implements DataReader {
 				input.mark(BLOCK_SIZE+8);	//	We will be reading in a 13312 byte header.
 			
 				//	Read in the header data, checking for validity.
-				HeaderData hd = readHeaderData(input);
+				readHeaderData(input);
 
 			} finally {
 				//	Reset the buffer back to where it was before reading from it.

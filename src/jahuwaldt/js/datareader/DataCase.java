@@ -1,7 +1,7 @@
 /*
 *   DataCase  -- A collection of parameters that make up a single case in a data set.
 *
-*   Copyright (C) 2003-2009 by Joseph A. Huwaldt
+*   Copyright (C) 2003-2011 by Joseph A. Huwaldt
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -39,8 +39,9 @@ import javolution.util.FastTable;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author Joseph A. Huwaldt    Date:  March 5, 2003
-*  @version May 9, 2009
+*  @version October 2, 2011
 **/
+@SuppressWarnings("serial")
 public class DataCase extends DataElementList<DataParam> {
 
 	/**
@@ -54,7 +55,7 @@ public class DataCase extends DataElementList<DataParam> {
 	*          has a different number of elements than an array already in
 	*          this case.
 	**/
-	public static DataCase valueOf(CharSequence name, Collection params) throws ArrayIndexOutOfBoundsException {
+	public static DataCase valueOf(CharSequence name, Collection<?> params) throws ArrayIndexOutOfBoundsException {
 
 		DataCase aCase = DataCase.newInstance(name);
 		
@@ -64,7 +65,7 @@ public class DataCase extends DataElementList<DataParam> {
 		for (Object obj : params) {
 			if (obj instanceof ArrayParam) {
 
-				//	Check size of arrays for consistancy before adding!
+				//	Check size of arrays for consistency before adding!
 				ArrayParam newArray =(ArrayParam)obj;
 				int size = newArray.size();
 				if (allowedSize > 0)
@@ -227,7 +228,7 @@ public class DataCase extends DataElementList<DataParam> {
 	public void clearAllText() {
 
 		//	Loop over all the parameters and delete text parameters.
-		for (ListIterator i=listIterator(); i.hasNext();) {
+		for (ListIterator<DataParam> i=listIterator(); i.hasNext();) {
 			Object obj = i.next();
 			if (obj instanceof TextParam)
 				i.remove();
@@ -273,15 +274,6 @@ public class DataCase extends DataElementList<DataParam> {
 	// Factory Creation //
 	//////////////////////
 
-	/**
-	*  Returns a new, preallocated or recycled <code>DataCase</code>
-	*  instance (on the stack when executing in a <code>StackContext</code>)
-	*  with the specified name, that can store a list of {@link DataParam}
-	*  objects and any associated user data.
-	*
-	*  @param  name    The name to be assigned to this case (may not be <code>null</code>).
-	**/
-	@SuppressWarnings("unchecked")
 	public static DataCase newInstance(CharSequence name) {
 		DataCase o = FACTORY.object();
 		try {
@@ -293,7 +285,6 @@ public class DataCase extends DataElementList<DataParam> {
 		return o;
 	}
 
-	@SuppressWarnings("unchecked")
 	private static final ObjectFactory<DataCase> FACTORY = new ObjectFactory<DataCase>() {
 		@Override
 		protected DataCase create() {

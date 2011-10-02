@@ -13,7 +13,6 @@
 **/
 package jahuwaldt.swing;
 
-import java.awt.BorderLayout;
 import javax.swing.JFrame;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
@@ -27,8 +26,9 @@ import java.io.PrintWriter;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  March 15, 2003
-*  @version   September 4, 2008
+*  @version   October 2, 2011
 **/
+@SuppressWarnings("serial")
 public class StreamedTextViewer extends JFrame {
 
     private JStreamedTextArea textArea = new JStreamedTextArea();

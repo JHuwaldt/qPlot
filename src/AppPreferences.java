@@ -1,40 +1,20 @@
 
-import java.awt.Dimension;
-import java.awt.Container;
-import java.awt.BorderLayout;
-import java.awt.FileDialog;
-import java.awt.Toolkit;
-import java.awt.event.FocusAdapter;
-import java.awt.event.FocusEvent;
-import java.awt.event.ActionListener;
-import java.awt.event.ActionEvent;
-import java.awt.event.KeyEvent;
-import java.util.Properties;
-import java.util.Locale;
-import java.util.ResourceBundle;
-import java.io.File;
-import java.io.IOException;
-import java.io.FileNotFoundException;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import javax.swing.JOptionPane;
-import javax.swing.Box;
-import javax.swing.JTabbedPane;
-import javax.swing.JTextField;
-import javax.swing.JLabel;
-import javax.swing.JButton;
-import javax.swing.JRadioButton;
-import javax.swing.BorderFactory;
-
-import net.roydesign.io.SpecialFolder;
-
 import jahuwaldt.swing.AppUtilities;
 import jahuwaldt.swing.MainApp;
-import jahuwaldt.swing.MDIApplication;
 import jahuwaldt.swing.Preferences;
 import jahuwaldt.swing.QuitListener;
-import jahuwaldt.swing.EscapeJDialog;
-import jahuwaldt.swing.JButtonGroup;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.util.Properties;
+import java.util.ResourceBundle;
+
+import javax.swing.JOptionPane;
+
+import net.roydesign.io.SpecialFolder;
 
 
 
@@ -44,7 +24,7 @@ import jahuwaldt.swing.JButtonGroup;
 *  <p>  Modified by:  Joseph A. Huwaldt  </p>
 *
 *  @author  Joseph A. Huwaldt   Date:  September 3, 2011
-*  @version September 3, 2011
+*  @version October 2, 2011
 **/
 public class AppPreferences implements Preferences {
 
@@ -57,7 +37,7 @@ public class AppPreferences implements Preferences {
 	//  Flag indicating if the preferences have been changed.
 	private boolean prefsChanged = false;
 	
-	//  A reference to the window containing the applicatin preferences.
+	//  A reference to the window containing the application preferences.
 //	private PrefsDialog prefsDialog = null;
 	
 	//	Reference to the main application object for this program.

@@ -32,13 +32,13 @@ import java.util.StringTokenizer;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  June 18, 2004
-*  @version   September 2, 2009
+*  @version   October 2, 2011
 **/
 public class ExtFilenameFilter implements FilenameFilter, FileFilter {
 
-	private  Hashtable filters = null;
+	private  Hashtable<String, ExtFilenameFilter> filters = null;
 
-	private  Hashtable nameFilters = null;
+	private  Hashtable<String, ExtFilenameFilter> nameFilters = null;
 	
 	private  String description = null;
 
@@ -101,13 +101,13 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
 	* @see #addExtension
 	**/
 	public ExtFilenameFilter( String[] filters, String description ) {
-		this.filters = new Hashtable( filters.length );
-		for ( int i = 0; i < filters.length; i++ ) {
+		this.filters = new Hashtable<String, ExtFilenameFilter>( filters.length );
+		for ( String filter : filters ) {
 			// add filters one by one
-			addExtension( filters[i] );
+			addExtension( filter );
 		}
 		setDescription( description );
-		nameFilters = new Hashtable(4);
+		nameFilters = new Hashtable<String, ExtFilenameFilter>(4);
 	}
 
 	/**
@@ -188,7 +188,7 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
 	}
 
 	/**
-	* Adds a filetype "dot" extension to filter against.
+	* Adds a file type "dot" extension to filter against.
 	*
 	* For example: the following code will create a filter that filters
 	* out all files except those that end in ".jpg" and ".tif":
@@ -201,7 +201,7 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
 	**/
 	public void addExtension( String extension ) {
 		if ( filters == null )
-			filters = new Hashtable( 5 );
+			filters = new Hashtable<String, ExtFilenameFilter>( 5 );
 		
 		if ( extension != null && ! extension.equals( "" ) ) {
 			//  Trim any leading "." characters from the supplied extension.
@@ -267,11 +267,11 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
 				fullDescription += " (";
 				
 				// build the description from the extension list
-				Enumeration extensions = filters.keys();
+				Enumeration<String> extensions = filters.keys();
 				if ( extensions != null ) {
-					fullDescription += "." + (String) extensions.nextElement();
+					fullDescription += "." + extensions.nextElement();
 					while ( extensions.hasMoreElements() )
-						fullDescription += ", " + (String) extensions.nextElement();
+						fullDescription += ", " + extensions.nextElement();
 				}
 				fullDescription += ")";
 				
