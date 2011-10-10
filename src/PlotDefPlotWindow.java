@@ -1,19 +1,28 @@
 
+import java.awt.Component;
 import java.awt.BorderLayout;
+import java.awt.FileDialog;
+import java.awt.event.ActionEvent;
 import javax.swing.*;
 import javax.swing.event.ListSelectionListener;
 import javax.swing.event.ListSelectionEvent;
+import javax.swing.SwingWorker;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.List;
 import java.util.ResourceBundle;
+
+import java.io.File;
 
 import org.jfree.chart.JFreeChart;
 import org.jfree.chart.axis.ValueAxis;
 import org.jfree.chart.ChartPanel;
+import org.jfree.chart.ChartUtilities;
 import org.jfree.chart.plot.XYPlot;
 
 import jahuwaldt.swing.MainApp;
+import jahuwaldt.swing.AppUtilities;
 import jahuwaldt.js.datareader.*;
 
 
@@ -28,7 +37,7 @@ import jahuwaldt.js.datareader.*;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  September 3, 2011
-*  @version   October 2, 2011
+*  @version   October 9, 2011
 **/
 @SuppressWarnings("serial")
 public class PlotDefPlotWindow extends PlotWindow {
@@ -161,6 +170,27 @@ public class PlotDefPlotWindow extends PlotWindow {
 		listPanel.add(Box.createGlue());
 		_centerPanel.add(listPanel, BorderLayout.NORTH);
 		
+		
+		//	Find the export sub-menu.
+		JMenuBar menuBar = this.getJMenuBar();
+		JMenu fileMenu = menuBar.getMenu(0);
+		JMenu exportMenu = null;
+		String exportLabel = resBundle.getString("exportAsItemText");
+		int numItems = fileMenu.getItemCount();
+		for (int i=0; i < numItems; ++i) {
+			JMenuItem item = fileMenu.getItem(i);
+			if (item != null && item.getText().equals(exportLabel)) {
+				exportMenu = (JMenu)item;
+				break;
+			}
+		}
+		
+		//	Add an item for exporting the plot definition plots to image files.
+		JMenuItem menuItem = new JMenuItem(resBundle.getString("exportDefPlots2PNG"));
+		menuItem.addActionListener(AppUtilities.getActionListenerForMethod( this, "handleExportDefPlots"));
+		menuItem.setEnabled(true);
+		exportMenu.add(menuItem);
+		
 	}
 	
 	//	Used to hold a single index being passed to the setDependents() method.
@@ -174,6 +204,7 @@ public class PlotDefPlotWindow extends PlotWindow {
 	*                       <code>false</code> to silently ignore errors.
 	**/
 	private void handlePlotChange(int plotDefIndex, boolean reportErrors) {
+		ResourceBundle resBundle = _app.getResourceBundle();
 		
 		//	Get the index to the independent variable.
 		String name = _plotDefs.get(plotDefIndex).independentName;
@@ -181,8 +212,8 @@ public class PlotDefPlotWindow extends PlotWindow {
 		if (i == null)	{
 			if (reportErrors)
 				JOptionPane.showMessageDialog( this,
-								"The independent parameter for this plot, \"" + name + "\", does not exist!",
-								"Missing Independent Data",
+								resBundle.getString("missingIndepMsg").replace("{NAME}", name),
+								resBundle.getString("missingIndepTitle"),
 								JOptionPane.ERROR_MESSAGE );
 			_plotDefsJList.clearSelection();
 			return;
@@ -195,8 +226,8 @@ public class PlotDefPlotWindow extends PlotWindow {
 		if (i == null)	{
 			if (reportErrors)
 				JOptionPane.showMessageDialog( this,
-								"The dependent parameter for this plot, \"" + name + "\", does not exist!",
-								"Missing Dependent Data",
+								resBundle.getString("missingDepMsg").replace("{NAME}", name),
+								resBundle.getString("missingDepTitle"),
 								JOptionPane.ERROR_MESSAGE );
 			_plotDefsJList.clearSelection();
 			return;
@@ -233,5 +264,207 @@ public class PlotDefPlotWindow extends PlotWindow {
 		}
 	}
 
+	/**
+	 *  Method that handles the user selecting "Defined Plots..." from the Export menu.
+	 *
+	 **/
+	public void handleExportDefPlots(ActionEvent event) {
+		ResourceBundle resBundle = _app.getResourceBundle();
+		
+		try {
+			//	Have the user select the directory to export the plots into.
+			String dir = _app.getPreferences().getLastPath();
+			File theDir = new File(dir);
+			dir = theDir.getParent();
+			theDir = selectDirectory(this, dir, resBundle.getString("choosePlotDir"));
+			if (theDir == null)	return;
+			
+			//	Start a separate thread for plotting each defined plot.
+			(new SaveDefPlotsTask(this, theDir)).execute();
+			
+		} catch (Exception e) {
+			AppUtilities.showException(null, resBundle.getString("unexpectedTitle"),
+									   resBundle.getString("unexpectedMsg"), e);
+			e.printStackTrace();
+		}
+		
+	}
+	
+	/**
+	 *  Method that brings up a file chooser and allows the user to select a directory.
+	 *
+	 *  @param parentFrame     The owner of the dialog
+	 *  @param directory       Optional directory to start the file dialog up in.
+	 *  @param msg             The message to display to the user.
+	 *  @return The file selected by the user, or null if no file was selected or the selected
+	 *          file had the wrong extension.
+	 **/
+	public static File selectDirectory(Component parent, String directory, String msg) {
+		
+		File theFile = null;
+		
+		if (AppUtilities.isMacOS()) {
+			//	Use the native file chooser (the Java one is inadequate for MacOS users).
+			
+			// Bring up a directory chooser.
+			System.setProperty("apple.awt.fileDialogForDirectories", "true");
+			FileDialog fd = new FileDialog( AppUtilities.getFrameForComponent(parent), msg, FileDialog.LOAD );
+			
+			if ( directory != null )
+				// Prompt the user with the existing directory path.
+				fd.setDirectory( directory );
+			
+			fd.setVisible(true);
+			String fileName = fd.getFile();
+			
+			if (fileName != null)
+				//	The user has chosen a directory.
+				theFile = new File(fd.getDirectory(), fileName);
+			
+			System.setProperty("apple.awt.fileDialogForDirectories", "false");
+			
+		} else {
+			//	Use the Java Swing file chooser.
+			JFileChooser fc = new JFileChooser(directory);
+			fc.setFileSelectionMode(JFileChooser.DIRECTORIES_ONLY);
+			int returnVal = fc.showOpenDialog(parent);
+			
+			if (returnVal == JFileChooser.APPROVE_OPTION)
+				//	The user has chosen a directory.
+				theFile = fc.getSelectedFile();
+		}
+		
+		return theFile;
+	}
+	
+	
+	/**
+	 * A thread that selects each pre-defined plot in order and saves them
+	 * each to an image file.
+	 **/
+	private class SaveDefPlotsTask extends SwingWorker<Void, Integer> {
+		private boolean overWriteAll = false;
+		private boolean wait = false;
+		private final Component parent;
+		private final File dir;
+		
+		/**
+		 * Constructor that take the directory that the plot images
+		 * files should be saved into.
+		 **/
+		public SaveDefPlotsTask(Component parent, File directory) {
+			this.parent = parent;
+			dir = directory;
+		}
+		
+		/**
+		 * The method to be executed in a background thread.
+		 * Loop through the defined plots, selecting each one in turn
+		 * and then waiting until it has been saved.
+		 **/
+		protected Void doInBackground() {
+			try {
+				
+				ListModel model = _plotDefsJList.getModel();
+				int numPlots = model.getSize();
+				
+				for (int i=0; i < numPlots; ++i) {
+					if (isCancelled())	break;
+					
+					//	Select the specified plot.
+					//_plotDefsJList.setSelectedIndex(i);
+					handlePlotChange(i, false);
+					
+					//	Notify the process listener which is called on the event dispatch thread.
+					wait = true;
+					publish(new Integer(i));
+					
+					//	Now wait until the newly selected plot has been saved.
+					while (wait)
+						Thread.sleep(10L);
+				}
+				
+			} catch (InterruptedException e) { }
+			
+			//	Re-select the originally selected plot before stopping.
+			handlePlotChange(_plotDefsJList.getSelectedIndex(), false);
+			
+			return null;
+			
+		}
+		
+		/**
+		 * Receives data chunks from the publish method asynchronously on the Event Dispatch Thread.
+		 * Takes the currently displayed plot and saves it to a PNG file.
+		 **/
+		protected void process(List<Integer> indexes) {
+			try {
+				int plotDefIndex = indexes.get(indexes.size()-1);	//	Get the last one (should only be one).
+				
+				//	Create a file name for the plot image file.
+				String name = _plotDefs.get(plotDefIndex).dependentName + ".png";
+				File theFile = new File(dir, name);
+				
+				//	Does this file already exist?
+				boolean skip = false;
+				if (!overWriteAll && theFile.exists()) {
+					//	Deal with possible user options.
+					ResourceBundle resBundle = _app.getResourceBundle();
+					Object[] options = {resBundle.getString("replaceAllOption"), resBundle.getString("replaceOption"),
+						resBundle.getString("stopOption"), resBundle.getString("dontReplaceOption")};
+					String msg = resBundle.getString("fileExistsMsg").replace("{NAME}", name);
+					int chosen = JOptionPane.showOptionDialog(parent, msg, resBundle.getString("warningTitle"),
+												JOptionPane.DEFAULT_OPTION, JOptionPane.ERROR_MESSAGE,
+												null, options, options[0]);
+					System.out.println("chosen = " + chosen);
+					switch (chosen) {
+						case -1:	//	User clicked on the close box for the dialog.
+						case 0:
+							//	Replace all
+							overWriteAll = true;
+							break;
+						case 2:
+							//	Stop.
+							cancel(false);
+							skip = true;
+							break;
+						case 3:
+							//	Don't replace.
+							skip = true;
+							break;
+						default:
+							//	Replace
+							break;
+					}
+					
+				}
+				
+				if (!skip) {
+					//	Write out the PNG file.
+					ChartPanel plotPanel = getChartPanel();
+					ChartUtilities.saveChartAsPNG(theFile, plotPanel.getChart(),
+												  plotPanel.getWidth(), plotPanel.getHeight());
+				}
+				
+			} catch (Exception e) {
+				String msg = e.getMessage();
+				if (msg == null) {
+					Throwable cause = e.getCause();
+					if (cause != null)
+						msg = cause.getMessage();
+				}
+				ResourceBundle resBundle = _app.getResourceBundle();
+				int chosen = JOptionPane.showOptionDialog(parent, msg, resBundle.getString("ioErrorTitle"),
+														  JOptionPane.OK_CANCEL_OPTION, JOptionPane.ERROR_MESSAGE,null, null, null);
+				if (chosen == JOptionPane.CANCEL_OPTION)
+					//	User canceled any further processing.
+					cancel(false);
+			}
+			
+			//	We are ready for the next one, so tell the background thread to stop waiting.
+			wait = false;
+		}
+	}
+	
 }
 
