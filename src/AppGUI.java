@@ -28,7 +28,7 @@ import jahuwaldt.js.datareader.DataReaderFactory;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: September 3, 2011
-*  @version October 2, 2011
+*  @version October 9, 2011
 **/
 public class AppGUI extends MDIApplication {
 
@@ -45,6 +45,10 @@ public class AppGUI extends MDIApplication {
 		
 		// Set the system look and feel to hide that hideous Java LAF.
 		AppUtilities.setSystemLAF();
+		
+		//	MacOS X users like the menu bar to be at the top of the screen.
+		//	This does nothing on non-MacOS platforms.
+		System.setProperty("apple.laf.useScreenMenuBar", "true");
 
 		//	Store the resource bundle.
 		setResourceBundle(resBundle);
