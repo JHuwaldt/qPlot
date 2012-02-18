@@ -274,13 +274,18 @@ public class PlotDefPlotWindow extends PlotWindow {
 		try {
 			//	Have the user select the directory to export the plots into.
 			String dir = _app.getPreferences().getLastPath();
-			File theDir = new File(dir);
-			dir = theDir.getParent();
-			theDir = selectDirectory(this, dir, resBundle.getString("choosePlotDir"));
+			if (dir != null) {
+				File theDir = new File(dir);
+				dir = theDir.getParent();
+			}
+			File theDir = selectDirectory(this, dir, resBundle.getString("choosePlotDir"));
 			if (theDir == null)	return;
 			
 			//	Start a separate thread for plotting each defined plot.
 			(new SaveDefPlotsTask(this, theDir)).execute();
+			
+			//	Save off the last directory to the preferences.
+			_app.getPreferences().setLastPath(theDir.getPath());
 			
 		} catch (Exception e) {
 			AppUtilities.showException(null, resBundle.getString("unexpectedTitle"),
@@ -416,7 +421,6 @@ public class PlotDefPlotWindow extends PlotWindow {
 					int chosen = JOptionPane.showOptionDialog(parent, msg, resBundle.getString("warningTitle"),
 												JOptionPane.DEFAULT_OPTION, JOptionPane.ERROR_MESSAGE,
 												null, options, options[0]);
-					System.out.println("chosen = " + chosen);
 					switch (chosen) {
 						case -1:	//	User clicked on the close box for the dialog.
 						case 0:
@@ -454,9 +458,10 @@ public class PlotDefPlotWindow extends PlotWindow {
 						msg = cause.getMessage();
 				}
 				ResourceBundle resBundle = _app.getResourceBundle();
+				Object[] options = {resBundle.getString("stopOption"), resBundle.getString("continueOption")};
 				int chosen = JOptionPane.showOptionDialog(parent, msg, resBundle.getString("ioErrorTitle"),
-														  JOptionPane.OK_CANCEL_OPTION, JOptionPane.ERROR_MESSAGE,null, null, null);
-				if (chosen == JOptionPane.CANCEL_OPTION)
+														  JOptionPane.OK_CANCEL_OPTION, JOptionPane.ERROR_MESSAGE,null, options, options[1]);
+				if (chosen == 0)
 					//	User canceled any further processing.
 					cancel(false);
 			}
