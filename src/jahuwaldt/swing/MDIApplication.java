@@ -45,7 +45,7 @@ import net.roydesign.app.AboutJMenuItem;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  April 25, 2004
-*  @version   October 2, 2011
+*  @version   September 14, 2012
 **/
 public class MDIApplication extends Application {
 
@@ -85,6 +85,7 @@ public class MDIApplication extends Application {
 		//  Handle "Application ReOpen Event" by bringing a window forward or by creating a
 		//  new blank document window if there are no currently open windows.
 		addReopenApplicationListener(new ActionListener() {
+            @Override
 			public void actionPerformed(ActionEvent e) {
 				// If a window exists, bring it to the front, otherwise create a new document window.
 				if (!openWindows.empty()) {
@@ -113,6 +114,7 @@ public class MDIApplication extends Application {
 		//  Handle "Application ReOpen Event" by bringing a window forward or by creating a
 		//  new blank document window if there are no currently open windows.
 		addReopenApplicationListener(new ActionListener() {
+            @Override
 			public void actionPerformed(ActionEvent e) {
 				// If a window exists, bring it to the front, otherwise create a new document window.
 				if (!openWindows.empty()) {
@@ -184,6 +186,7 @@ public class MDIApplication extends Application {
 		
 		//  Add a window event listener in order to keep the open windows list and menus up to date.
 		window.addWindowListener(new WindowAdapter() {
+            @Override
 			public void windowClosed(WindowEvent e) {
 				Object aWindow = e.getWindow();
 				int idx = openWindows.indexOf(aWindow);
@@ -197,6 +200,7 @@ public class MDIApplication extends Application {
 					handleQuit(null);
 			}
 			
+            @Override
 			public void windowActivated(WindowEvent e) {
 				Frame aWindow = (Frame)e.getWindow();
 				int idx = openWindows.indexOf(aWindow);
@@ -350,6 +354,7 @@ public class MDIApplication extends Application {
 		MenuListener(Frame window) {
 			theWindow = window;
 		}
+        @Override
 		public void actionPerformed( ActionEvent event ) {
 			theWindow.setVisible(true);
 		}

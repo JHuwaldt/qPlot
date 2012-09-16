@@ -38,7 +38,7 @@ import java.util.Calendar;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author   Joseph A. Huwaldt   Date:  February 16, 2000
-*  @version  October 2, 2011
+*  @version  September 14, 2012
 **/
 public class AppUtilities {
 
@@ -490,7 +490,7 @@ public class AppUtilities {
 	*  @param  name      Name of the menu to create.
 	*  @param  menuDesc  String array that describes each of the menu items
 	*          that will be built into this menu.  Item 0 is the menu item
-	*          text string.  If this is <code>null</code>, a menu seperator will be placed in
+	*          text string.  If this is <code>null</code>, a menu separator will be placed in
 	*          the menu at this location.  Item 1 is the accelerator key for the menu.
 	*          Item 2 is the name of the method in "parent" that will handle the user
 	*          choosing this menu item. If this is <code>null</code>, the menu item will be shown as disabled.
@@ -515,7 +515,7 @@ public class AppUtilities {
 		for ( int i = 0; i < numItems; ++i ) {
 			String menuString = menuDesc[i][0];
 
-			// Is this a menu seperator?
+			// Is this a menu separator?
 			if ( menuString == null ) {
 				JSeparator separator = new JSeparator();
 				aMenu.add( separator );
@@ -525,7 +525,7 @@ public class AppUtilities {
 				// Create the menu item.
 				JMenuItem menuItem = new JMenuItem( menuString );
 
-				// Does this menu item have an accellerator key?
+				// Does this menu item have an accelerator key?
 				String accelerator = menuDesc[i][1];
 				if ( accelerator != null && !accelerator.equals( "" ) ) {
 					// Add the accelerator key.
@@ -914,7 +914,7 @@ public class AppUtilities {
 	public static Integer userEnteredInteger(Component parent, String msg, String title, int messageType,
 							int initialValue, int lowerBound, int upperBound) {
 		Integer value = null;
-		String output = null;
+		String output;
 		do {
 			output = (String)JOptionPane.showInputDialog(parent, msg, title, messageType, null,
 											null, new Integer(initialValue));
@@ -940,14 +940,14 @@ public class AppUtilities {
 	*  @param mode      Either FileDialog.LOAD or FileDialog.SAVE.
 	*  @param message   The message for the dialog.  Something like "Choose a name for this file:".
 	*  @param directory The directory to prompt the user with by default (<code>null</code> is fine).
-	*  @param name      The name of the file to propmt the user with by default (<code>null</code> is fine).
+	*  @param name      The name of the file to prompt the user with by default (<code>null</code> is fine).
 	*  @param filter    The filename filter to use (<code>null</code> means no filter).
 	*  @return The file selected by the user, or <code>null</code> if no file was selected.
 	**/
 	public static File selectFile(Component parent, int mode, String message, 
 						String directory, String name, FilenameFilter filter) {
 		
-		Frame frame = null;
+		Frame frame;
 		if (parent == null)
 			frame = new Frame();
 		else
@@ -1050,7 +1050,7 @@ public class AppUtilities {
 				//	doesn't already exist.
 				if (theFile.exists()) {
 					// Build up a message to show the user.
-					StringBuffer buffer = new StringBuffer( existsErrMsg1 );
+					StringBuilder buffer = new StringBuilder( existsErrMsg1 );
 					buffer.append( theFile.getName() );
 					buffer.append( existsErrMsg2 );
 					
