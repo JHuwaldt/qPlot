@@ -28,7 +28,7 @@ import javax.swing.undo.CannotRedoException;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: June 6, 2008
-*  @version October 2, 2011
+*  @version September 16, 2012
 **/
 @SuppressWarnings("serial")
 public class JButtonGroupEdit extends AbstractUndoableEdit {
@@ -71,6 +71,7 @@ public class JButtonGroupEdit extends AbstractUndoableEdit {
 	/**
 	*  Undo the edit that was made.
 	**/
+    @Override
 	public void undo() throws CannotUndoException {
 		super.undo();
 		btnGroup.setSelected(originalValue(), true);
@@ -79,6 +80,7 @@ public class JButtonGroupEdit extends AbstractUndoableEdit {
 	/**
 	* Re-apply the edit, assuming that it has been undone.
 	**/
+    @Override
 	public void redo() throws CannotRedoException {
 		super.redo();
 		btnGroup.setSelected(newValue(), true);
@@ -87,6 +89,7 @@ public class JButtonGroupEdit extends AbstractUndoableEdit {
 	/**
 	*  Provides a localized, human readable description of this edit suitable for use in, say, a change log.
 	**/
+    @Override
 	public String getPresentationName() {
 		return presName;
 	}

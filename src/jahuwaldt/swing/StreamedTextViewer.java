@@ -26,7 +26,7 @@ import java.io.PrintWriter;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  March 15, 2003
-*  @version   October 2, 2011
+*  @version   September 16, 2012
 **/
 @SuppressWarnings("serial")
 public class StreamedTextViewer extends JFrame {
@@ -48,7 +48,7 @@ public class StreamedTextViewer extends JFrame {
 
 	/**
 	*  Return an output stream to the text area in this frame.  Text
-	*  streammed to this output stream will be displayed in this frame.
+	*  streamed to this output stream will be displayed in this frame.
 	**/
 	public OutputStream getOutputStream() {
 		return textArea.getOutputStream();

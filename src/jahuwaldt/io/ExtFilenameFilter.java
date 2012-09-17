@@ -16,9 +16,7 @@ package jahuwaldt.io;
 import java.io.FilenameFilter;
 import java.io.FileFilter;
 import java.io.File;
-import java.util.Hashtable;
-import java.util.Enumeration;
-import java.util.StringTokenizer;
+import java.util.*;
 
 
 /**
@@ -32,13 +30,13 @@ import java.util.StringTokenizer;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  June 18, 2004
-*  @version   October 2, 2011
+*  @version   September 16, 2012
 **/
 public class ExtFilenameFilter implements FilenameFilter, FileFilter {
 
-	private  Hashtable<String, ExtFilenameFilter> filters = null;
+	private  HashMap<String,ExtFilenameFilter> filters = null;
 
-	private  Hashtable<String, ExtFilenameFilter> nameFilters = null;
+	private  HashMap<String,ExtFilenameFilter> nameFilters = null;
 	
 	private  String description = null;
 
@@ -101,13 +99,13 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
 	* @see #addExtension
 	**/
 	public ExtFilenameFilter( String[] filters, String description ) {
-		this.filters = new Hashtable<String, ExtFilenameFilter>( filters.length );
+		this.filters = new HashMap( filters.length );
 		for ( String filter : filters ) {
 			// add filters one by one
 			addExtension( filter );
 		}
 		setDescription( description );
-		nameFilters = new Hashtable<String, ExtFilenameFilter>(4);
+		nameFilters = new HashMap(4);
 	}
 
 	/**
@@ -115,8 +113,9 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
 	* false if it shouldn't.
 	*
 	* @see #getExtension
-	* @see FileFilter#accepts
+	* @see FileFilter#accept
 	**/
+    @Override
 	public boolean accept( File f ) {
 		if ( f != null ) {
 			if ( f.isDirectory() )
@@ -141,8 +140,9 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
 	* @param name  The name of the file.
 	*
 	* @see #getExtension
-	* @see FileFilter#accepts
+	* @see FileFilter#accept
 	**/
+    @Override
 	public boolean accept( File dir, String name ) {
 		if (dir != null && name != null) {
 			
@@ -188,7 +188,7 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
 	}
 
 	/**
-	* Adds a file type "dot" extension to filter against.
+	* Adds a filetype "dot" extension to filter against.
 	*
 	* For example: the following code will create a filter that filters
 	* out all files except those that end in ".jpg" and ".tif":
@@ -199,9 +199,9 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
 	*
 	* Note that the "." before the extension is not needed and will be ignored.
 	**/
-	public void addExtension( String extension ) {
+	public final void addExtension( String extension ) {
 		if ( filters == null )
-			filters = new Hashtable<String, ExtFilenameFilter>( 5 );
+			filters = new HashMap( 5 );
 		
 		if ( extension != null && ! extension.equals( "" ) ) {
 			//  Trim any leading "." characters from the supplied extension.
@@ -254,10 +254,9 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
 	* Returns the human readable description of this filter. For
 	* example: "JPEG and GIF Image Files (*.jpg, *.gif)"
 	*
-	* @see setDescription
-	* @see setExtensionListInDescription
-	* @see isExtensionListInDescription
-	* @see FileFilter#getDescription
+	* @see #setDescription
+	* @see #setExtensionListInDescription
+	* @see #isExtensionListInDescription
 	**/
 	public String getDescription() {
 		if ( fullDescription == null ) {
@@ -267,11 +266,11 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
 				fullDescription += " (";
 				
 				// build the description from the extension list
-				Enumeration<String> extensions = filters.keys();
+				Iterator<String> extensions = filters.keySet().iterator();
 				if ( extensions != null ) {
-					fullDescription += "." + extensions.nextElement();
-					while ( extensions.hasMoreElements() )
-						fullDescription += ", " + extensions.nextElement();
+					fullDescription += "." + extensions.next();
+					while ( extensions.hasNext() )
+						fullDescription += ", " + extensions.next();
 				}
 				fullDescription += ")";
 				
@@ -286,11 +285,11 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
 	* Sets the human readable description of this filter. For
 	* example: filter.setDescription("Gif and JPG Images");
 	*
-	* @see setDescription
-	* @see setExtensionListInDescription
-	* @see isExtensionListInDescription
+	* @see #setDescription
+	* @see #setExtensionListInDescription
+	* @see #isExtensionListInDescription
 	**/
-	public void setDescription( String description ) {
+	public final void setDescription( String description ) {
 		this.description = description;
 		fullDescription = null;
 	}
@@ -299,12 +298,12 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
 	* Determines whether the extension list (.jpg,.gif, etc) should
 	* show up in the human readable description.
 	*
-	* Only relevent if a description was provided in the constructor
+	* Only relevant if a description was provided in the constructor
 	* or using setDescription();
 	*
-	* @see getDescription
-	* @see setDescription
-	* @see isExtensionListInDescription
+	* @see #getDescription
+	* @see #setDescription
+	* @see #isExtensionListInDescription
 	**/
 	public void setExtensionListInDescription( boolean b ) {
 		useExtensionsInDescription = b;
@@ -315,12 +314,12 @@ public class ExtFilenameFilter implements FilenameFilter, FileFilter {
 	* Returns whether the extension list (.jpg,.gif, etc) should
 	* show up in the human readable description.
 	*
-	* Only relevent if a description was provided in the constructor
+	* Only relevant if a description was provided in the constructor
 	* or using setDescription();
 	*
-	* @see getDescription
-	* @see setDescription
-	* @see setExtensionListInDescription
+	* @see #getDescription
+	* @see #setDescription
+	* @see #setExtensionListInDescription
 	**/
 	public boolean isExtensionListInDescription() {
 		return useExtensionsInDescription;

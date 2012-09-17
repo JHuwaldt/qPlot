@@ -105,7 +105,7 @@ public class DecimalField extends JTextField {
 	/**
 	*  Set the text in this text field to the specified value.
 	**/
-	public void setValue( double value ) {
+	public final void setValue( double value ) {
 		setText( format.format( value ) );
 	}
 

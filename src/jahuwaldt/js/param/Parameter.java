@@ -1,7 +1,7 @@
 /**
 *   Parameter -- An amount represented by a number and a unit of measure.
 *
-*   Copyright (C) 2008-2011 by Joseph A. Huwaldt.
+*   Copyright (C) 2008-2012 by Joseph A. Huwaldt.
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -65,7 +65,7 @@ import javax.realtime.MemoryArea;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: November 15, 2008
-*  @version October 2, 2011
+*  @version September 15, 2012
 **/
 public final class Parameter<Q extends Quantity> implements
 		Measurable<Q>, Field<Parameter<Q>>, ValueType, Realtime, XMLSerializable {
@@ -308,6 +308,7 @@ public final class Parameter<Q extends Quantity> implements
  	*
  	* @return <code>-this</code>.
  	*/
+    @Override
 	public Parameter<Q> opposite() {
 		Parameter<Q> m = Parameter.newInstance(_unit);
 		m._value = -_value;
@@ -322,6 +323,7 @@ public final class Parameter<Q extends Quantity> implements
  	* @throws ConversionException if the current model does not allows for
  	* 		these quantities to be added.
  	*/
+    @Override
 	public Parameter<Q> plus(Parameter<Q> that) throws ConversionException {
 		final Parameter<Q> thatToUnit = that.to(_unit);
 		Parameter<Q> m = Parameter.newInstance(_unit);
@@ -367,6 +369,7 @@ public final class Parameter<Q extends Quantity> implements
  	* @return <code>this · that</code>.
  	*/
 	@SuppressWarnings({ "unchecked", "rawtypes" })
+    @Override
 	public Parameter times(Parameter that) {
 		Unit unit = Parameter.productOf(this._unit, that._unit);
 		Parameter m = Parameter.newInstance(unit);
@@ -382,6 +385,7 @@ public final class Parameter<Q extends Quantity> implements
  	*
  	* @return <code>1 / this</code>.
  	*/
+    @Override
 	public Parameter<Q> inverse() {
 		Parameter<Q> m = newInstance(Parameter.inverseOf(_unit));
 		if (this._value == 1.0) {
@@ -492,6 +496,7 @@ public final class Parameter<Q extends Quantity> implements
  	* @throws ConversionException if the current model does not allows for
  	* 		these measure to be compared.
  	*/
+    @Override
 	public int compareTo(Measurable<Q> that) {
 		double thatValue = that.doubleValue(_unit);
 		return Double.compare(_value, thatValue);
@@ -505,6 +510,7 @@ public final class Parameter<Q extends Quantity> implements
  	* @return <code>true</code> if this measure is identical to that
  	* 		measure; <code>false</code> otherwise.
  	*/
+    @Override
 	public boolean equals(Object that) {
 		if (this == that)
 			return true;
@@ -524,6 +530,7 @@ public final class Parameter<Q extends Quantity> implements
  	* 
  	* @return the hash code value.
  	*/
+    @Override
 	public int hashCode() {
 		int hash = 7;
 		
@@ -661,6 +668,7 @@ public final class Parameter<Q extends Quantity> implements
  	*
  	* @return <code>ParameterFormat.newInstance().format(this)</code>
  	*/
+    @Override
 	public Text toText() {
 		return ParameterFormat.newInstance().format(this);
 	}
@@ -671,6 +679,7 @@ public final class Parameter<Q extends Quantity> implements
  	* 
  	* @return <code>toText().toString()</code>
  	*/
+    @Override
 	public final String toString() {
 		return toText().toString();
 	}
@@ -682,6 +691,7 @@ public final class Parameter<Q extends Quantity> implements
 	* @param unit the unit in which this measurable value is stated.
 	* @return the numeric value after conversion to type <code>double</code>.
 	*/
+    @Override
 	public double doubleValue(Unit<Q> unit) {
 		return ((_unit == unit) || _unit.equals(unit)) ? this.getValue() : this.to(unit).getValue();
 	}
@@ -700,6 +710,7 @@ public final class Parameter<Q extends Quantity> implements
 	* @throws ArithmeticException if this quantity cannot be represented 
 	*		as a <code>long</code> number in the specified unit.
 	*/
+    @Override
 	public final long longValue(Unit<Q> unit) {
 		if (!_unit.equals(unit))
 			return this.to(unit).longValue(unit);
@@ -715,8 +726,9 @@ public final class Parameter<Q extends Quantity> implements
 	* {@link javolution.context.AllocatorContext allocated} 
 	* by the calling thread (possibly on the stack).
 	*	
-	* @return an identical and independant copy of this Parameter.
+	* @return an identical and independent copy of this Parameter.
 	*/
+    @Override
 	public Parameter<Q> copy() {
 		Parameter<Q> value = Parameter.newInstance(_unit);
 		value._value = _value;
@@ -815,6 +827,7 @@ public final class Parameter<Q extends Quantity> implements
 	private static synchronized Unit<?> calculateProductOf(final Unit<?> left, final Unit<?> right) {
 		MemoryArea memoryArea = MemoryArea.getMemoryArea(MULT_LOOKUP);
 		memoryArea.executeInArea(new Runnable() {
+            @Override
 			public void run() {
 				FastMap<Unit<?>, Unit<?>> leftTable = MULT_LOOKUP.get(left);
 				if (leftTable == null) {
@@ -842,6 +855,7 @@ public final class Parameter<Q extends Quantity> implements
 	private static synchronized Unit<?> calculateInverseOf(final Unit<?> unit) {
 		MemoryArea memoryArea = MemoryArea.getMemoryArea(INV_LOOKUP);
 		memoryArea.executeInArea(new Runnable() {
+            @Override
 			public void run() {
 				Unit<?> inverse = INV_LOOKUP.get(unit);
 				if (inverse == null) {
@@ -871,6 +885,7 @@ public final class Parameter<Q extends Quantity> implements
 			final Unit<?> right) {
 		MemoryArea memoryArea = MemoryArea.getMemoryArea(CVTR_LOOKUP);
 		memoryArea.executeInArea(new Runnable() {
+            @Override
 			public void run() {
 				FastMap<Unit<?>, UnitConverter> leftTable = CVTR_LOOKUP.get(left);
 				if (leftTable == null) {

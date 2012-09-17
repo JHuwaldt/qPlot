@@ -33,7 +33,7 @@ import java.text.DecimalFormatSymbols;
 *  <p>  Modified by:  Joseph A. Huwaldt    </p>
 *
 *  @author    Joseph A. Huwaldt    Date:  February 24, 2000
-*  @version   October 2, 2011
+*  @version   September 16, 2012
 **/
 @SuppressWarnings("serial")
 public class FormattedDocument extends PlainDocument {
@@ -72,6 +72,7 @@ public class FormattedDocument extends PlainDocument {
 	*  @param  str   the string to insert; does nothing with null/empty strings
 	*  @param  a     the attributes for the inserted content
 	**/
+    @Override
     public void insertString(int offs, String str, AttributeSet a) throws BadLocationException {
 
 		if (str == null || str.length() == 0)
@@ -110,6 +111,7 @@ public class FormattedDocument extends PlainDocument {
 	*  @param  offs  the starting offset >= 0
 	*  @param  len   the number of characters to remove >= 0
 	**/
+    @Override
     public void remove(int offs, int len) throws BadLocationException {
         String currentText = getText(0, getLength());
         String beforeOffset = currentText.substring(0, offs);
