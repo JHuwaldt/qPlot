@@ -1,7 +1,7 @@
 /**
 *   Parameter -- An amount represented by a number and a unit of measure.
 *
-*   Copyright (C) 2008-2012 by Joseph A. Huwaldt.
+*   Copyright (C) 2008-2013 by Joseph A. Huwaldt.
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -65,7 +65,7 @@ import javax.realtime.MemoryArea;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: November 15, 2008
-*  @version September 15, 2012
+*  @version March 6, 2013
 **/
 public final class Parameter<Q extends Quantity> implements
 		Measurable<Q>, Field<Parameter<Q>>, ValueType, Realtime, XMLSerializable {
@@ -74,7 +74,22 @@ public final class Parameter<Q extends Quantity> implements
 	 * Serial ID for this class.
 	 */
 	private static final long serialVersionUID = -7209871188244228767L;
-
+    
+	/**
+	*	The smallest roundoff in quantities of double size 0, EPS, such that 0 + EPS > 0.
+	**/
+    public static final double EPS = epsValue(0.);
+    
+	/**
+	*	Square-root of EPS.
+	**/
+    public static final double SQRT_EPS = MathLib.sqrt(EPS);
+    
+	/**
+	*	The smallest roundoff in quantities of double size 1, EPS1, such that 1 + EPS1 > 1.
+	**/
+    public static final double EPS1 = epsValue(1.);
+    
 	/**
 	*  The resource bundle for this package.
 	**/
@@ -590,10 +605,7 @@ public final class Parameter<Q extends Quantity> implements
 		double thisVal = this.getValue();
 		double thatVal = that.doubleValue(this._unit);
 		
-		if (MathLib.abs(thisVal - thatVal) >= epsValue(thisVal))
-			return false;
-		
-		return true;
+		return (MathLib.abs(thisVal - thatVal) < epsValue(thisVal));
 	}
 
 	/**
@@ -605,21 +617,15 @@ public final class Parameter<Q extends Quantity> implements
  	* @return <code>this ~= 0</code>
  	*/
 	public boolean isApproxZero() {
-
-		//	Now check for approximate equality.
-		double thisVal = this.getValue();
-		if (MathLib.abs(thisVal) >= epsValue(0.))
-			return false;
-		
-		return true;
+		//	Check for approximate equality.
+		return (MathLib.abs(this.getValue()) < EPS);
 	}
 
 	/**
 	*  Returns the smallest roundoff in quantities of size x, EPS, such that x + EPS > x.
 	**/
 	public static double epsValue(double x) {
-		double eps = Double.longBitsToDouble(Double.doubleToLongBits(x) + 0x1L) - x;
-		return eps;
+		return Math.ulp(x);
 	}
 	
 	/**
