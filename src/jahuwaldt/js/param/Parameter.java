@@ -65,7 +65,7 @@ import javax.realtime.MemoryArea;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: November 15, 2008
-*  @version March 6, 2013
+*  @version June 19, 2013
 **/
 public final class Parameter<Q extends Quantity> implements
 		Measurable<Q>, Field<Parameter<Q>>, ValueType, Realtime, XMLSerializable {
@@ -915,14 +915,13 @@ public final class Parameter<Q extends Quantity> implements
 	
 
 	/**
- 	* Holds the default XML representation for measures.
+ 	* Holds the default XML representation for the Parameter class.
  	* This representation consists of a <code>value</code>, 
  	* and an <code>unit</code>.
- 	* The unit attribute determines the measurement type. For example:<pre>
+ 	* The unit attribute determines the Parameter type. For example:<pre>
  	* &lt;Parameter value="12" unit="µA"/&gt;</pre>
  	* represents an electric current measurement.
  	*/
-	@SuppressWarnings({ "rawtypes" })
 	protected static final XMLFormat<Parameter> XML = new XMLFormat<Parameter>(
 			Parameter.class) {
 		
@@ -1026,5 +1025,24 @@ public final class Parameter<Q extends Quantity> implements
 		Parameter<?> a1 = Parameter.valueOf("2.5 ft^2");
 		System.out.println("Parameter.valueOf(\"2.5 ft^2\") = " + a1);
 		
+		//	Write out XML data.
+		try {
+			System.out.println();
+			
+			// Creates some useful aliases for class names.
+			javolution.xml.XMLBinding binding = new javolution.xml.XMLBinding();
+			//binding.setAlias(org.jscience.mathematics.number.Float64.class, "Float64");
+			
+			javolution.xml.XMLObjectWriter writer = javolution.xml.XMLObjectWriter.newInstance(System.out);
+			writer.setIndentation("    ");
+			writer.setBinding(binding);
+			writer.write(a1, "Parameter", Parameter.class);
+			writer.flush();
+			
+			System.out.println();
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+        
 	}
 }
