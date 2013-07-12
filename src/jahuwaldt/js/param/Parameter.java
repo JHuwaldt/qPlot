@@ -45,9 +45,11 @@ import javax.measure.unit.NonSI;
 import javax.measure.Measurable;
 import javax.realtime.MemoryArea;
 
+import jahuwaldt.tools.math.MathTools;
+
 
 /**
-* <p> This class represents an amount for which 
+* <p> This class represents an amount (a value with associated units) for which 
 * 	operations such as addition, subtraction, multiplication and division
 * 	can be performed (it implements the {@link org.jscience.mathematics.structure.Field Field} interface).</p>
 * 	
@@ -65,7 +67,7 @@ import javax.realtime.MemoryArea;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: November 15, 2008
-*  @version June 19, 2013
+*  @version July 8, 2013
 **/
 public final class Parameter<Q extends Quantity> implements
 		Measurable<Q>, Field<Parameter<Q>>, ValueType, Realtime, XMLSerializable {
@@ -646,6 +648,26 @@ public final class Parameter<Q extends Quantity> implements
 		return this;
 	}
 	
+    /**
+     * Return a new parameter with the value of this parameter rounded to the nearest
+     * ones place.
+     */
+    public Parameter<Q> round() {
+        return valueOf(MathLib.round(getValue()), getUnit());
+    }
+    
+    /**
+     * Return a new parameter with the value of this parameter rounded
+     * to the specified decimal place.
+     * 
+     * @param  place  Number of decimal places to round the value to.
+	 *                A place of 1 rounds to 10's place, 2 to 100's place,
+     *                -2 to 1/100th place, et cetera.
+     */
+    public Parameter<Q> roundToPlace(int place) {
+        return valueOf(MathTools.roundToPlace(getValue(), place), getUnit());
+    }
+    
 	/**
  	* Returns <code>true</code> if this <code>Parameter</code> value is a
 	* Not-a-Number (NaN), <code>false</code> otherwise.
