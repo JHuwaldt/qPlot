@@ -24,6 +24,7 @@ package jahuwaldt.js.param;
 import java.util.ResourceBundle;
 
 import javolution.context.ObjectFactory;
+import javolution.context.ImmortalContext;
 import javolution.lang.MathLib;
 import javolution.lang.ValueType;
 import javolution.lang.Realtime;
@@ -67,7 +68,7 @@ import jahuwaldt.tools.math.MathTools;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: November 15, 2008
-*  @version July 8, 2013
+*  @version December 6, 2013
 **/
 public final class Parameter<Q extends Quantity> implements
 		Measurable<Q>, Field<Parameter<Q>>, ValueType, Realtime, XMLSerializable {
@@ -98,121 +99,172 @@ public final class Parameter<Q extends Quantity> implements
 	static final ResourceBundle RESOURCES =
 				ResourceBundle.getBundle("jahuwaldt.js.param.ParameterResources", java.util.Locale.getDefault());
 	
+	//////////////////////
+	// Factory Creation //
+	//////////////////////
+
+	@SuppressWarnings("unchecked")
+	private static <Q extends Quantity> Parameter<Q> newInstance(Unit<?> unit) {
+		Parameter<Q> measure = FACTORY.object();
+		measure._unit = (Unit<Q>)unit;
+		return measure;
+	}
+
+	@SuppressWarnings("unchecked")
+	private static <Q extends Quantity> Parameter<Q> copyOf(Parameter<Q> original) {
+		Parameter<Q> measure = FACTORY.object();
+		measure._value = original._value;
+		measure._unit = original._unit;
+		return measure;
+	}
+
+	@SuppressWarnings({ "rawtypes" })
+	private static final ObjectFactory<Parameter> FACTORY = new ObjectFactory<Parameter>() {
+
+		@Override
+		protected Parameter create() {
+			return new Parameter();
+		}
+	};
+
+	private Parameter() { }
+
 	/**
  	* Holds a dimensionless measure of zero.
  	**/
-	public static final Parameter<Dimensionless> ZERO = new Parameter<Dimensionless>();
-	static {
-		ZERO._unit = Unit.ONE;
-		ZERO._value = 0;
-	}
+	public static final Parameter<Dimensionless> ZERO;
 
 	/**
  	* Holds a dimensionless measure of one.
  	*/
-	public static final Parameter<Dimensionless> ONE = new Parameter<Dimensionless>();
-	static {
-		ONE._unit = Unit.ONE;
-		ONE._value = 1.0;		
-	}
+	public static final Parameter<Dimensionless> ONE;
 	
 	/**
 	*  An angular measure of zero.
 	**/
-	public static final Parameter<Angle> ZERO_ANGLE = new Parameter<Angle>();
-	static {
-		ZERO_ANGLE._unit = Angle.UNIT;
-		ZERO_ANGLE._value = 0;
-	}
+	public static final Parameter<Angle> ZERO_ANGLE;
 	
 	/**
 	*  An angular measure of <code>pi</code> or 180 degrees.
 	**/
-	public static final Parameter<Angle> PI_ANGLE = new Parameter<Angle>();
-	static {
-		PI_ANGLE._unit = NonSI.DEGREE_ANGLE;
-		PI_ANGLE._value = 180.0;
-	}
+	public static final Parameter<Angle> PI_ANGLE;
 	
 	/**
 	*  An angular measure of <code>pi/2</code> or 90 degrees.
 	**/
-	public static final Parameter<Angle> HALFPI_ANGLE = new Parameter<Angle>();
-	static {
-		HALFPI_ANGLE._unit = NonSI.DEGREE_ANGLE;
-		HALFPI_ANGLE._value = 90.0;
-	}
+	public static final Parameter<Angle> HALFPI_ANGLE;
 	
 	/**
 	*  An angular measure of <code>2*pi</code> or 360 degrees.
 	**/
-	public static final Parameter<Angle> TWOPI_ANGLE = new Parameter<Angle>();
-	static {
-		TWOPI_ANGLE._unit = NonSI.DEGREE_ANGLE;
-		TWOPI_ANGLE._value = 360.0;
-	}
+	public static final Parameter<Angle> TWOPI_ANGLE;
 	
 	/**
 	*  An length measure of zero.
 	**/
-	public static final Parameter<Length> ZERO_LENGTH = new Parameter<Length>();
-	static {
-		ZERO_LENGTH._unit = Length.UNIT;
-		ZERO_LENGTH._value = 0;
-	}
+	public static final Parameter<Length> ZERO_LENGTH;
 	
 	/**
 	*  An area measure of zero.
 	**/
-	public static final Parameter<Area> ZERO_AREA = new Parameter<Area>();
-	static {
-		ZERO_AREA._unit = Area.UNIT;
-		ZERO_AREA._value = 0;
-	}
+	public static final Parameter<Area> ZERO_AREA;
 	
 	/**
-	*  A volumn measure of zero.
+	*  A volume measure of zero.
 	**/
-	public static final Parameter<Volume> ZERO_VOLUME = new Parameter<Volume>();
-	static {
-		ZERO_VOLUME._unit = Volume.UNIT;
-		ZERO_VOLUME._value = 0;
-	}
+	public static final Parameter<Volume> ZERO_VOLUME;
 	
 	/**
 	*  An velocity measure of zero.
 	**/
-	public static final Parameter<Velocity> ZERO_VELOCITY = new Parameter<Velocity>();
-	static {
-		ZERO_VELOCITY._unit = Velocity.UNIT;
-		ZERO_VELOCITY._value = 0;
-	}
+	public static final Parameter<Velocity> ZERO_VELOCITY;
 	
 	/**
 	*  An acceleration measure of zero.
 	**/
-	public static final Parameter<Acceleration> ZERO_ACCELERATION = new Parameter<Acceleration>();
-	static {
-		ZERO_ACCELERATION._unit = Acceleration.UNIT;
-		ZERO_ACCELERATION._value = 0;
-	}
-	
-	/**
+	public static final Parameter<Acceleration> ZERO_ACCELERATION;
+
+    /**
 	*  A duration measure of zero.
 	**/
-	public static final Parameter<Duration> ZERO_DURATION = new Parameter<Duration>();
-	static {
-		ZERO_DURATION._unit = Duration.UNIT;
-		ZERO_DURATION._value = 0;
-	}
+	public static final Parameter<Duration> ZERO_DURATION;
 	
 	/**
 	*  A force measure of zero.
 	**/
-	public static final Parameter<Force> ZERO_FORCE = new Parameter<Force>();
+	public static final Parameter<Force> ZERO_FORCE;
+    
+	///////////////////
+	// Lookup tables //
+	///////////////////
+
+	static final FastMap<Unit<?>, FastMap<Unit<?>, Unit<?>>> MULT_LOOKUP;
+	static final FastMap<Unit<?>, Unit<?>> INV_LOOKUP;
+	static final FastMap<Unit<?>, FastMap<Unit<?>, UnitConverter>> CVTR_LOOKUP;
+
 	static {
-		ZERO_FORCE._unit = Force.UNIT;
-		ZERO_FORCE._value = 0;
+        // Forces constants to ImmortalMemory.
+        ImmortalContext.enter();
+        try {
+            ZERO = new Parameter<Dimensionless>();
+            ZERO._unit = Unit.ONE;
+            ZERO._value = 0;
+            
+            ONE = new Parameter<Dimensionless>();
+            ONE._unit = Unit.ONE;
+            ONE._value = 1.0;		
+            
+            ZERO_ANGLE = new Parameter<Angle>();
+            ZERO_ANGLE._unit = Angle.UNIT;
+            ZERO_ANGLE._value = 0;
+            
+            PI_ANGLE = new Parameter<Angle>();
+            PI_ANGLE._unit = NonSI.DEGREE_ANGLE;
+            PI_ANGLE._value = 180.0;
+            
+            HALFPI_ANGLE = new Parameter<Angle>();
+            HALFPI_ANGLE._unit = NonSI.DEGREE_ANGLE;
+            HALFPI_ANGLE._value = 90.0;
+            
+            TWOPI_ANGLE = new Parameter<Angle>();
+            TWOPI_ANGLE._unit = NonSI.DEGREE_ANGLE;
+            TWOPI_ANGLE._value = 360.0;
+            
+            ZERO_LENGTH = new Parameter<Length>();
+            ZERO_LENGTH._unit = Length.UNIT;
+            ZERO_LENGTH._value = 0;
+            
+            ZERO_AREA = new Parameter<Area>();
+            ZERO_AREA._unit = Area.UNIT;
+            ZERO_AREA._value = 0;
+            
+            ZERO_VOLUME = new Parameter<Volume>();
+            ZERO_VOLUME._unit = Volume.UNIT;
+            ZERO_VOLUME._value = 0;
+            
+            ZERO_VELOCITY = new Parameter<Velocity>();
+            ZERO_VELOCITY._unit = Velocity.UNIT;
+            ZERO_VELOCITY._value = 0;
+           
+            ZERO_ACCELERATION = new Parameter<Acceleration>();
+            ZERO_ACCELERATION._unit = Acceleration.UNIT;
+            ZERO_ACCELERATION._value = 0;
+           
+            ZERO_DURATION = new Parameter<Duration>();
+            ZERO_DURATION._unit = Duration.UNIT;
+            ZERO_DURATION._value = 0;
+            
+            ZERO_FORCE = new Parameter<Force>();
+            ZERO_FORCE._unit = Force.UNIT;
+            ZERO_FORCE._value = 0;
+            
+            MULT_LOOKUP = new FastMap<Unit<?>, FastMap<Unit<?>, Unit<?>>>("UNITS_MULT_LOOKUP").setKeyComparator(FastComparator.DIRECT);
+            INV_LOOKUP = new FastMap<Unit<?>, Unit<?>>("UNITS_INV_LOOKUP").setKeyComparator(FastComparator.DIRECT);
+            CVTR_LOOKUP = new FastMap<Unit<?>, FastMap<Unit<?>, UnitConverter>>("UNITS_CVTR_LOOKUP").setKeyComparator(FastComparator.DIRECT);
+            
+        } finally {
+            ImmortalContext.exit();
+        }
 	}
 	
 	
@@ -758,9 +810,7 @@ public final class Parameter<Q extends Quantity> implements
 	*/
     @Override
 	public Parameter<Q> copy() {
-		Parameter<Q> value = Parameter.newInstance(_unit);
-		value._value = _value;
-		return value;
+		return copyOf(this);
 	}
 	
 	
@@ -829,28 +879,22 @@ public final class Parameter<Q extends Quantity> implements
 	}
 	
 	
-	///////////////////
-	// Lookup tables //
-	///////////////////
-
-	static final FastMap<Unit<?>, FastMap<Unit<?>, Unit<?>>> MULT_LOOKUP = new FastMap<Unit<?>, FastMap<Unit<?>, Unit<?>>>(
-			"UNITS_MULT_LOOKUP").setKeyComparator(FastComparator.DIRECT);
-
-	static final FastMap<Unit<?>, Unit<?>> INV_LOOKUP = new FastMap<Unit<?>, Unit<?>>(
-			"UNITS_INV_LOOKUP").setKeyComparator(FastComparator.DIRECT);
-
-	static final FastMap<Unit<?>, FastMap<Unit<?>, UnitConverter>> CVTR_LOOKUP = new FastMap<Unit<?>, FastMap<Unit<?>, UnitConverter>>(
-			"UNITS_CVTR_LOOKUP").setKeyComparator(FastComparator.DIRECT);
-
-	private static Unit<?> productOf(Unit<?> left, Unit<?> right) {
-		FastMap<Unit<?>, Unit<?>> leftTable = MULT_LOOKUP.get(left);
-		if (leftTable == null)
-			return calculateProductOf(left, right);
-		Unit<?> result = leftTable.get(right);
-		if (result == null)
-			return calculateProductOf(left, right);
-		return result;
-	}
+    /**
+     * Returns the product of the two input units.
+     *
+     * @param left The left unit to multiply by the right unit.
+     * @param right The right unit to multiply by the left unit.
+     * @return The product of the two input units.
+     */
+    public static Unit<?> productOf(Unit<?> left, Unit<?> right) {
+        FastMap<Unit<?>, Unit<?>> leftTable = MULT_LOOKUP.get(left);
+        if (leftTable == null)
+            return calculateProductOf(left, right);
+        Unit<?> result = leftTable.get(right);
+        if (result == null)
+            return calculateProductOf(left, right);
+        return result;
+    }
 
 	private static synchronized Unit<?> calculateProductOf(final Unit<?> left, final Unit<?> right) {
 		MemoryArea memoryArea = MemoryArea.getMemoryArea(MULT_LOOKUP);
@@ -897,7 +941,7 @@ public final class Parameter<Q extends Quantity> implements
 
 	/**
 	*  Returns a unit converter that will convert between the specified
-	*  units
+	*  units.
 	**/
 	public static UnitConverter converterOf(Unit<?> left, Unit<?> right) {
 		FastMap<Unit<?>, UnitConverter> leftTable = CVTR_LOOKUP.get(left);
@@ -917,8 +961,7 @@ public final class Parameter<Q extends Quantity> implements
 			public void run() {
 				FastMap<Unit<?>, UnitConverter> leftTable = CVTR_LOOKUP.get(left);
 				if (leftTable == null) {
-					leftTable = new FastMap<Unit<?>, UnitConverter>()
-							.setKeyComparator(FastComparator.DIRECT);
+					leftTable = new FastMap<Unit<?>, UnitConverter>().setKeyComparator(FastComparator.DIRECT);
 					synchronized (CVTR_LOOKUP) {
 						CVTR_LOOKUP.put(left, leftTable);
 					}
@@ -968,36 +1011,6 @@ public final class Parameter<Q extends Quantity> implements
 		}
 	};
 
-
-	//////////////////////
-	// Factory Creation //
-	//////////////////////
-
-	@SuppressWarnings("unchecked")
-	private static <Q extends Quantity> Parameter<Q> newInstance(Unit<?> unit) {
-		Parameter<Q> measure = FACTORY.object();
-		measure._unit = (Unit<Q>)unit;
-		return measure;
-	}
-
-	@SuppressWarnings("unchecked")
-	private static <Q extends Quantity> Parameter<Q> copyOf(Parameter<Q> original) {
-		Parameter<Q> measure = FACTORY.object();
-		measure._value = original._value;
-		measure._unit = original._unit;
-		return measure;
-	}
-
-	@SuppressWarnings({ "rawtypes" })
-	private static final ObjectFactory<Parameter> FACTORY = new ObjectFactory<Parameter>() {
-
-		@Override
-		protected Parameter create() {
-			return new Parameter();
-		}
-	};
-
-	private Parameter() { }
 
 	/**
 	*  Testing code for this class.
