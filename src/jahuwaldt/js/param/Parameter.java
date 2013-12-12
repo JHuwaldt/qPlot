@@ -68,7 +68,7 @@ import jahuwaldt.tools.math.MathTools;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: November 15, 2008
-*  @version December 6, 2013
+*  @version December 11, 2013
 **/
 public final class Parameter<Q extends Quantity> implements
 		Measurable<Q>, Field<Parameter<Q>>, ValueType, Realtime, XMLSerializable {
@@ -206,56 +206,43 @@ public final class Parameter<Q extends Quantity> implements
         // Forces constants to ImmortalMemory.
         ImmortalContext.enter();
         try {
-            ZERO = new Parameter<Dimensionless>();
-            ZERO._unit = Unit.ONE;
+            ZERO = Parameter.newInstance(Unit.ONE);
             ZERO._value = 0;
             
-            ONE = new Parameter<Dimensionless>();
-            ONE._unit = Unit.ONE;
+            ONE = Parameter.newInstance(Unit.ONE);
             ONE._value = 1.0;		
             
-            ZERO_ANGLE = new Parameter<Angle>();
-            ZERO_ANGLE._unit = Angle.UNIT;
+            ZERO_ANGLE = Parameter.newInstance(Angle.UNIT);
             ZERO_ANGLE._value = 0;
             
-            PI_ANGLE = new Parameter<Angle>();
-            PI_ANGLE._unit = NonSI.DEGREE_ANGLE;
+            PI_ANGLE = Parameter.newInstance(NonSI.DEGREE_ANGLE);
             PI_ANGLE._value = 180.0;
             
-            HALFPI_ANGLE = new Parameter<Angle>();
-            HALFPI_ANGLE._unit = NonSI.DEGREE_ANGLE;
+            HALFPI_ANGLE = Parameter.newInstance(NonSI.DEGREE_ANGLE);
             HALFPI_ANGLE._value = 90.0;
             
-            TWOPI_ANGLE = new Parameter<Angle>();
-            TWOPI_ANGLE._unit = NonSI.DEGREE_ANGLE;
+            TWOPI_ANGLE = Parameter.newInstance(NonSI.DEGREE_ANGLE);
             TWOPI_ANGLE._value = 360.0;
             
-            ZERO_LENGTH = new Parameter<Length>();
-            ZERO_LENGTH._unit = Length.UNIT;
+            ZERO_LENGTH = Parameter.newInstance(Length.UNIT);
             ZERO_LENGTH._value = 0;
             
-            ZERO_AREA = new Parameter<Area>();
-            ZERO_AREA._unit = Area.UNIT;
+            ZERO_AREA = Parameter.newInstance(Area.UNIT);
             ZERO_AREA._value = 0;
             
-            ZERO_VOLUME = new Parameter<Volume>();
-            ZERO_VOLUME._unit = Volume.UNIT;
+            ZERO_VOLUME = Parameter.newInstance(Volume.UNIT);
             ZERO_VOLUME._value = 0;
             
-            ZERO_VELOCITY = new Parameter<Velocity>();
-            ZERO_VELOCITY._unit = Velocity.UNIT;
+            ZERO_VELOCITY = Parameter.newInstance(Velocity.UNIT);
             ZERO_VELOCITY._value = 0;
            
-            ZERO_ACCELERATION = new Parameter<Acceleration>();
-            ZERO_ACCELERATION._unit = Acceleration.UNIT;
+            ZERO_ACCELERATION = Parameter.newInstance(Acceleration.UNIT);
             ZERO_ACCELERATION._value = 0;
            
-            ZERO_DURATION = new Parameter<Duration>();
-            ZERO_DURATION._unit = Duration.UNIT;
+            ZERO_DURATION = Parameter.newInstance(Duration.UNIT);
             ZERO_DURATION._value = 0;
             
-            ZERO_FORCE = new Parameter<Force>();
-            ZERO_FORCE._unit = Force.UNIT;
+            ZERO_FORCE = Parameter.newInstance(Force.UNIT);
             ZERO_FORCE._value = 0;
             
             MULT_LOOKUP = new FastMap<Unit<?>, FastMap<Unit<?>, Unit<?>>>("UNITS_MULT_LOOKUP").setKeyComparator(FastComparator.DIRECT);
