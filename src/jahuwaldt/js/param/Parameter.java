@@ -1,7 +1,7 @@
 /**
 *   Parameter -- An amount represented by a number and a unit of measure.
 *
-*   Copyright (C) 2008-2013 by Joseph A. Huwaldt.
+*   Copyright (C) 2008-2014 by Joseph A. Huwaldt.
 *   All rights reserved.
 *   
 *   This library is free software; you can redistribute it and/or
@@ -68,7 +68,7 @@ import jahuwaldt.tools.math.MathTools;
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: November 15, 2008
-*  @version December 11, 2013
+*  @version January 23, 2014
 **/
 public final class Parameter<Q extends Quantity> implements
 		Measurable<Q>, Field<Parameter<Q>>, ValueType, Realtime, XMLSerializable {
@@ -78,20 +78,17 @@ public final class Parameter<Q extends Quantity> implements
 	 */
 	private static final long serialVersionUID = -7209871188244228767L;
     
-	/**
-	*	The smallest roundoff in quantities of double size 0, EPS, such that 0 + EPS > 0.
-	**/
-    public static final double EPS = epsValue(0.);
+    /**
+     * The machine epsilon or unit roundoff for <code>double</code> in the Java environment.
+     * Machine epsilon gives an upper bound on the relative error due to rounding in floating
+     * point arithmetic.
+     */
+    public static final double EPS = MathTools.EPS;
     
 	/**
 	*	Square-root of EPS.
 	**/
     public static final double SQRT_EPS = MathLib.sqrt(EPS);
-    
-	/**
-	*	The smallest roundoff in quantities of double size 1, EPS1, such that 1 + EPS1 > 1.
-	**/
-    public static final double EPS1 = epsValue(1.);
     
 	/**
 	*  The resource bundle for this package.
@@ -198,9 +195,9 @@ public final class Parameter<Q extends Quantity> implements
 	// Lookup tables //
 	///////////////////
 
-	static final FastMap<Unit<?>, FastMap<Unit<?>, Unit<?>>> MULT_LOOKUP;
-	static final FastMap<Unit<?>, Unit<?>> INV_LOOKUP;
-	static final FastMap<Unit<?>, FastMap<Unit<?>, UnitConverter>> CVTR_LOOKUP;
+	private static final FastMap<Unit<?>, FastMap<Unit<?>, Unit<?>>> MULT_LOOKUP;
+	private static final FastMap<Unit<?>, Unit<?>> INV_LOOKUP;
+	private static final FastMap<Unit<?>, FastMap<Unit<?>, UnitConverter>> CVTR_LOOKUP;
 
 	static {
         // Forces constants to ImmortalMemory.
@@ -632,8 +629,7 @@ public final class Parameter<Q extends Quantity> implements
 	/**
  	* Compares this measure with that measure for approximate equality.
 	* Approximate equality means that the two parameters, stated in this
-	* parameter's units, differ by an amount less than the roundoff error
-	* in this parameter.
+	* parameter's units, differ by an amount less than the machine epsilon.
  	*
  	* @return <code>this ~= that</code>
  	*/
@@ -646,14 +642,13 @@ public final class Parameter<Q extends Quantity> implements
 		double thisVal = this.getValue();
 		double thatVal = that.doubleValue(this._unit);
 		
-		return (MathLib.abs(thisVal - thatVal) < epsValue(thisVal));
+		return (MathLib.abs(thisVal - thatVal) < EPS);
 	}
 
 	/**
  	* Compares this measure with zero for approximate equality.
 	* Approximately zero means that this parameter differs from
-	* zero by an amount less than the roundoff error
-	* in this parameter.
+	* zero by an amount less than machine epsilon.
  	*
  	* @return <code>this ~= 0</code>
  	*/
@@ -662,13 +657,6 @@ public final class Parameter<Q extends Quantity> implements
 		return (MathLib.abs(this.getValue()) < EPS);
 	}
 
-	/**
-	*  Returns the smallest roundoff in quantities of size x, EPS, such that x + EPS > x.
-	**/
-	public static double epsValue(double x) {
-		return Math.ulp(x);
-	}
-	
 	/**
 	*  Returns the minimum of this parameter and the specified one.
 	**/
