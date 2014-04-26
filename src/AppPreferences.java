@@ -3,29 +3,25 @@ import jahuwaldt.swing.AppUtilities;
 import jahuwaldt.swing.MainApp;
 import jahuwaldt.swing.Preferences;
 import jahuwaldt.swing.QuitListener;
-
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.text.MessageFormat;
 import java.util.Properties;
 import java.util.ResourceBundle;
-
 import javax.swing.JOptionPane;
-
 import net.roydesign.io.SpecialFolder;
 
-
-
 /**
-*  This class serves as a collection of preferences for this program.
-*
-*  <p>  Modified by:  Joseph A. Huwaldt  </p>
-*
-*  @author  Joseph A. Huwaldt   Date:  September 3, 2011
-*  @version October 2, 2011
-**/
+ * This class serves as a collection of preferences for this program.
+ * 
+ * <p> Modified by: Joseph A. Huwaldt </p>
+ * 
+ * @author Joseph A. Huwaldt Date: September 3, 2011
+ * @version April 25, 2014
+ */
 public class AppPreferences implements Preferences {
 
 	//  The preferences for this application are stored as a properties list.
@@ -49,7 +45,7 @@ public class AppPreferences implements Preferences {
 	*  locate the preference file and load in any available preferences for the application.
 	*
 	*  @param app  Reference to the main application.
-	**/
+	*/
 	public AppPreferences(MainApp app) {
 		this.app = app;
 		
@@ -73,6 +69,7 @@ public class AppPreferences implements Preferences {
 		if (app.getGUIApplication() != null) {
 			//	Register a quit listener so that we can save the preferences before the application quits.
 			app.getGUIApplication().addQuitListener(new QuitListener() {
+                @Override
 				public boolean quit() {
 					//	Write out the preferences to a file if they have changed.
 					try {
@@ -84,9 +81,9 @@ public class AppPreferences implements Preferences {
 					} catch (IOException e) {
 						e.printStackTrace();
 						ResourceBundle resBundle = AppPreferences.this.app.getResourceBundle();
-						JOptionPane.showMessageDialog( null, resBundle.getString("writePrefsErr")
-									.replace("<FILE/>", e.getMessage()),
-									resBundle.getString("prefFileErrTitle"), JOptionPane.ERROR_MESSAGE );
+						JOptionPane.showMessageDialog( null,
+                                MessageFormat.format(resBundle.getString("writePrefsErr"), e.getMessage()),
+								resBundle.getString("prefFileErrTitle"), JOptionPane.ERROR_MESSAGE );
 					}
 					
 					return false;
@@ -99,7 +96,8 @@ public class AppPreferences implements Preferences {
 	/**
 	*  Returns the file path to the parent of the last referenced file.
 	*  Returns null if no last path could be found.
-	**/
+	*/
+    @Override
 	public String getLastPath() {
 		return prefs.getProperty("lastPath");
 	}
@@ -107,7 +105,8 @@ public class AppPreferences implements Preferences {
 	/**
 	*  Set the last file path referenced by the user.  This is the path
 	*  to the last parent of the last referenced file.
-	**/
+	*/
+    @Override
 	public void setLastPath(String path) {
 		String oldPath = prefs.getProperty("lastPath");
 		if ( (path != null && !path.equals(oldPath)) || (path == null && oldPath != null) ) {
@@ -120,7 +119,8 @@ public class AppPreferences implements Preferences {
 	* Return the preference with the specified key String.
 	*
 	*  @param key  The key String identifying the preference to be retrieved.
-	**/
+	*/
+    @Override
 	public String get(String key) {
 		return prefs.getProperty(key);
 	}
@@ -130,7 +130,8 @@ public class AppPreferences implements Preferences {
 	*
 	*  @param key  The key String identifying the preference to be set.
 	*  @param value THe String value to store as the preference.
-	**/
+	*/
+    @Override
 	public void set(String key, String value) {
 		prefs.setProperty(key, value);
 	}
@@ -139,7 +140,8 @@ public class AppPreferences implements Preferences {
 	/**
 	*  Method that displays a dialog that allows the user to change the application preferences.
 	*  If the application is running in batch mode, this method does nothing.
-	**/
+	*/
+    @Override
 	public void showPreferenceDialog() {
 /*		if (app.getGUIApplication() != null) {
 			if (prefsDialog != null)
@@ -157,7 +159,7 @@ public class AppPreferences implements Preferences {
 
 	/**
 	*  Method that creates a default set of preferences for use in this program.
-	**/
+	*/
 	private static Properties setDefaultPreferences(Properties props) {
 		
 		//	Set the default for showing the console window when running TreeTops.
@@ -168,7 +170,7 @@ public class AppPreferences implements Preferences {
 
 	/**
 	*  Method to locate and read in the preference file for this application.
-	**/
+	*/
 	private void readPreferences() throws IOException {
 		File prefsFile = getPrefsFileReference();
 		if (prefsFile.exists()) {
@@ -187,7 +189,7 @@ public class AppPreferences implements Preferences {
 	
 	/**
 	*  Method to locate and write out the preference file for this application.
-	**/
+	*/
 	private void writePreferences() throws IOException {
 		File prefsFile = getPrefsFileReference();
 		FileOutputStream out = null;
@@ -204,11 +206,11 @@ public class AppPreferences implements Preferences {
 	
 	/**
 	*  Method that returns the File reference of the preferences file.
-	**/
+	*/
 	private File getPrefsFileReference() {
-		File prefsFile = null;
+		File prefsFile;
 		if (AppUtilities.isMacOS() || AppUtilities.isWindows()) {
-			File prefsFolder = null;
+			File prefsFolder;
 			try {
 				//	On a Mac, a particular folder will be returned.
 				prefsFolder = SpecialFolder.getPreferencesFolder();
