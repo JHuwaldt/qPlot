@@ -23,7 +23,7 @@ import net.roydesign.ui.StandardMacAboutFrame;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: September 3, 2011
- * @version April 25, 2014
+ * @version April 26, 2014
  */
 public class AppGUI extends MDIApplication {
 
@@ -58,14 +58,19 @@ public class AppGUI extends MDIApplication {
         if (allReaders != null) {
             int numReaders = allReaders.length;
             for (int i = 0; i < numReaders; ++i) {
-                fnFilter.addExtension(allReaders[i].getExtension());
+                String extension = allReaders[i].getExtension();
+                fnFilter.addExtension(extension);
+                //  Also add a GZIP version of each extension.
+                fnFilter.addExtension(extension + ".gz");
             }
 
             //  Add any other extensions that might be encountered that we might be able to read.
             String fileExtensions = resBundle.getString("fileExtensions");
             String[] tokens = fileExtensions.split(",");
             for (String token : tokens) {
-                fnFilter.addExtension(token.trim());
+                String extension = token.trim();
+                fnFilter.addExtension(extension);
+                fnFilter.addExtension(extension + ".gz");
             }
         }
         this.setFilenameFilter(fnFilter);
