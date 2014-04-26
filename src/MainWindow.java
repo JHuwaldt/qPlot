@@ -1,5 +1,6 @@
 
 import jahuwaldt.io.ExtFilenameFilter;
+import jahuwaldt.io.FileUtils;
 import jahuwaldt.js.datareader.DataCase;
 import jahuwaldt.js.datareader.DataReader;
 import jahuwaldt.js.datareader.DataReaderFactory;
@@ -8,7 +9,6 @@ import jahuwaldt.swing.AppUtilities;
 import jahuwaldt.swing.MDIApplication;
 import jahuwaldt.swing.MainApp;
 import jahuwaldt.swing.QuitListener;
-
 import java.awt.BorderLayout;
 import java.awt.Container;
 import java.awt.Cursor;
@@ -26,16 +26,18 @@ import java.awt.dnd.DropTargetDropEvent;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.WindowEvent;
+import java.io.BufferedInputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
-import java.io.FilenameFilter;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
+import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
-
+import java.util.zip.GZIPInputStream;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.DefaultListModel;
@@ -52,21 +54,17 @@ import javax.swing.JScrollPane;
 import javax.swing.ListSelectionModel;
 import javax.swing.WindowConstants;
 import javax.swing.border.EmptyBorder;
-
 import net.roydesign.app.AboutJMenuItem;
 import net.roydesign.app.QuitJMenuItem;
 
-
 /**
-*  Main window for the qPlot program.  Most of the program
-*  code is based here.
-*
-*  <p>  Modified by:  Joseph A. Huwaldt   </p>
-*
-*  @author  Joseph A. Huwaldt   Date: September 3, 2011
-*  @version October 2, 2011
-**/
-@SuppressWarnings("serial")
+ * Main window for the qPlot program. Most of the program code is based here.
+ * 
+ * <p> Modified by: Joseph A. Huwaldt </p>
+ * 
+ * @author Joseph A. Huwaldt Date: September 3, 2011
+ * @version April 25, 2014
+ */
 public class MainWindow extends JFrame {
 
 	//  Reference to the main application object for this program.
@@ -90,7 +88,7 @@ public class MainWindow extends JFrame {
 	*
 	*  @param  newData     The data set this window contains.
 	*  @param  application A reference to the application that created this window.
-	**/
+	*/
 	private MainWindow(DataSet newData, MainApp application) throws NoSuchMethodException {
 		super(application.getResourceBundle().getString("appName"));
 		
@@ -113,6 +111,7 @@ public class MainWindow extends JFrame {
 
 		//	Register a quit listener so that the user can save unsaved changes before the application quits.
 		app.getGUIApplication().addQuitListener(new QuitListener() {
+            @Override
 			public boolean quit() {
 				return handleQuit();
 			}
@@ -133,7 +132,8 @@ public class MainWindow extends JFrame {
 	*
 	*  @param  title The title to be displayed in the frame's border.
 	*                A null value is treated as an empty string, "".
-	**/
+	*/
+    @Override
 	public void setTitle(String title) {
 		super.setTitle(title);
 		app.getGUIApplication().windowTitleChanged(this);
@@ -143,7 +143,7 @@ public class MainWindow extends JFrame {
 	*  Layouts the contents of this main application window.
 	*
 	*  @param  theData  The time line data being plotted.
-	**/
+	*/
 	private void layoutDisplay(DataSet theData) throws NoSuchMethodException {
 		ResourceBundle resBundle = qPlot.RESBUNDLE;
 		
@@ -213,13 +213,13 @@ public class MainWindow extends JFrame {
 		
 		
 		//  Add support for drag and drop to the run list.
-		new DropTarget(runList, DnDConstants.ACTION_COPY, new FileDTListener(), true);
+		DropTarget ignore = new DropTarget(runList, DnDConstants.ACTION_COPY, new FileDTListener(), true);
 	}
 	
 	/**
-	*  A class that listens for Drag & Drop events that contain files.  When a drop event is recieved,
+	*  A class that listens for Drag & Drop events that contain files.  When a drop event is received,
 	*  this class reads in any files that were dropped.
-	**/
+	*/
 	private class FileDTListener extends DropTargetAdapter {
 		
 		/**
@@ -227,7 +227,8 @@ public class MainWindow extends JFrame {
 		*  over the operable part of the drop site for the <code>DropTarget</code>
 		*  registered with this listener.
 		*  This implementation will accept only COPY drop actions for javaFileListFlavor flavors.
-		**/
+		*/
+        @Override
 		public void dragOver(DropTargetDragEvent ev)  {
 			dropTargetDrag(ev);
 		}
@@ -235,7 +236,8 @@ public class MainWindow extends JFrame {
 		/**
 		*  Called if the user has modified the current drop gesture.
 		*  This implementation will accept only COPY drop actions for javaFileListFlavor flavors.
-		**/
+		*/
+        @Override
 		public void dropActionChanged(DropTargetDragEvent ev) {
 			dropTargetDrag(ev);
 		}
@@ -254,8 +256,9 @@ public class MainWindow extends JFrame {
 		* with this listener.
 		* This implementation will process the drop event, extract the file list
 		* and load each file in the list.
-		**/
+		*/
 		@SuppressWarnings("unchecked")
+        @Override
 		public void drop(DropTargetDropEvent ev) {
 			
 			//	Accept only COPY drops.
@@ -302,7 +305,7 @@ public class MainWindow extends JFrame {
 	
 	/**
 	*  Initializes the menus associated with this window.
-	**/
+	*/
 	private JMenuBar createMenuBar() throws NoSuchMethodException {
 		ResourceBundle resBundle = qPlot.RESBUNDLE;
 		
@@ -355,6 +358,7 @@ public class MainWindow extends JFrame {
 		MDIApplication guiApp = app.getGUIApplication();
 		QuitJMenuItem quit = guiApp.getQuitJMenuItem();
 		quit.addActionListener(new ActionListener() {
+            @Override
 			public void actionPerformed(ActionEvent e) {
 				app.getGUIApplication().handleQuit(e);
 			}
@@ -418,7 +422,7 @@ public class MainWindow extends JFrame {
 	*  @param  title	The title for the menu that is created.
 	*  @returns A JMenu instance containing a list of all ModelWriter objects that can write to
 	*           files in various formats.
-	**/
+	*/
 	private JMenu buildExportMenu(String title) throws NoSuchMethodException {
 		
 		//  Get the list of data readers that are available.
@@ -455,7 +459,7 @@ public class MainWindow extends JFrame {
 	
 	/**
 	*  Defines an action listener for our Export menu items.
-	**/
+	*/
 	private class ExportAsMenuListener implements ActionListener {
 		//  Keep a reference to the reader used by this menu.
 		private final DataReader reader;
@@ -464,13 +468,14 @@ public class MainWindow extends JFrame {
 			this.reader = reader;
 		}
 		
+        @Override
 		public void actionPerformed( ActionEvent evt ) {
 				handleSaveAs();
 		}
 
 		/**
 		*  Handles saving the data using this menu item's DataReader instance.
-		**/
+		*/
 		private void handleSaveAs() {
 			if (_data.size() < 1)	return;
 			ResourceBundle resBundle = qPlot.RESBUNDLE;
@@ -496,10 +501,9 @@ public class MainWindow extends JFrame {
 			
 			//	Ask the user to select a file for saving.
 			File chosenFile = AppUtilities.selectFile4Save(MainWindow.this,
-									resBundle.getString("fileSaveDialog1") + " " +
-									reader.toString() + " " + resBundle.getString("fileSaveDialog2"),
-									dir, fileName, filter, extension,
-									resBundle.getString("fileExists1"), resBundle.getString("fileExists2") );
+					MessageFormat.format(resBundle.getString("fileSaveDialogMsg"),reader.toString()),
+					dir, fileName, filter, extension,
+					resBundle.getString("fileExistsMsgFmt"), resBundle.getString("warningTitle"));
 			if (chosenFile != null) {
 				if (chosenFile.exists() && !chosenFile.canWrite()) {
 					JOptionPane.showMessageDialog( MainWindow.this,
@@ -523,7 +527,7 @@ public class MainWindow extends JFrame {
 		*
 		*  @param writer     The DataReader to use to write out the data.
 		*  @param outFile    Reference to the file path where the file should be written.
-		**/
+		*/
 		private void exportData(DataReader writer, File outFile) {
 			
 			OutputStream output = null;
@@ -539,13 +543,15 @@ public class MainWindow extends JFrame {
 			} catch( IOException e ) {
 				outFile.delete();
 				ResourceBundle resBundle = app.getResourceBundle();
-				JOptionPane.showMessageDialog( MainWindow.this, e.getMessage(), resBundle.getString("ioErrorTitle"),
-							JOptionPane.ERROR_MESSAGE );
+				JOptionPane.showMessageDialog( MainWindow.this, e.getMessage(),
+                        resBundle.getString("ioErrorTitle"),
+						JOptionPane.ERROR_MESSAGE );
 			} catch( ArrayIndexOutOfBoundsException e ) {
 				outFile.delete();
 				ResourceBundle resBundle = app.getResourceBundle();
-				JOptionPane.showMessageDialog( MainWindow.this, e.getMessage(), resBundle.getString("ioErrorTitle"),
-							JOptionPane.ERROR_MESSAGE );
+				JOptionPane.showMessageDialog( MainWindow.this, e.getMessage(),
+                        resBundle.getString("ioErrorTitle"),
+						JOptionPane.ERROR_MESSAGE );
 			} finally {
 				//  Make sure an close the file when we are done.
 				if (output != null) {
@@ -560,7 +566,7 @@ public class MainWindow extends JFrame {
 	/**
 	*  Handle the user choosing the "New..." from the File
 	*  menu.  Creates a new, blank, document window.
-	**/
+	*/
 	public MainWindow handleNew( ActionEvent event ) {
 		return (MainWindow)(app.getGUIApplication().handleNew(event));
 	}
@@ -568,7 +574,7 @@ public class MainWindow extends JFrame {
 	/**
 	*  Handle the user choosing "Close" from the File menu.  This implementation
 	*  dispatches a "Window Closing" event to this window.
-	**/
+	*/
 	public void handleClose( ActionEvent event ) {
 		this.dispatchEvent( new WindowEvent( this, WindowEvent.WINDOW_CLOSING ) );
 	}
@@ -577,7 +583,7 @@ public class MainWindow extends JFrame {
 	*  Handle the user clicking on the "Add" button.
 	*  Reads in a data file selected by the user and adds
 	*  those runs to the ones already in memory (if any).
-	**/
+	*/
 	public void handleAdd( ActionEvent event ) {
 		handleOpen( event );
 	}
@@ -585,7 +591,7 @@ public class MainWindow extends JFrame {
 	/**
 	*  Handle the user clicking on the "Remove" button.  Removes
 	*  the selected runs from the list of currently open runs.
-	**/
+	*/
 	public void handleRemove( ActionEvent event ) {
 	
 		if ( ! runList.isSelectionEmpty() ) {
@@ -596,7 +602,7 @@ public class MainWindow extends JFrame {
 
 			// Create a message to display to the user.
 			ResourceBundle resBundle = app.getResourceBundle();
-			StringBuffer buffer = new StringBuffer( "<html>" );
+			StringBuilder buffer = new StringBuilder( "<html>" );
 			buffer.append(resBundle.getString("removeConfirmText"));
 			buffer.append("<br>");
 			for ( int i = 0; i < length; ++i ) {
@@ -629,7 +635,7 @@ public class MainWindow extends JFrame {
 	/**
 	*  Handle the user clicking on the "Plot" button.  Opens a
 	*  plot window and displays the currently selected run's data.
-	**/
+	*/
 	public void handlePlot( ActionEvent event ) {
 		ResourceBundle resBundle = app.getResourceBundle();
 		try {
@@ -653,7 +659,7 @@ public class MainWindow extends JFrame {
 				//	Is this data set compatible with a multi-case plot window?
 				if (tempSet.size() > 1 && PlotWindow.checkForMultiCaseCompatibility(tempSet) == 0) {
 					//	Plot multitple selections in a single window.
-					PlotWindow plot = null;
+					PlotWindow plot;
 					if (_plotDefs == null)
 						plot = new PlotWindow(_data.getName() + " " + resBundle.getString("plotText"), app, tempSet);
 					else
@@ -665,7 +671,7 @@ public class MainWindow extends JFrame {
 					//	Plot multiple selections in separate windows.
 					for ( DataCase theData : tempSet ) {
 						// Create an instance of a plot window for each selected run.
-						PlotWindow plot = null;
+						PlotWindow plot;
 						if (_plotDefs == null)
 							plot = new PlotWindow( theData.getName() + " " + resBundle.getString("plotText"), app, theData );
 						else
@@ -686,13 +692,14 @@ public class MainWindow extends JFrame {
 	/**
 	*  Handle the user choosing "Open..." from the File menu.
 	*  Lets the user choose a data file and open it.
-	**/
+	*/
 	public void handleOpen( ActionEvent event ) {
 		
 		try {
 			String dir = app.getPreferences().getLastPath();
-			File theFile = AppUtilities.selectFile(this, FileDialog.LOAD, qPlot.RESBUNDLE.getString("fileDialogLoad"), dir,
-										"", app.getGUIApplication().getFilenameFilter());
+			File theFile = AppUtilities.selectFile(this, FileDialog.LOAD,
+                    qPlot.RESBUNDLE.getString("fileDialogLoad"), dir,
+					"", app.getGUIApplication().getFilenameFilter());
 			if (theFile == null)	return;
 			
 			//	Read the file and add it to the current window.
@@ -726,14 +733,14 @@ public class MainWindow extends JFrame {
 	*  @param  theFiles  The list of files to be loaded and displayed.  If null is passed, this
 	*                   method will simply create an empty window.
 	*  @param autoPlot  Automatically plot the data if true, don't if false.
-	*  @param defsFile  Reference to a plot defintiions file or null for none.
-	**/
+	*  @param defsFile  Reference to a plot definitions file or null for none.
+	*/
 	public static void newWindowFromDataFile(MainApp app, Frame parent, List<File> theFiles,
 								boolean autoPlot, File defsFile)
 										throws NoSuchMethodException {
 		
 		if (theFiles == null)	theFiles = new ArrayList<File>();
-		if (theFiles.size() == 0)	theFiles.add(null);
+		if (theFiles.isEmpty())	theFiles.add(null);
 		
 		//	Read in the data from the input file.
 		DataSet newData = readData(parent, theFiles.get(0), false);
@@ -773,7 +780,7 @@ public class MainWindow extends JFrame {
 	
 	/**
 	*  Method that selects all the items in the specified list.
-	**/
+	*/
 	private static void selectAll(JList list) {
 		int size = list.getModel().getSize();
 		list.setSelectionInterval(0,size-1);
@@ -787,33 +794,54 @@ public class MainWindow extends JFrame {
 	*                   method will do nothing.
 	*  @param skipUnknown If <code>true</code>, then files with unknown types will be silently ignored.
 	*                     If <code>false</code>, then files with unknown types are reported to the user.
-	**/
+	*/
 	private static DataSet readData(Frame parent, File theFile, boolean skipUnkown) {
 		ResourceBundle resBundle = qPlot.RESBUNDLE;
 		DataSet data = null;
 		
 		if (theFile != null) {
 			
-			FileInputStream is = null;
+			InputStream is = null;
 			try {
 				if (!theFile.exists())
-					throw new IOException(resBundle.getString("fileDoesntExistErr")
-								.replace("<FILE/>", theFile.getName()));
+					throw new IOException(
+                            MessageFormat.format(resBundle.getString("fileDoesntExistErr"),
+                            theFile.getName()));
 				
+                //  Is the file a GZIP file?
+                boolean isGZIP = FileUtils.isGZIPCompressed(theFile);
+                
+				//	Create an input stream to the file.
+				is = new FileInputStream(theFile);
+                if (isGZIP) {
+                    //  Convert the input stream into a GZIP input stream.
+                    is = new GZIPInputStream(is);
+                    
+                    //  Convert the file name to remove any trailing ".gz".
+                    String fileName = theFile.getName();
+                    String ext = FileUtils.getExtension(fileName);
+                    if ("gz".equals(ext)) {
+                        int index = fileName.lastIndexOf('.');
+                        fileName = fileName.substring(0, index);
+                        theFile = new File(theFile.getParentFile(), fileName);
+                    }
+                    
+                }
+				
+                //  Convert the plain input stream into a BufferedInputStream.
+                BufferedInputStream bis = new BufferedInputStream(is);
+                
 				//	Get a reader for the specified file.
 				DataReader reader = null;
 				try {
-					reader = DataReaderFactory.getReader(theFile);
+					reader = DataReaderFactory.getReader(bis, theFile.getAbsolutePath());
 				} catch (IOException e) {
 					if (skipUnkown)	return null;	//	Silently cancel reading the file.
 					throw e;						//	Re-throw the exception (which will be reported to the user below).
 				}
 				
-				//	Create an input stream to the file.
-				is = new FileInputStream(theFile);
-				
 				//	Read in the data (and keep only the 1st data set if there are more than one).
-				List<DataSet> allData = reader.read(theFile.getPath(), is);
+				List<DataSet> allData = reader.read(theFile.getPath(), bis);
 				if (allData != null)	data = allData.get(0);
 				
 			} catch( IOException e ) {
@@ -839,7 +867,7 @@ public class MainWindow extends JFrame {
 				//	Make sure and close the input stream, no matter what happens.
 				try {
 					if (is != null)	is.close();
-				} catch (IOException e) {}
+				} catch (IOException ignore) {}
 			}
 		}
 		
@@ -852,7 +880,7 @@ public class MainWindow extends JFrame {
 	*
 	*  @param  newData     The data set this window contains.  If null is passed, an empty/default/new data set is created.
 	*  @param  application A reference to the application that created this window.
-	**/
+	*/
 	public static MainWindow newAppWindow(DataSet newData, MainApp application)
 							throws NoSuchMethodException {
 	
@@ -868,9 +896,9 @@ public class MainWindow extends JFrame {
 	
 	/**
 	*  Method called by the quit listener when the application has been asked to quit.
-	*  Returns true if the quit should be cancled, or false if continuing with
+	*  Returns true if the quit should be canceled, or false if continuing with
 	*  quitting the application is fine.
-	**/
+	*/
 	private boolean handleQuit() {
 		return false;
 	}
@@ -878,7 +906,7 @@ public class MainWindow extends JFrame {
 	/**
 	*  Handle the user choosing "Open Plot Definition..." from the File menu.
 	*  Lets the user choose a data file and open it.
-	**/
+	*/
 	public void handleOpenPlotDefs( ActionEvent event ) {
 		
 		String dir = app.getPreferences().getLastPath();
@@ -897,7 +925,7 @@ public class MainWindow extends JFrame {
 	*  All exceptions are handled here.
 	*
 	*  @param theFile  Reference to the plot definitions file.
-	**/
+	*/
 	private void readPlotDefinitions(File theFile) {
 		if (theFile == null)	return;
 		

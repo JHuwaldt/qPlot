@@ -11,7 +11,6 @@ import jahuwaldt.swing.AppUtilities;
 import jahuwaldt.swing.MainApp;
 import jahuwaldt.swing.SortedListModel;
 import jahuwaldt.swing.SortedListModel.SortOrder;
-
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Container;
@@ -23,10 +22,10 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
-
 import javax.measure.quantity.Dimensionless;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
@@ -48,9 +47,7 @@ import javax.swing.SwingConstants;
 import javax.swing.border.Border;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
-
 import javolution.util.FastTable;
-
 import org.jfree.chart.ChartFactory;
 import org.jfree.chart.ChartPanel;
 import org.jfree.chart.JFreeChart;
@@ -62,27 +59,23 @@ import org.jfree.chart.title.LegendTitle;
 import org.jfree.data.xy.XYSeries;
 import org.jfree.data.xy.XYSeriesCollection;
 
-
 /**
-*  An application window that displays a quick plot of
-*  the data contained in a DataSet made up of DataCase
-*  objects containing the same set of ArrayParam objects.
-*  This allows "overlay" plots of identical parameters from
-*  different "runs" or cases.
-*
-*  <p>  Modified by:  Joseph A. Huwaldt    </p>
-*
-*  @author    Joseph A. Huwaldt    Date:  September 3, 2011
-*  @version   October 2, 2011
-**/
-@SuppressWarnings("serial")
+ * An application window that displays a quick plot of the data contained in a DataSet
+ * made up of DataCase objects containing the same set of ArrayParam objects. This allows
+ * "overlay" plots of identical parameters from different "runs" or cases.
+ * 
+ * <p> Modified by: Joseph A. Huwaldt </p>
+ * 
+ * @author Joseph A. Huwaldt Date: September 3, 2011
+ * @version April 25, 2014
+ */
 public class PlotWindow extends AbstractPlotWindow {
 
 	/**
 	*  The panel that contains the plot region of our window.  Sub-classes may
 	*  use this to access the ChartPanel it contains in it's CENTER and the
 	*  button panel it contains in it's SOUTH.
-	**/
+	*/
 	protected JPanel _centerPanel = new JPanel(new BorderLayout());
 	
 	//	The index in the available parameter list of the element that the mouse is current over.
@@ -121,7 +114,7 @@ public class PlotWindow extends AbstractPlotWindow {
 	*  @param  app    Reference to the main application object for this program.
 	*  @param  data   A DataCase containing a single case to be plotted.
 	*  @throws IllegalArgumentException if the input data set can not be plotted.
-	**/
+	*/
 	public PlotWindow( String title, MainApp app, DataCase data ) throws NoSuchMethodException, IllegalArgumentException {
 		super( title, title, app);
 		
@@ -140,7 +133,7 @@ public class PlotWindow extends AbstractPlotWindow {
 	*  @param  data   DataSet containing the cases to be plotted (all cases must have the
 	*                 same set of parameters).
 	*  @throws IllegalArgumentException if the input data set can not be plotted.
-	**/
+	*/
 	public PlotWindow( String title, MainApp app, DataSet data )
 						throws NoSuchMethodException, IllegalArgumentException {
 		super( title, title, app);
@@ -150,7 +143,7 @@ public class PlotWindow extends AbstractPlotWindow {
 	
 	/**
 	*  Used to initialize this plot window.
-	**/
+	*/
 	private void initialize(DataSet data) throws NoSuchMethodException, IllegalArgumentException {
 		
 		//	Make sure the input data set is compatible wit this plot window.
@@ -186,7 +179,7 @@ public class PlotWindow extends AbstractPlotWindow {
 	*  @return A value of 0 if the cases are compatible with plotting in this window. A value of
 	*          1 if the cases have different numbers of arrays.  A value of 2 if the arrays in
 	*          the cases do not have the same names.
-	**/
+	*/
 	public static int checkForMultiCaseCompatibility(DataSet data) {
 		
 		List<ArrayParam> refArrays = data.get(0).getAllArrays();
@@ -215,7 +208,7 @@ public class PlotWindow extends AbstractPlotWindow {
 	
 	/**
 	*  Method that lays out the contents of this window.
-	**/
+	*/
 	private void layoutWindow() throws NoSuchMethodException {
 	
 		// Set up this window's user interface.
@@ -248,6 +241,7 @@ public class PlotWindow extends AbstractPlotWindow {
 			_paramList.setPrototypeCellValue("A Longish Name");
 			_paramList.setSelectedIndex(1);
 			_paramList.addListSelectionListener(new ListSelectionListener() {
+                @Override
 				public void valueChanged(ListSelectionEvent e) {
 					if (e.getValueIsAdjusting() == false && !_autoSelectionChange) {
 						JList list = (JList)e.getSource();
@@ -267,6 +261,7 @@ public class PlotWindow extends AbstractPlotWindow {
 			
 			//	Track where the mouse is.
 			_paramList.addMouseMotionListener(new MouseMotionAdapter() {
+                @Override
 				public void mouseMoved(MouseEvent e) {
 					JList list = (JList)e.getComponent();
 					_mouseOverIndex = list.locationToIndex(e.getPoint());
@@ -277,6 +272,7 @@ public class PlotWindow extends AbstractPlotWindow {
 			_paramList.setCellRenderer(new DefaultListCellRenderer() {
 				int lastIdx = -1;
 				String lastString = null;
+                @Override
 				public String getToolTipText(MouseEvent event) {
 					if (_mouseOverIndex != lastIdx) {
 						lastIdx = _mouseOverIndex;
@@ -336,6 +332,7 @@ public class PlotWindow extends AbstractPlotWindow {
 		JButton changeIndepButton = new JButton( resBundle.getString("changeIndepBtnText") );
 		changeIndepButton.setHorizontalAlignment(SwingConstants.CENTER);
 		changeIndepButton.addActionListener(new ActionListener() {
+            @Override
 			public void actionPerformed(ActionEvent evt) {
 				doChangeIndep();
 			}
@@ -346,6 +343,7 @@ public class PlotWindow extends AbstractPlotWindow {
 		JButton closeButton = new JButton( resBundle.getString("closeItemText") );
 		this.getRootPane().setDefaultButton(closeButton);
 		closeButton.addActionListener(new ActionListener() {
+            @Override
 			public void actionPerformed(ActionEvent evt) {
 				handleClose(null);
 			}
@@ -366,6 +364,7 @@ public class PlotWindow extends AbstractPlotWindow {
 		optionPanel.setAlignmentX(Box.LEFT_ALIGNMENT);
 		_showLegendCB = new JCheckBox(resBundle.getString("showLegendText"), false);
 		_showLegendCB.addActionListener(new ActionListener() {
+            @Override
 			public void actionPerformed(ActionEvent evt) {
 				JCheckBox cb = (JCheckBox)evt.getSource();
 				setLegendVisible(cb.isSelected());
@@ -392,12 +391,12 @@ public class PlotWindow extends AbstractPlotWindow {
 	/**
 	*  Method called whenever the user changes the selection of plotted parameters.
 	*  The default implementation does nothing.
-	**/
+	*/
 	protected void notifySelectionChanged() { }
 	
 	/**
 	*  Creates a default list model containing the specified array of elements.
-	**/
+	*/
 	private static DefaultListModel createDefaultListModel(DataCase data) {
 		DefaultListModel model = new DefaultListModel();
 		
@@ -415,7 +414,7 @@ public class PlotWindow extends AbstractPlotWindow {
 	
 	/**
 	*  Return a list of unsorted JList indexes from the supplied list of sorted JList indexes.
-	**/
+	*/
 	private static int[] sorted2Unsorted(SortedListModel sortedListModel, int[] sortedIndexes) {
 		int size = sortedIndexes.length;
 		int[] unsortedIndexes = new int[size];
@@ -426,7 +425,7 @@ public class PlotWindow extends AbstractPlotWindow {
 	
 	/**
 	*  Return a list of sorted JList indexes from the supplied list of sorted JList indexes.
-	**/
+	*/
 	private static int[] unsorted2Sorted(SortedListModel sortedListModel, int[] unsortedIndexes) {
 		int size = unsortedIndexes.length;
 		int[] sortedIndexes = new int[size];
@@ -437,18 +436,19 @@ public class PlotWindow extends AbstractPlotWindow {
 	
 	/**
 	*  An action listener for the list sort order radio button group.
-	**/
+	*/
 	private class SortOrderRBActionListener implements ActionListener {
 		private final SortOrder sortOrder;
 		
 		/**
 		*  Construct a sort order button action listener that uses
 		*  the specified sort order.
-		**/
+		*/
 		SortOrderRBActionListener(SortOrder order) {
 			sortOrder = order;
 		}
 		
+        @Override
 		public void actionPerformed(ActionEvent e) {
 			//	Get the list of currently selected indicies.
 			int[] sortedIndices = _paramList.getSelectedIndices();
@@ -479,7 +479,8 @@ public class PlotWindow extends AbstractPlotWindow {
 	*  @returns A JMenu instance containing a list of all DataReader objects that can write to
 	*           files in various formats.  If there are no appropriate readers available,
 	*           null is returned.
-	**/
+	*/
+    @Override
 	protected JMenu buildExportMenu(String title) {
 	
 		//  Get the list of data readers that are available.
@@ -519,7 +520,7 @@ public class PlotWindow extends AbstractPlotWindow {
 
 	/**
 	*  Defines an action listener for our Export menu items.
-	**/
+	*/
 	private class ExportAsMenuListener implements ActionListener {
 		//  Keep a reference to the reader used by this menu.
 		private final DataReader reader;
@@ -528,23 +529,26 @@ public class PlotWindow extends AbstractPlotWindow {
 			this.reader = reader;
 		}
 		
+        @Override
 		public void actionPerformed( ActionEvent evt ) {
 				handleSaveAs();
 		}
 
 		/**
 		*  Handles saving the data using this menu item's DataReader instance.
-		**/
+		*/
 		private void handleSaveAs() {
 
 			//	Ask the user if they want to export all the data or only selected runs.
 			ResourceBundle resBundle = _app.getResourceBundle();
-			Object[] options = {resBundle.getString("exportPlotOptionAll"), resBundle.getString("exportPlotOptionSel"),
+			Object[] options = {resBundle.getString("exportPlotOptionAll"),
+                                resBundle.getString("exportPlotOptionSel"),
 								resBundle.getString("cancel")};
 			String msg = resBundle.getString("exportPlotMsg");
 			String title = resBundle.getString("exportPlotTitle");
-			int choice = JOptionPane.showOptionDialog(PlotWindow.this, msg, title, JOptionPane.YES_NO_CANCEL_OPTION,
-										JOptionPane.QUESTION_MESSAGE, null, options, options[0]);
+			int choice = JOptionPane.showOptionDialog(PlotWindow.this, msg, title,
+                    JOptionPane.YES_NO_CANCEL_OPTION,JOptionPane.QUESTION_MESSAGE,
+                    null, options, options[0]);
 			if (choice == JOptionPane.CLOSED_OPTION || choice == JOptionPane.CANCEL_OPTION)	return;
 			boolean exportAllData = (choice == JOptionPane.YES_OPTION);
 			
@@ -569,10 +573,9 @@ public class PlotWindow extends AbstractPlotWindow {
 			
 			//	Ask the user to select a file for saving.
 			File chosenFile = AppUtilities.selectFile4Save(PlotWindow.this,
-									resBundle.getString("fileSaveDialog1") + " " +
-									reader.toString() + " " + resBundle.getString("fileSaveDialog2"),
-									dir, fileName, filter, extension,
-									resBundle.getString("fileExists1"), resBundle.getString("fileExists2") );
+					MessageFormat.format(resBundle.getString("fileSaveDialogMsg"),reader.toString()),
+					dir, fileName, filter, extension,
+					resBundle.getString("fileExistsMsgFmt"), resBundle.getString("warningTitle"));
 			if (chosenFile != null) {
 				if (chosenFile.exists() && !chosenFile.canWrite()) {
 					JOptionPane.showMessageDialog( PlotWindow.this,
@@ -597,7 +600,7 @@ public class PlotWindow extends AbstractPlotWindow {
 		*  @param writer     The DataReader to use to write out the data.
 		*  @param outFile    Reference to the file path where the file should be written.
 		*  @param exportAllData Set to true to export all the data and false to output only selected data.
-		**/
+		*/
 		private void exportData(DataReader writer, File outFile, boolean exportAllData) {
 			ResourceBundle resBundle = _app.getResourceBundle();
 			
@@ -668,10 +671,10 @@ public class PlotWindow extends AbstractPlotWindow {
 	*  @param  plottedData  List of dependent ArrayParam objects to be plotted.
 	*  @param  indepData    List of independent ArrayParam objects for each dependent array.
 	*  @param  allData     The DataSet containing all the available data.
-	*  @param  target      The object that recieves the action events.  Must have the
+	*  @param  target      The object that receives the action events.  Must have the
 	*                      following methods defined:  "handlePrint(ActionEvent e)", and
 	*                      "handlePageSetup(ActionEvent e)".
-	**/
+	*/
 	private ChartPanel createPlotPanel(List<ArrayParam> depData, List<ArrayParam> indepData, DataSet allData, Object target)
 							throws NoSuchMethodException {
 	
@@ -689,7 +692,7 @@ public class PlotWindow extends AbstractPlotWindow {
 	/**
 	*  Organizes the input data into series for plotting and creates
 	*  an XY chart object.
-	**/
+	*/
 	private static JFreeChart createChart(List<ArrayParam> depData, List<ArrayParam> indepData, DataSet allData) {
 
 		//	Build up a run list.
@@ -716,7 +719,7 @@ public class PlotWindow extends AbstractPlotWindow {
 		}
 		
 		//	Range axis label
-		String yAxisLabel = null;
+		String yAxisLabel;
 		if (depNames.size() < 2)
 			//	There is only a single dependent parameter plotted for, potentially, multiple data sets.
 			yAxisLabel = createParamLabel(depData.get(0));
@@ -725,7 +728,7 @@ public class PlotWindow extends AbstractPlotWindow {
 			//	There are, potentially, multiple parameters plotted for a single data set.
 			
 			//	Build up a label made up of the names of all the plotted paramters.
-			StringBuffer buffer = new StringBuffer();
+			StringBuilder buffer = new StringBuilder();
 			int size = depNames.size();
 			for (int i=0; i < size; ++i) {
 				buffer.append(depNames.get(i));
@@ -774,7 +777,7 @@ public class PlotWindow extends AbstractPlotWindow {
 	
 	/**
 	*  Creates a single series or run for plotting from the specified dependent & independent arrays.
-	**/
+	*/
 	private static XYSeries createRun(ArrayParam indep, ArrayParam dependent, CharSequence runName) {
 
 		XYSeries run = new XYSeries(runName.toString(), false);
@@ -792,9 +795,9 @@ public class PlotWindow extends AbstractPlotWindow {
 	*  Method that creates a string representation of a parameter in the following format:
 	*  "[refData], name, [units]".  If the reference data is null, it is not included.  If
 	*  the units are null, they are not included.
-	**/
+	*/
 	private static String createParamLabel(UnitParameter param) {
-		StringBuffer buffer = new StringBuffer();
+		StringBuilder buffer = new StringBuilder();
 		
 		Object refData = param.getUserObject();
 		if (refData != null) {
@@ -814,7 +817,7 @@ public class PlotWindow extends AbstractPlotWindow {
 	
 	/**
 	*  Method that shows or hides the legend.
-	**/
+	*/
 	private void setLegendVisible(boolean visible) {
 		JFreeChart chart = getChartPanel().getChart();
 		if (visible) {
@@ -830,7 +833,7 @@ public class PlotWindow extends AbstractPlotWindow {
 	/**
 	*  Method that regenerates and redraws the plot in the window.  The old
 	*  plot is disposed of and a new plot and plot panel is created.
-	**/
+	*/
 	protected void regeneratePlot() {
 		try {
 		
@@ -859,7 +862,7 @@ public class PlotWindow extends AbstractPlotWindow {
 	/**
 	*  Method that handles the user clicking on the "Change Independent" button.
 	*  Asks the user to select a new independent variable for plotting.
-	**/
+	*/
 	private void doChangeIndep() {
 		DataCase aCase = DataCase.newInstance("Temporary Case");
 		aCase.addAll(_allData.get(0).getAllArrays());
@@ -897,7 +900,7 @@ public class PlotWindow extends AbstractPlotWindow {
 	*
 	*  @param indepIndex  Index into the parameter database of the new independent variable.
 	*  @see #regeneratePlot
-	**/
+	*/
 	protected void setIndependent(int indepIndex) {
 		_indepData.clear();
 		for (DataCase aCase : _allData) {
@@ -911,7 +914,7 @@ public class PlotWindow extends AbstractPlotWindow {
 	*
 	*  @param idxArr  A list of indexes into the parameter database of the new dependent variables.
 	*  @see #regeneratePlot
-	**/
+	*/
 	protected void setDependents(int[] idxArr) {
 		_plottedData.clear();
 		for (DataCase aCase : _allData) {
