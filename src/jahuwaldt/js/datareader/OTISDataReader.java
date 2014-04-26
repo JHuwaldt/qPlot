@@ -1,48 +1,46 @@
 /*
-*   OTISDataReader  -- Reads delimited columns of data from an OTIS plot file.
-*
-*   Copyright (C) 2011 by Joseph A. Huwaldt
-*   All rights reserved.
-*   
-*   This library is free software; you can redistribute it and/or
-*   modify it under the terms of the GNU Lesser General Public
-*   License as published by the Free Software Foundation; either
-*   version 2 of the License, or (at your option) any later version.
-*   
-*   This library is distributed in the hope that it will be useful,
-*   but WITHOUT ANY WARRANTY; without even the implied warranty of
-*   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-*   Library General Public License for more details.
-*
-*  You should have received a copy of the GNU Lesser General Public License
-*  along with this program; if not, write to the Free Software
-*  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
-*  Or visit:  http://www.gnu.org/licenses/lgpl.html
-**/
+ *   OTISDataReader  -- Reads delimited columns of data from an OTIS plot file.
+ *
+ *   Copyright (C) 2011-2014 by Joseph A. Huwaldt
+ *   All rights reserved.
+ *   
+ *   This library is free software; you can redistribute it and/or
+ *   modify it under the terms of the GNU Lesser General Public
+ *   License as published by the Free Software Foundation; either
+ *   version 2 of the License, or (at your option) any later version.
+ *   
+ *   This library is distributed in the hope that it will be useful,
+ *   but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *   Library General Public License for more details.
+ *
+ *  You should have received a copy of the GNU Lesser General Public License
+ *  along with this program; if not, write to the Free Software
+ *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
+ *  Or visit:  http://www.gnu.org/licenses/lgpl.html
+ */
 package jahuwaldt.js.datareader;
 
+import jahuwaldt.js.util.TextTokenizer;
+import jahuwaldt.swing.AppUtilities;
 import java.awt.Frame;
 import java.io.*;
 import java.util.List;
 import java.util.NoSuchElementException;
-
 import javolution.text.Text;
 import javolution.text.TypeFormat;
 import javolution.util.FastTable;
 
-import jahuwaldt.js.util.TextTokenizer;
-import jahuwaldt.swing.AppUtilities;
-
 
 /**
-*  This class translates data between a list of DataSet data structures
-*  and a stream containing delimited columns of array data from OTIS.
-*
-*  <p>  Modified by:  Joseph A. Huwaldt    </p>
-*
-*  @author    Joseph A. Huwaldt    Date:  September 3, 2011
-*  @version   October 2, 2011
-**/
+ * This class translates data between a list of DataSet data structures and a stream
+ * containing delimited columns of array data from OTIS.
+ * 
+ * <p> Modified by: Joseph A. Huwaldt </p>
+ * 
+ * @author Joseph A. Huwaldt Date: September 3, 2011
+ * @version April 23, 2014
+ */
 public class OTISDataReader implements DataReader {
 
 	//	The default name given to DAT data sets.
@@ -62,7 +60,8 @@ public class OTISDataReader implements DataReader {
 	/**
 	*  Returns a string representation of the object.  This will return a brief description of the format
 	*  read by this reader.
-	**/
+	*/
+    @Override
 	public String toString() {
 		return DESCRIPTION;
 	}
@@ -70,7 +69,8 @@ public class OTISDataReader implements DataReader {
 	/**
 	*  Returns the preferred file extension (not including the ".") for files of
 	*  this DataReader's type.
-	**/
+	*/
+    @Override
 	public String getExtension() {
 		return EXTENSION;
 	}
@@ -80,7 +80,8 @@ public class OTISDataReader implements DataReader {
 	* <code>toString().compareTo(o.toString())</code> method. Returns a negative integer,
 	* zero, or a positive integer as this object is less than, equal to, or
 	* greater than the specified object.
-	**/
+	*/
+    @Override
 	public int compareTo(DataReader o) {
 		return this.toString().compareTo(o.toString());
 	}
@@ -95,7 +96,8 @@ public class OTISDataReader implements DataReader {
 	*                 exception).
 	*  @returns DataReader.NO if the file is not recognized at all or DataReader.MAYBE if
 	*           the file has an appropriate extension.
-	**/
+	*/
+    @Override
 	public int canReadData(String pathName, BufferedInputStream input) throws IOException {
 
 		pathName = pathName.trim().toLowerCase();
@@ -109,7 +111,8 @@ public class OTISDataReader implements DataReader {
 	
 	/**
 	*  Returns false.  This class can not write data to an OTIS file.
-	**/
+	*/
+    @Override
 	public boolean canWriteData() {
 		return false;
 	}
@@ -123,12 +126,13 @@ public class OTISDataReader implements DataReader {
 	*  @param data    The input data set that is to be selected for saving.
 	*  @return  A list of DataSet objects containing the selected data to be saved.
 	*           Could return null if the user selects nothing.
-	**/
+	*/
+    @Override
 	public List<DataSet> selectDataForSaving(Frame parent, List<DataSet> data) {
 	
 		if (data == null || data.size() < 1)	return null;
 
-		DataSet selected = null;
+		DataSet selected;
 		
 		if (data.size() == 1 && data.get(0).size() == 1)
 			//  If there is just one case, save that.
@@ -166,7 +170,8 @@ public class OTISDataReader implements DataReader {
 	*           in from the specified stream (will contain a single data set
 	*           which will contain either 1 or 2 cases with ArrayParam objects for each column).
 	*  @throws IOException If there is a problem reading the specified stream.
-	**/
+	*/
+    @Override
 	public List<DataSet> read(String pathName, InputStream input) throws IOException {
 
 		//	Wrap the input stream in a line number reader.
@@ -236,7 +241,8 @@ public class OTISDataReader implements DataReader {
 	*  @param  data    A list of {@link DataSet} objects containing data to be written out.
 	*                  Only the 1st case in the 1st data set in the list is written out.
 	*  @throws IOException If there is a problem writing to the specified stream.
-	**/
+	*/
+    @Override
 	public void write( OutputStream output, List<DataSet> data ) throws IOException {
 		throw new IOException("This method has not yet been implemented");
 	}
@@ -244,7 +250,8 @@ public class OTISDataReader implements DataReader {
 
 	/**
 	*  Sets the default set name to use.
-	**/
+	*/
+    @Override
 	public void setDefaultSetName(CharSequence name) {
 		_defaultSetName = name;
 	}
@@ -254,7 +261,7 @@ public class OTISDataReader implements DataReader {
 	/**
 	*  Method that reads in and parses out the parameter names from
 	*  the 1st line of the file.
-	**/
+	*/
 	private FastTable<Text> inputParameterNames(String line) throws IOException {
 	
 		//	Create a list of accumulate parameter names.
@@ -284,7 +291,7 @@ public class OTISDataReader implements DataReader {
 	*  @param  reader  The reader for our input stream.
 	*  @param  aCase   The data case that parameters should be added to.
 	*  @param  names   A list of names, one for each parameter (column).
-	**/
+	*/
 	private void inputDataArrays(LineNumberReader reader, DataCase aCase, List<Text> names) throws IOException {
 
 		int numParams = names.size();
@@ -293,7 +300,7 @@ public class OTISDataReader implements DataReader {
 		//	Read in all the lines of the file, storing them in memory, to count how
 		//	many lines (array elements) there are.
 		FastTable<Text> data = FastTable.newInstance();
-		String aLine = null;
+		String aLine;
 		do {
 			//	Read a line from the file.
 			aLine = reader.readLine();

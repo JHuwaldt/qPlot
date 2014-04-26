@@ -1,24 +1,24 @@
 /*
-*   DataCase  -- A collection of parameters that make up a single case in a data set.
-*
-*   Copyright (C) 2003-2011 by Joseph A. Huwaldt
-*   All rights reserved.
-*   
-*   This library is free software; you can redistribute it and/or
-*   modify it under the terms of the GNU Lesser General Public
-*   License as published by the Free Software Foundation; either
-*   version 2 of the License, or (at your option) any later version.
-*   
-*   This library is distributed in the hope that it will be useful,
-*   but WITHOUT ANY WARRANTY; without even the implied warranty of
-*   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-*   Library General Public License for more details.
-*
-*  You should have received a copy of the GNU Lesser General Public License
-*  along with this program; if not, write to the Free Software
-*  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
-*  Or visit:  http://www.gnu.org/licenses/lgpl.html
-**/
+ *   DataCase  -- A collection of parameters that make up a single case in a data set.
+ *
+ *   Copyright (C) 2003-2014 by Joseph A. Huwaldt
+ *   All rights reserved.
+ *   
+ *   This library is free software; you can redistribute it and/or
+ *   modify it under the terms of the GNU Lesser General Public
+ *   License as published by the Free Software Foundation; either
+ *   version 2 of the License, or (at your option) any later version.
+ *   
+ *   This library is distributed in the hope that it will be useful,
+ *   but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *   Library General Public License for more details.
+ *
+ *  You should have received a copy of the GNU Lesser General Public License
+ *  along with this program; if not, write to the Free Software
+ *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
+ *  Or visit:  http://www.gnu.org/licenses/lgpl.html
+ */
 package jahuwaldt.js.datareader;
 
 import java.util.Collection;
@@ -28,286 +28,274 @@ import java.util.ListIterator;
 import javolution.context.ObjectFactory;
 import javolution.util.FastTable;
 
-
 /**
-*  Defines a data element called a case.  A case is a
-*  collection of {@link DataParam parameters} or variables that make up a single run or test
-*  case.  Any number of parameters may be added to a case,
-*  but all array type parameters in a single case must have
-*  the same number of elements.
-*
-*  <p>  Modified by:  Joseph A. Huwaldt   </p>
-*
-*  @author Joseph A. Huwaldt    Date:  March 5, 2003
-*  @version October 2, 2011
-**/
-@SuppressWarnings("serial")
+ * Defines a data element called a case. A case is a collection of
+ * {@link DataParam parameters} or variables that make up a single run or test case. Any
+ * number of parameters may be added to a case, but all array type parameters in a single
+ * case must have the same number of elements.
+ * 
+ * <p> Modified by: Joseph A. Huwaldt </p>
+ * 
+ * @author Joseph A. Huwaldt Date: March 5, 2003
+ * @version April 24, 2014
+ */
 public class DataCase extends DataElementList<DataParam> {
 
-	/**
-	*  Return a case made up of any {@link DataParam parameters} found in the
-	*  specified collection.  Any objects that are not {@link DataParam}
-	*  objects in the specified collection will be ignored.
-	*
-	*  @param  name    The name to be assigned to this case (may not be <code>null</code>).
-	*  @param  params  A collection that contains a set of parameters.
-	*  @throws ArrayIndexOutOfBoundsException if an array added to this case
-	*          has a different number of elements than an array already in
-	*          this case.
-	**/
-	public static DataCase valueOf(CharSequence name, Collection<?> params) throws ArrayIndexOutOfBoundsException {
+    /**
+     * Return a case made up of any {@link DataParam parameters} found in the specified
+     * collection. Any objects that are not {@link DataParam} objects in the specified
+     * collection will be ignored.
+     *
+     * @param name The name to be assigned to this case (may not be <code>null</code>).
+     * @param params A collection that contains a set of parameters.
+     * @throws ArrayIndexOutOfBoundsException if an array added to this case has a
+     * different number of elements than an array already in this case.
+     */
+    public static DataCase valueOf(CharSequence name, Collection<?> params) throws ArrayIndexOutOfBoundsException {
 
-		DataCase aCase = DataCase.newInstance(name);
-		
-		//	Determine the size allowed for arrays in this case.
-		int allowedSize = 0;
+        DataCase aCase = DataCase.newInstance(name);
 
-		for (Object obj : params) {
-			if (obj instanceof ArrayParam) {
+        //	Determine the size allowed for arrays in this case.
+        int allowedSize = 0;
 
-				//	Check size of arrays for consistency before adding!
-				ArrayParam newArray =(ArrayParam)obj;
-				int size = newArray.size();
-				if (allowedSize > 0)
-					if (size != allowedSize) {
-						DataCase.recycle(aCase);
-						throw new ArrayIndexOutOfBoundsException(
-							"All arrays in a case must have the same number of elements.");
-				} else
-					allowedSize = size;
+        for (Object obj : params) {
+            if (obj instanceof ArrayParam) {
 
-				aCase.add((DataParam)obj);
+                //	Check size of arrays for consistency before adding!
+                ArrayParam newArray = (ArrayParam) obj;
+                int size = newArray.size();
+                if (allowedSize > 0)
+                    if (size != allowedSize) {
+                        DataCase.recycle(aCase);
+                        throw new ArrayIndexOutOfBoundsException(
+                                "All arrays in a case must have the same number of elements.");
+                    } else
+                        allowedSize = size;
 
-			} else if (obj instanceof DataParam) {
-				aCase.add((DataParam)obj);
-			}
-		}
-		
-		return aCase;
-	}
+                aCase.add((DataParam) obj);
 
-	/**
-	*  Replaces the parameter at the specified position in this case
-	*  with the specified parameter.  Null elements are ignored.
-	*
-	*  @param   index   The index of the parameter to replace.
-	*  @param   element The parameter to be stored a the specified position.
-	*  @return  The parameter previously at the specified position in this
-	*           case.
-	*  @throws ArrayIndexOutOfBoundsException if an array added to this case
-	*          has a different number of elements than an array already in
-	*          this case.
-	**/
-	public DataParam set(int index, DataParam element) {
-		if (element == null)	return null;
-		
-		if (element instanceof ArrayParam) {
-			//	Determine the size allowed for arrays in this case.
-			int allowedSize = getAllowedArraySize();
+            } else if (obj instanceof DataParam) {
+                aCase.add((DataParam) obj);
+            }
+        }
 
-			if (allowedSize > 0 && ((ArrayParam)element).size() != allowedSize)
-				throw new ArrayIndexOutOfBoundsException(
-					"All arrays in a case must have the same number of elements.");
-		}
+        return aCase;
+    }
 
-		return super.set(index, element);
-	}
-	
-	/**
-	*  Inserts the specified parameter at the specified position in this
-	*  case.  Shifts the parameter currently at that position (if
-	*  any) and any subsequent parameters to the right (adds one to their
-	*  indices).  Null elements are ignored.
-	*
-	*  @param  index   Index at which the specified parameter is to be
-	*                  inserted.
-	*  @param  element DataParam to be inserted.
-	*  @throws ClassCastException - if the specified element is not a
-	*                               DataParam type object.
-	*  @throws ArrayIndexOutOfBoundsException if an array added to this case
-	*          has a different number of elements than an array already in
-	*          this case.
-	**/
-	public void add(int index, DataParam element) {
-		if (element == null) return;
-		
-		if (element instanceof ArrayParam) {
-			//	Determine the size allowed for arrays in this case.
-			int allowedSize = getAllowedArraySize();
+    /**
+     * Replaces the parameter at the specified position in this case with the specified
+     * parameter. Null elements are ignored.
+     *
+     * @param index The index of the parameter to replace.
+     * @param element The parameter to be stored a the specified position.
+     * @return The parameter previously at the specified position in this case.
+     * @throws ArrayIndexOutOfBoundsException if an array added to this case has a
+     * different number of elements than an array already in this case.
+     */
+    @Override
+    public DataParam set(int index, DataParam element) {
+        if (element == null)
+            return null;
 
-			if (allowedSize > 0 && ((ArrayParam)element).size() != allowedSize)
-				throw new ArrayIndexOutOfBoundsException(
-					"All arrays in a case must have the same number of elements.");
-		}
+        if (element instanceof ArrayParam) {
+            //	Determine the size allowed for arrays in this case.
+            int allowedSize = getAllowedArraySize();
 
-		super.add(index, element);
-	}
-	
-	/**
-	*  Appends the specified list of parameters to the end of this
-	*  case.  Null elements are ignored.
-	*
-	*  @param  elements List of parameters to be inserted.
-	*  @throws ArrayIndexOutOfBoundsException if an array added to this case
-	*          has a different number of elements than an array already in
-	*          this case.
-	**/
-	public void addAll(DataParam[] elements) {
-		if (elements != null) {
+            if (allowedSize > 0 && ((ArrayParam) element).size() != allowedSize)
+                throw new ArrayIndexOutOfBoundsException(
+                        "All arrays in a case must have the same number of elements.");
+        }
 
-			for (DataParam param : elements) {
-				this.add(param);
-			}
+        return super.set(index, element);
+    }
 
-		}
-	}
+    /**
+     * Inserts the specified parameter at the specified position in this case. Shifts the
+     * parameter currently at that position (if any) and any subsequent parameters to the
+     * right (adds one to their indices). Null elements are ignored.
+     *
+     * @param index Index at which the specified parameter is to be inserted.
+     * @param element DataParam to be inserted.
+     * @throws ClassCastException - if the specified element is not a DataParam type object.
+     * @throws ArrayIndexOutOfBoundsException if an array added to this case has a
+     * different number of elements than an array already in this case.
+     */
+    @Override
+    public void add(int index, DataParam element) {
+        if (element == null)
+            return;
 
-	/**
-	*  Inserts the specified list of parameters at the specified position in this
-	*  case.  Shifts the parameter currently at that position (if
-	*  any) and any subsequent parameters to the right (adds one to their
-	*  indices) until all the parameters have been added.  Null elements are ignored.
-	*
-	*  @param  index    Index at which the specified list of parameters is to be
-	*                   inserted.
-	*  @param  elements List of parameters to be inserted.
-	*  @throws ArrayIndexOutOfBoundsException if an array added to this case
-	*          has a different number of elements than an array already in
-	*          this case.
-	**/
-	public void addAll(int index, DataParam[] elements) {
-		if (elements != null) {
-			
-			for (DataParam param : elements) {
-				this.add(index, param);
-				++index;
-			}
+        if (element instanceof ArrayParam) {
+            //	Determine the size allowed for arrays in this case.
+            int allowedSize = getAllowedArraySize();
 
-		}
-	}
+            if (allowedSize > 0 && ((ArrayParam) element).size() != allowedSize)
+                throw new ArrayIndexOutOfBoundsException(
+                        "All arrays in a case must have the same number of elements.");
+        }
 
-	/**
-	*  Returns the size of any array in this case (since
-	*  all arrays must have the same number of elements).  If there
-	*  are no arrays in this case, zero is returned.
-	**/
-	public int getAllowedArraySize() {
-		int size = 0;
+        super.add(index, element);
+    }
 
-		for (DataParam param : this) {
-			if (param instanceof ArrayParam) {
-				size = ((ArrayParam)param).size();
-				break;
-			}
-		}
+    /**
+     * Appends the specified list of parameters to the end of this case. Null elements are
+     * ignored.
+     *
+     * @param elements List of parameters to be inserted.
+     * @throws ArrayIndexOutOfBoundsException if an array added to this case has a
+     * different number of elements than an array already in this case.
+     */
+    @Override
+    public void addAll(DataParam[] elements) {
+        if (elements != null) {
 
-		return size;
-	}
-	
-	
-	/**
-	*  Returns a list of all the Text/Note objects in this
-	*  case.  If there are no text parameters, null is returned.
-	**/
-	public List<TextParam> getAllText() {
+            for (DataParam param : elements) {
+                this.add(param);
+            }
 
-		List<TextParam> list = FastTable.newInstance();
+        }
+    }
 
-		//	Loop over all the parameters and collect the text parameters.
-		for (DataParam param : this) {
-			if (param instanceof TextParam)
-				list.add((TextParam)param);
-		}
+    /**
+     * Inserts the specified list of parameters at the specified position in this case.
+     * Shifts the parameter currently at that position (if any) and any subsequent
+     * parameters to the right (adds one to their indices) until all the parameters have
+     * been added. Null elements are ignored.
+     *
+     * @param index Index at which the specified list of parameters is to be inserted.
+     * @param elements List of parameters to be inserted.
+     * @throws ArrayIndexOutOfBoundsException if an array added to this case has a
+     * different number of elements than an array already in this case.
+     */
+    @Override
+    public void addAll(int index, DataParam[] elements) {
+        if (elements != null) {
 
-		return list;
-	}
+            for (DataParam param : elements) {
+                this.add(index, param);
+                ++index;
+            }
 
-	/**
-	*  Removes all TextParam objects from this case.
-	**/
-	public void clearAllText() {
+        }
+    }
 
-		//	Loop over all the parameters and delete text parameters.
-		for (ListIterator<DataParam> i=listIterator(); i.hasNext();) {
-			Object obj = i.next();
-			if (obj instanceof TextParam)
-				i.remove();
-		}
-	}
+    /**
+     * Returns the size of any array in this case (since all arrays must have the same
+     * number of elements). If there are no arrays in this case, zero is returned.
+     */
+    public int getAllowedArraySize() {
+        int size = 0;
 
-	/**
-	*  Returns a list of all the ScalarParam objects in this
-	*  case.  If there are no scalar parameters, null is returned.
-	**/
-	public List<ScalarParam> getAllScalars() {
+        for (DataParam param : this) {
+            if (param instanceof ArrayParam) {
+                size = ((ArrayParam) param).size();
+                break;
+            }
+        }
 
-		List<ScalarParam> list = FastTable.newInstance();
+        return size;
+    }
 
-		//	Loop over all the parameters and collect the scalar parameters.
-		for (DataParam param : this) {
-			if (param instanceof ScalarParam)
-				list.add((ScalarParam)param);
-		}
+    /**
+     * Returns a list of all the Text/Note objects in this case. If there are no text
+     * parameters, null is returned.
+     */
+    public List<TextParam> getAllText() {
 
-		return list;
-	}
+        List<TextParam> list = FastTable.newInstance();
 
+        //	Loop over all the parameters and collect the text parameters.
+        for (DataParam param : this) {
+            if (param instanceof TextParam)
+                list.add((TextParam) param);
+        }
 
-	/**
-	*  Returns a list of all the ArrayParam objects in this
-	*  case.  If there are no array parameters, null is returned.
-	**/
-	public List<ArrayParam> getAllArrays() {
+        return list;
+    }
 
-		List<ArrayParam> list = FastTable.newInstance();
+    /**
+     * Removes all TextParam objects from this case.
+     */
+    public void clearAllText() {
 
-		//	Loop over all the parameters and collect the array parameters.
-		for (DataParam param : this) {
-			if (param instanceof ArrayParam)
-				list.add((ArrayParam)param);
-		}
+        //	Loop over all the parameters and delete text parameters.
+        for (ListIterator<DataParam> i = listIterator(); i.hasNext();) {
+            Object obj = i.next();
+            if (obj instanceof TextParam)
+                i.remove();
+        }
+    }
 
-		return list;
-	}
+    /**
+     * Returns a list of all the ScalarParam objects in this case. If there are no scalar
+     * parameters, null is returned.
+     */
+    public List<ScalarParam> getAllScalars() {
 
-	//////////////////////
-	// Factory Creation //
-	//////////////////////
+        List<ScalarParam> list = FastTable.newInstance();
 
-	public static DataCase newInstance(CharSequence name) {
-		DataCase o = FACTORY.object();
-		try {
-			o.setName(name);
-		} catch (NullPointerException e) {
-			FACTORY.recycle(o);
-			throw e;
-		}
-		return o;
-	}
+        //	Loop over all the parameters and collect the scalar parameters.
+        for (DataParam param : this) {
+            if (param instanceof ScalarParam)
+                list.add((ScalarParam) param);
+        }
 
-	private static final ObjectFactory<DataCase> FACTORY = new ObjectFactory<DataCase>() {
-		@Override
-		protected DataCase create() {
-			return new DataCase();
-		}
-		@Override
+        return list;
+    }
+
+    /**
+     * Returns a list of all the ArrayParam objects in this case. If there are no array
+     * parameters, null is returned.
+     */
+    public List<ArrayParam> getAllArrays() {
+
+        List<ArrayParam> list = FastTable.newInstance();
+
+        //	Loop over all the parameters and collect the array parameters.
+        for (DataParam param : this) {
+            if (param instanceof ArrayParam)
+                list.add((ArrayParam) param);
+        }
+
+        return list;
+    }
+
+    //////////////////////
+    // Factory Creation //
+    //////////////////////
+    public static DataCase newInstance(CharSequence name) {
+        DataCase o = FACTORY.object();
+        try {
+            o.setName(name);
+        } catch (NullPointerException e) {
+            FACTORY.recycle(o);
+            throw e;
+        }
+        return o;
+    }
+    private static final ObjectFactory<DataCase> FACTORY = new ObjectFactory<DataCase>() {
+        @Override
+        protected DataCase create() {
+            return new DataCase();
+        }
+
+        @Override
         protected void cleanup(DataCase obj) {
             obj.reset();
         }
-	};
+    };
 
-	/**
-	*  Recycles a case instance immediately (on the stack when executing in a StackContext).
-	**/
-	public static void recycle(DataCase instance) {
-		FACTORY.recycle(instance);
-	}
-	
-	/**
-	*  Do not allow the default constructor to be used except by subclasses.
-	**/
-	protected DataCase() {}
-	
+    /**
+     * Recycles a case instance immediately (on the stack when executing in a
+     * StackContext).
+     */
+    public static void recycle(DataCase instance) {
+        FACTORY.recycle(instance);
+    }
+
+    /**
+     * Do not allow the default constructor to be used except by subclasses.
+     */
+    protected DataCase() {
+    }
 }
-
-
