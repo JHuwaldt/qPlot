@@ -21,32 +21,38 @@
 **/
 package jahuwaldt.js.param;
 
+import jahuwaldt.tools.math.MathTools;
+import java.text.MessageFormat;
 import java.util.ResourceBundle;
-
-import javolution.context.ObjectFactory;
+import javax.measure.Measurable;
+import javax.measure.converter.ConversionException;
+import javax.measure.converter.UnitConverter;
+import javax.measure.quantity.Acceleration;
+import javax.measure.quantity.Angle;
+import javax.measure.quantity.Area;
+import javax.measure.quantity.Dimensionless;
+import javax.measure.quantity.Duration;
+import javax.measure.quantity.Force;
+import javax.measure.quantity.Length;
+import javax.measure.quantity.Quantity;
+import javax.measure.quantity.Velocity;
+import javax.measure.quantity.Volume;
+import javax.measure.unit.NonSI;
+import javax.measure.unit.SI;
+import javax.measure.unit.Unit;
+import javax.realtime.MemoryArea;
 import javolution.context.ImmortalContext;
+import javolution.context.ObjectFactory;
 import javolution.lang.MathLib;
-import javolution.lang.ValueType;
 import javolution.lang.Realtime;
+import javolution.lang.ValueType;
 import javolution.text.Text;
 import javolution.util.FastComparator;
 import javolution.util.FastMap;
 import javolution.xml.XMLFormat;
-import javolution.xml.stream.XMLStreamException;
 import javolution.xml.XMLSerializable;
-
+import javolution.xml.stream.XMLStreamException;
 import org.jscience.mathematics.structure.Field;
-
-import javax.measure.converter.ConversionException;
-import javax.measure.converter.UnitConverter;
-import javax.measure.quantity.*;
-import javax.measure.unit.Unit;
-import javax.measure.unit.SI;
-import javax.measure.unit.NonSI;
-import javax.measure.Measurable;
-import javax.realtime.MemoryArea;
-
-import jahuwaldt.tools.math.MathTools;
 
 
 /**
@@ -62,13 +68,12 @@ import jahuwaldt.tools.math.MathTools;
 * 	PhysicalModel}. For example, adding <code>Parameter&lt;Length&gt;</code> and 
 * 	<code>Parameter&lt;Duration&gt;</code> is not allowed by the 
 * 	{@link org.jscience.physics.model.StandardModel StandardModel}, 
-* 	but is authorized with the {@link
-* 	org.jscience.physics.model.RelativisticModel RelativisticModel}.</p>
+* 	but is authorized with the {@link org.jscience.physics.model.RelativisticModel RelativisticModel}.</p>
 * 	
 *  <p>  Modified by:  Joseph A. Huwaldt   </p>
 *
 *  @author  Joseph A. Huwaldt   Date: November 15, 2008
-*  @version January 23, 2014
+*  @version March 1, 2014
 **/
 public final class Parameter<Q extends Quantity> implements
 		Measurable<Q>, Field<Parameter<Q>>, ValueType, Realtime, XMLSerializable {
@@ -85,8 +90,16 @@ public final class Parameter<Q extends Quantity> implements
      */
     public static final double EPS = MathTools.EPS;
     
+    /**
+     * Ten times the machine epsilon or unit roundoff for <code>double</code> in the Java environment.
+     * This is 10*EPS.
+     * @see #EPS
+     */
+    public static final double EPS10 = 10*EPS;
+    
 	/**
-	*	Square-root of EPS.
+	* The square-root of EPS.
+    * @see #EPS
 	**/
     public static final double SQRT_EPS = MathLib.sqrt(EPS);
     
@@ -273,7 +286,8 @@ public final class Parameter<Q extends Quantity> implements
  	*/
 	public static <Q extends Quantity> Parameter<Q> valueOf(double value, Unit<Q> unit) {
 		if (unit == null)
-			throw new NullPointerException( RESOURCES.getString("paramNullErr").replace("<NAME/>","unit") );
+			throw new NullPointerException( 
+                    MessageFormat.format(RESOURCES.getString("paramNullErr"),"unit") );
 		Parameter<Q> m = Parameter.newInstance(unit);
 		m._value = value;
 		return m;
@@ -378,9 +392,8 @@ public final class Parameter<Q extends Quantity> implements
  	*/
     @Override
 	public Parameter<Q> plus(Parameter<Q> that) throws ConversionException {
-		final Parameter<Q> thatToUnit = that.to(_unit);
 		Parameter<Q> m = Parameter.newInstance(_unit);
-		double value = this._value + thatToUnit._value;
+		double value = this._value + that.getValue(_unit);
 		m._value = value;
 		return m;
 	}
@@ -393,10 +406,9 @@ public final class Parameter<Q extends Quantity> implements
  	* @throws ConversionException if the current model does not allows for
  	* 		these quantities to be subtracted.
  	*/
-	public Parameter<Q> minus(Parameter<? extends Q> that) throws ConversionException {
-		final Parameter<Q> thatToUnit = that.to(_unit);
+	public Parameter<Q> minus(Parameter<Q> that) throws ConversionException {
 		Parameter<Q> m = Parameter.newInstance(_unit);
-		double value = this._value - thatToUnit._value;
+		double value = this._value - that.getValue(_unit);
 		m._value = value;
 		return m;
 	}
@@ -573,9 +585,7 @@ public final class Parameter<Q extends Quantity> implements
 		Parameter<?> m = (Parameter<?>) that;
 		if (!_unit.equals(m._unit))
 			return false;
-		if (_value != m._value)
-			return false;
-		return true;
+		return _value == m._value;
 	}
 
 	/**
@@ -634,15 +644,38 @@ public final class Parameter<Q extends Quantity> implements
  	* @return <code>this ~= that</code>
  	*/
 	public boolean isApproxEqual(Parameter<Q> that) {
-		//	First check for exact equality.
-		if (this.equals(that))
-			return true;
+		//	First check for exact object equality.
+        if (this == that)
+            return true;
+        if (that == null)
+            return false;
 		
 		//	Now check for approximate equality.
 		double thisVal = this.getValue();
-		double thatVal = that.doubleValue(this._unit);
+		double thatVal = that.getValue(this._unit);
+		return MathTools.isApproxEqual(thisVal, thatVal);
+	}
+
+	/**
+ 	* Compares this measure with that measure for approximate equality.
+	* Approximate equality means that the two parameters differ by an
+    * amount less than the supplied tolerance.
+ 	*
+ 	* @return <code>this ~= that</code>
+ 	*/
+	public boolean isApproxEqual(Parameter<Q> that, Parameter<Q> tol) {
+		//	First check for exact equality.
+        if (this == that)
+            return true;
+        if (that == null)
+            return false;
+        
+		//	Now check for approximate equality.
+		double thisVal = this.getValue();
+		double thatVal = that.getValue(this._unit);
+        double tolVal = tol.getValue(this._unit);
 		
-		return (MathLib.abs(thisVal - thatVal) < EPS);
+		return (MathLib.abs(thisVal - thatVal) <= tolVal);
 	}
 
 	/**
@@ -654,7 +687,7 @@ public final class Parameter<Q extends Quantity> implements
  	*/
 	public boolean isApproxZero() {
 		//	Check for approximate equality.
-		return (MathLib.abs(this.getValue()) < EPS);
+		return (MathLib.abs(this.getValue()) <= EPS);
 	}
 
 	/**
@@ -741,18 +774,38 @@ public final class Parameter<Q extends Quantity> implements
 
 	/**
 	* Returns the value of this measurable stated in the specified unit as 
+	* a <code>double</code>.  This is an alternate to getValue(unit).
+	* 
+	* @param unit the unit in which this measurable value is stated.
+	* @return the numeric value after conversion to type <code>double</code>.
+    * @see #getValue(javax.measure.unit.Unit) 
+    * @see #getValue() 
+	*/
+    @Override
+	public double doubleValue(Unit<Q> unit) {
+        return getValue(unit);
+    }
+    
+	/**
+	* Returns the value of this measurable stated in the specified unit as 
 	* a <code>double</code>.
 	* 
 	* @param unit the unit in which this measurable value is stated.
 	* @return the numeric value after conversion to type <code>double</code>.
+    * @see #getValue() 
 	*/
-    @Override
-	public double doubleValue(Unit<Q> unit) {
-		return ((_unit == unit) || _unit.equals(unit)) ? this.getValue() : this.to(unit).getValue();
+	public double getValue(Unit<Q> unit) {
+        if (_unit.equals(unit))
+            return _value;
+        UnitConverter cvtr = Parameter.converterOf(_unit, unit);
+		if (cvtr == UnitConverter.IDENTITY) { // No conversion necessary.
+            return _value;
+        }
+		return cvtr.convert(_value);
 	}
 	
 	/**
-	* Returns the estimated integral value of this measurable stated in 
+	* Returns the estimated integer value of this measurable stated in 
 	* the specified unit as a <code>long</code>.
 	* 
 	* <p> Note: This method differs from the <code>Number.longValue()</code>
@@ -772,8 +825,8 @@ public final class Parameter<Q extends Quantity> implements
 		double doubleValue = this.getValue();
 		if ((doubleValue >= Long.MIN_VALUE) && (doubleValue <= Long.MAX_VALUE))
 			return Math.round(doubleValue);
-		throw new ArithmeticException( RESOURCES.getString("canNotBeLong").
-						replace("<VAL/>", doubleValue + " " + _unit) );
+		throw new ArithmeticException(
+                MessageFormat.format(RESOURCES.getString("canNotBeLong"), doubleValue, _unit) );
 	}
 
 	/**
@@ -796,7 +849,7 @@ public final class Parameter<Q extends Quantity> implements
 	*  Returns the trigonometric cosine of the specified angle.
 	**/
 	public static Parameter<Dimensionless> cos(Parameter<Angle> angle) {
-		double ca = MathLib.cos(angle.doubleValue(SI.RADIAN));
+		double ca = MathLib.cos(angle.getValue(SI.RADIAN));
 		return Parameter.valueOf(ca, Dimensionless.UNIT);
 	}
 	
@@ -804,7 +857,7 @@ public final class Parameter<Q extends Quantity> implements
 	*  Returns the trigonometric sine of the specified angle.
 	**/
 	public static Parameter<Dimensionless> sin(Parameter<Angle> angle) {
-		double ca = MathLib.sin(angle.doubleValue(SI.RADIAN));
+		double ca = MathLib.sin(angle.getValue(SI.RADIAN));
 		return Parameter.valueOf(ca, Dimensionless.UNIT);
 	}
 	
@@ -812,7 +865,7 @@ public final class Parameter<Q extends Quantity> implements
 	*  Returns the trigonometric tangent of the specified angle.
 	**/
 	public static Parameter<Dimensionless> tan(Parameter<Angle> angle) {
-		double ca = MathLib.tan(angle.doubleValue(SI.RADIAN));
+		double ca = MathLib.tan(angle.getValue(SI.RADIAN));
 		return Parameter.valueOf(ca, Dimensionless.UNIT);
 	}
 	
@@ -849,7 +902,7 @@ public final class Parameter<Q extends Quantity> implements
 	*  may be in different units of the same type (e.g.: y in "km" and x in "ft").
 	**/
 	public static <R extends Quantity> Parameter<Angle> atan2(Parameter<R> y, Parameter<R> x) {
-		double a = MathLib.atan2(y.getValue(),x.doubleValue(y.getUnit()));
+		double a = MathLib.atan2(y.getValue(),x.getValue(y.getUnit()));
 		return Parameter.valueOf(a, SI.RADIAN);
 	}
 	
