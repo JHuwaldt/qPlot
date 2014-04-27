@@ -1,0 +1,13 @@
+TIME,GDALT,Time (sec),Altitude (m),Geodetic Altitude vs Time
+TIME,Q,Time (sec),Dynamic Pressure (Pa),Dynamic Pressure vs Time
+TIME,VEL,Time (sec),Relative Velocity (m/s), Relative Velocity vs Time
+TIME,MACH,Time (sec),Mach Number,Mach Number vs Time
+TIME,MASS,Time (sec),Weight (kg),Mass vs Time
+TIME,ALPHAD,Time (sec),Angle of Attack (deg),AoA vs Time
+TIME,QALP,Time (sec),Q-Alpha (Pa-deg),Q-Alpha vs Time
+TIME,THETLD,Time (sec),Pitch Attitude (deg),Relative Pitch Attitude vs Time
+TIME,ACCT,Time (sec),Acceleration (Earth g's), Acceleration vs Time
+TIME,THRUST,Time (sec),Thrust (N),Thrust vs Time
+TIME,GDGAMD,Time(sec),Flight Path Angle (Deg), Relative Flight Path Angle vs Time
+
+

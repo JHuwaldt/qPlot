@@ -1,0 +1,15 @@
+time,gdalt,Time (sec),Altitude (ft),Geodetic Altitude vs Time
+time,dynp,Time (sec),Dynamic Pressure (psf),Dynamic Pressure vs Time
+time,veli,Time (sec),Inertial Velocity (ft/s), Inertial Velocity vs Time
+time,mach,Time (sec),Mach Number,Mach Number vs Time
+time,weight,Time (sec),Weight (lb),Weight vs Time
+time,alpha,Time (sec),Angle of Attack (deg),AoA vs Time
+time,qalpha,Time (sec),Q-Alpha (psf-deg),Q-Alpha vs Time
+time,pitr,Time (sec),Pitch Attitude (deg),Relative Pitch Attitude vs Time
+time,asmg,Time (sec),Acceleration (Earth g's), Acceleration vs Time
+time,thrust,Time (sec),Thrust (lbf),Thrust vs Time
+timrf1,pitid,Table Time(sec),Table Pitch Rate(deg/sec),PITT Table
+time,gammar,Time(sec),Flight Path Angle (Deg), Relative Flight Path Angle vs Time
+time,etal,Time (sec),Engine Throttle Parameter, Engine Throttle vs Time
+
+
