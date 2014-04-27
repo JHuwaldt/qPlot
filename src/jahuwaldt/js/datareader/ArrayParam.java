@@ -21,16 +21,15 @@
  */
 package jahuwaldt.js.datareader;
 
+import jahuwaldt.js.param.Parameter;
 import java.util.Arrays;
-
-import javax.measure.unit.Unit;
 import javax.measure.converter.ConversionException;
 import javax.measure.converter.UnitConverter;
-
+import javax.measure.quantity.Quantity;
+import javax.measure.unit.Unit;
 import javolution.context.ArrayFactory;
 import javolution.context.ObjectFactory;
 import javolution.util.FastTable;
-
 import org.jscience.mathematics.number.Float64;
 import org.jscience.mathematics.vector.Float64Vector;
 
@@ -40,9 +39,9 @@ import org.jscience.mathematics.vector.Float64Vector;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: March 5, 2003
- * @version April 24, 2014
+ * @version April 27, 2014
  */
-public class ArrayParam extends UnitParameter {
+public class ArrayParam<Q extends Quantity> extends UnitParameter<Q,ArrayParam> {
 
 	//	The number of elements in the array (the size of the array).
 	int _numElements = 0;
@@ -76,54 +75,38 @@ public class ArrayParam extends UnitParameter {
 	
 
 	/**
-	*  Construct an array with the specified name and units and no data.
+	*  Construct an array with the specified name and units and no data.  The name and
+    * the units may <em>not</em> be null.
 	*/
-	public static ArrayParam valueOf(CharSequence name, Unit<?> units, int size) {
-		ArrayParam param = ArrayParam.newInstance(name);
-		param.changeUnits(units);
+	public static <Q extends Quantity> ArrayParam<Q> valueOf(CharSequence name, Unit<Q> unit, int size) {
+		ArrayParam<Q> param = ArrayParam.newInstance(name);
+		param._unit = unit;
 		
 		param._numElements = size;
 		param._values = ArrayFactory.DOUBLES_FACTORY.array( size );
-		Arrays.fill(param._values, 0);
+        Arrays.fill(param._values, 0, size, 0);
 		
 		return param;
 	}
 
 	/**
 	*  Construct an array with the specified name, array of values and units
-	*  (name and units may be null).
+	*  (name and units may <em>not</em> be null).
 	*/
-	public static ArrayParam valueOf(CharSequence name, Unit<?> units, double[] values) {
-		
+	public static <Q extends Quantity> ArrayParam<Q> valueOf(CharSequence name, Unit<Q> unit, double[] values) {
+		if (unit == null)
+            throw new NullPointerException("The unit may not be null.");
+        
 		ArrayParam param = ArrayParam.newInstance(name);
-		param.changeUnits(units);
+		param._unit = unit;
 		param._numElements = values.length;
 		
 		//	Defensively copy the supplied array.
 		param._values = ArrayFactory.DOUBLES_FACTORY.array(values.length);
 		System.arraycopy(values, 0, param._values, 0, values.length);
+        Arrays.fill(param._values, values.length, param._values.length, 0);
 		
 		return param;
-	}
-
-	/**
-	*  Change the units currently associated with this parameter
-	*  <strong>while converting</strong> any values associated with this parameter
-	*  to the new units.
-	*/
-    @Override
-	public void setUnits(Unit<?> units) throws ConversionException {
-		Unit<?> oldUnits = getUnits();
-		super.setUnits(units);
-
-		//	Convert the values from the old units to the new units.
-		if (oldUnits != null && units != null) {
-			int length = _numElements;
-			UnitConverter cvtr = oldUnits.getConverterTo(units);
-			for (int i=0; i < length; ++i) {
-				_values[i] = cvtr.convert(_values[i]);
-			}
-		}
 	}
 
 	/**
@@ -143,10 +126,7 @@ public class ArrayParam extends UnitParameter {
 		if (idx >= _numElements)
 			throw new IndexOutOfBoundsException("index: " + idx + ", size() = " + _numElements);
 		
-		if (getUnits() != null)
-			return getUnits().toStandardUnit().convert(_values[idx]);
-		else
-			return _values[idx];
+		return getUnit().toStandardUnit().convert(_values[idx]);
 	}
 
 	/**
@@ -162,128 +142,96 @@ public class ArrayParam extends UnitParameter {
 		return _values[idx];
 	}
 	
-	/**
-	*  Change a point value in this array, in reference SI units.
-	*
-	*  @param idx  Index to the point in the array to be changed.
-	*  @throws IndexOutOfBoundsException if (index < 0) || (index > size())
-	*/
-	public void setValueSI(int idx, double value) {
-		if (idx >= _numElements)
-			throw new IndexOutOfBoundsException("index: " + idx + ", size() = " + _numElements);
-		
-		if (getUnits() != null)
-			value = getUnits().toStandardUnit().inverse().convert(value);
-		_values[idx] = value;
-	}
+    /**
+     * Return the list of values, in reference SI units.
+     */
+    public Float64Vector getValuesSI() {
 
-	/**
-	*  Change a point value in this array, in current units.
-	*
-	*  @param idx  Index to the point in the array to be changed.
-	*  @throws IndexOutOfBoundsException if (index < 0) || (index > size())
-	*/
-	public void setValue(int idx, double value) {
-		if (idx >= _numElements)
-			throw new IndexOutOfBoundsException("index: " + idx + ", size() = " + _numElements);
-		
-		_values[idx] = value;
-	}
+        FastTable<Float64> newValues = FastTable.newInstance();
+        UnitConverter cvtr = getUnit().toStandardUnit();
 
-	/**
-	*  Return the list of values, in reference SI units.
-	*  Could return null if there is no data.
-	*/
-	public Float64Vector getValuesSI() {
-		if (_values != null) {
+        int length = _numElements;
+        for (int i = 0; i < length; ++i)
+            newValues.add(Float64.valueOf(cvtr.convert(_values[i])));
 
-			FastTable<Float64> newValues = FastTable.newInstance();
-			UnitConverter cvtr = UnitConverter.IDENTITY;
-			
-			Unit<?> units = getUnits();
-			if (units != null) 
-				cvtr = units.toStandardUnit();
-						
-			int length = _numElements;
-			for (int i=0; i < length; ++i)
-				newValues.add( Float64.valueOf(cvtr.convert(_values[i])) );
-			
-			Float64Vector vector = Float64Vector.valueOf(newValues);
-			FastTable.recycle(newValues);
-			
-			return vector;
-			
-		} else
-			return null;
+        Float64Vector vector = Float64Vector.valueOf(newValues);
+        FastTable.recycle(newValues);
+
+        return vector;
+
 	}
 
 	/**
 	*  Return the list of values, in current units.
 	*  Could return null if there is no data.
 	*/
-	public Float64Vector getValues() {
-		if (_values != null) {
-			FastTable<Float64> newValues = FastTable.newInstance();
-			
-			int length = _numElements;
-			for (int i=0; i < length; ++i) 
-				newValues.add( Float64.valueOf(_values[i]) );
-			
-			Float64Vector vector = Float64Vector.valueOf(newValues);
-			FastTable.recycle(newValues);
-			
-			return vector;
-			
-		} else
-			return null;
-	}
-	
-	/**
-	*  Change the array stored in this parameter to contain the values,
-	*  in reference SI units, in the specified vector.
-	*
-	*  @param  values  The vector of values, in SI units, to fill into this array.  May not be <code>null</code>.
-	*  @throws IndexOutOfBoundsException if the input vector is not the same length as
-	*          this array.
-	*/
-	public void setValuesSI(Float64Vector values) {
-		if (values == null)
-			throw new NullPointerException("input vector must not be null");
-			
-		UnitConverter cvtr = UnitConverter.IDENTITY;
-		
-		Unit<?> units = getUnits();
-		if (units != null)
-			cvtr = units.toStandardUnit().inverse();
-		
-		int length = _numElements;
-		if (length != values.getDimension())
-			throw new IndexOutOfBoundsException("values must have same length as this array");
-		
-		for (int i=0; i < length; ++i)
-			_values[i] = cvtr.convert(values.getValue(i));
-	}
-	
-	/**
-	*  Change the array stored in this parameter to contain the values,
-	*  in current units, in the specified vector.
-	*
-	*  @param  values  The vector of values, in current units, to fill into this array.  May not be <code>null</code>.
-	*  @throws IndexOutOfBoundsException if the input vector is not the same length as
-	*          this array.
-	*/
-	public void setValues(Float64Vector values) {
-		if (values == null)
-			throw new NullPointerException("input vector must not be null");
-			
-		int length = _numElements;
-		if (length != values.getDimension())
-			throw new IndexOutOfBoundsException("values must have same length as this array");
-		
-		for (int i=0; i < length; ++i)
-			_values[i] = values.getValue(i);
-	}
+    public Float64Vector getValues() {
+        FastTable<Float64> newValues = FastTable.newInstance();
 
+        int length = _numElements;
+        for (int i = 0; i < length; ++i)
+            newValues.add(Float64.valueOf(_values[i]));
+
+        Float64Vector vector = Float64Vector.valueOf(newValues);
+        FastTable.recycle(newValues);
+
+        return vector;
+	}
+	
+	/**
+ 	* Returns the parameter equivalent to this parameter but stated in the 
+ 	* specified unit. The values <em>are</em> converted to the new units.
+ 	*
+ 	* @param  unit the unit of the parameter to be returned.
+ 	* @return a parameter equivalent to this parameter but stated in the 
+ 	* 		specified unit.
+ 	* @throws ConversionException if the current model does not allows for
+ 	* 		conversion to the specified unit.
+ 	*/
+    @Override
+    public ArrayParam<Q> to(Unit<Q> unit) throws ConversionException {
+		if ((_unit == unit) || this._unit.equals(unit))
+			return (ArrayParam<Q>) this;
+		UnitConverter cvtr = Parameter.converterOf(_unit, unit);
+		if (cvtr == UnitConverter.IDENTITY) { // No conversion necessary.
+			ArrayParam<Q> result = (ArrayParam<Q>) ArrayParam.copyOf(this);
+			result._unit = unit;
+			return result;
+		}
+		ArrayParam<Q> result = ArrayParam.newInstance(getName());
+        int length = _numElements;
+        result._numElements = length;
+        result._unit = unit;
+        result._values = ArrayFactory.DOUBLES_FACTORY.array(length);
+        for (int i=0; i < length; ++i) {
+            double value = cvtr.convert(_values[i]);
+            result._values[i] = value;
+        }
+        Arrays.fill(result._values, length, result._values.length, 0);
+		return result;
+    }
+    
+	/**
+ 	* Returns the parameter that has the same values as this parameter but
+    * with the units changed (<em>without</em> converting the values).
+ 	*
+ 	* @param  unit the unit of the parameter to be returned.
+ 	* @return a parameter equivalent to this parameter but stated in the 
+ 	* 		specified unit.
+ 	* @throws ConversionException if the current model does not allows for
+ 	* 		conversion to the specified unit.
+ 	*/
+    @Override
+    public <R extends Quantity> ArrayParam<R> changeTo(Unit<R> unit) throws ConversionException {
+        if (unit == null)
+            throw new NullPointerException("unit can not be null");
+        if ((_unit == unit) || this._unit.equals(unit))
+            return (ArrayParam<R>) this;
+        ArrayParam<R> result = (ArrayParam<R>) ArrayParam.copyOf(this);
+        result._unit = unit;
+        return result;
+    }
+    
 	/**
 	* Returns a copy of this ArrayParam instance
 	* {@link javolution.context.AllocatorContext allocated}
@@ -291,30 +239,18 @@ public class ArrayParam extends UnitParameter {
 	*
 	* @return an identical and independent copy of this parameter.
 	*/
-	public ArrayParam copy() {
+	public ArrayParam<Q> copy() {
 		return copyOf(this);
 	}
     
 	/**
-	*  Replaces the data stored in this parameter with the data stored in
-	*  the specified parameter.
-	*
-	*  @param newData  The new parameter to replace the contents of this one with.
-	*  @throws ClassCastException if the input parameter does not match the type of this parameter.
-	*/
-    @Override
-	public void replaceWith(DataParam newData) throws ClassCastException {
-		ArrayParam param = (ArrayParam)newData;
-		
-		this.setValues(param.getValues());
-		this.changeUnits(param.getUnits());
-	}
-	
-	/**
 	*  Method that sorts the values in this array in ascending numerical order.
+    * And returns the values as a new array.
 	*/
-	public void sort() {
-		Arrays.sort(_values);
+	public ArrayParam<Q> sort() {
+        ArrayParam<Q> P = copyOf(this);
+		Arrays.sort(P._values);
+        return P;
 	}
 
 	/**
@@ -335,12 +271,21 @@ public class ArrayParam extends UnitParameter {
 		ArrayParam that = (ArrayParam)obj;
 		if (this._numElements != that._numElements)
 			return false;
-		else if (!Arrays.equals(this._values,that._values))
+		else if (!equalArrays(this._values,that._values, this._numElements))
 			return false;
 		
 		return super.equals(obj);
 	}
 
+    private boolean equalArrays(double[] arr1, double[] arr2, int length) {
+        for (int i=0; i < length; ++i) {
+            double v = arr1[i];
+            if (arr2[i] != v)
+                return false;
+        }
+        return true;
+    }
+    
 	/**
  	* Returns the hash code for this <code>ArrayParam</code>.
  	* 
@@ -392,11 +337,12 @@ public class ArrayParam extends UnitParameter {
 
     private static ArrayParam copyOf(ArrayParam orig) {
 		ArrayParam param = ArrayParam.newInstance(orig.getName());
-		param.changeUnits(orig.getUnits());
+		param._unit = orig.getUnit();
         int length = orig._numElements;
 		param._numElements = length;
 		param._values = ArrayFactory.DOUBLES_FACTORY.array(length);
 		System.arraycopy(orig._values, 0, param._values, 0, length);
+        Arrays.fill(param._values, length, param._values.length, 0);
         return param;
     }
 }

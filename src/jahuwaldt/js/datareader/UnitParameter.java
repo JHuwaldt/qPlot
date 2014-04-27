@@ -23,6 +23,8 @@ package jahuwaldt.js.datareader;
 
 import javax.measure.unit.Unit;
 import javax.measure.converter.ConversionException;
+import javax.measure.quantity.Quantity;
+import javolution.lang.ValueType;
 
 /**
  * A class that represents a parameter in a case that has units associated with it.
@@ -30,12 +32,13 @@ import javax.measure.converter.ConversionException;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt Date: March 5, 2003
- * @version April 24, 2014
+ * @version April 27, 2014
  */
-public abstract class UnitParameter extends DataParam {
+public abstract class UnitParameter<Q extends Quantity,E extends UnitParameter>
+        extends DataParam implements ValueType {
 
     //	The units of the parameter.
-    private Unit<?> _units;
+    protected Unit<Q> _unit;
 
     /**
      * Construct a parameter with no name or units.
@@ -43,40 +46,38 @@ public abstract class UnitParameter extends DataParam {
     protected UnitParameter() { }
 
 	/**
-	*  Return the units currently associated with this parameter.
-	*  Could return <code>null</code> if there are no units.
-	*/
-	public Unit<?> getUnits() {
-        return _units;
+ 	* Returns the unit in which the {@link #getValue() value} is stated.
+ 	*
+ 	* @return the parameter unit.
+ 	*/
+	public Unit<Q> getUnit() {
+        return _unit;
     }
 
-    /**
-     * Change the units currently associated with this parameter <strong>while
-     * converting</strong> any values associated with this parameter to the new units.
-     *
-     * @see #changeUnits
-     */
-    public void setUnits(Unit<?> units) throws ConversionException {
+	/**
+ 	* Returns the parameter equivalent to this parameter but stated in the 
+ 	* specified unit. 
+ 	*
+ 	* @param  unit the unit of the parameter to be returned.
+ 	* @return a parameter equivalent to this parameter but stated in the 
+ 	* 		specified unit.
+ 	* @throws ConversionException if the current model does not allows for
+ 	* 		conversion to the specified unit.
+ 	*/
+    public abstract E to(Unit<Q> unit) throws ConversionException;
 
-        if (units == null || _units == null || _units.isCompatible(units)) {
-            _units = units;
-
-        } else
-            throw new ConversionException(_units.toString() + " to "
-                    + units.toString());
-
-    }
-
-    /**
-     * Change the units currently associated with this parameter <strong>without</strong>
-     * converting any values to the new units.
-     *
-     * @see #setUnits
-     */
-    public void changeUnits(Unit<?> units) {
-        _units = units;
-    }
-
+	/**
+ 	* Returns the parameter that has the same values as this parameter but
+    * with the units changed (<em>without</em> converting the values).
+ 	*
+ 	* @param  unit the unit of the parameter to be returned.
+ 	* @return a parameter equivalent to this parameter but stated in the 
+ 	* 		specified unit.
+ 	* @throws ConversionException if the current model does not allows for
+ 	* 		conversion to the specified unit.
+ 	*/
+    public abstract <R extends Quantity> E changeTo(Unit<R> unit) throws ConversionException;
+    
     /**
      * Compares the specified object with this parameter for strict equality same value,
      * same units, same name, same user data.
@@ -93,10 +94,7 @@ public abstract class UnitParameter extends DataParam {
             return false;
 
         UnitParameter that = (UnitParameter) obj;
-        if (this._units == null) {
-            if (that._units != null)
-                return false;
-        } else if (!this._units.equals(that._units))
+        if (!this._unit.equals(that._unit))
             return false;
 
         return super.equals(obj);
@@ -110,11 +108,9 @@ public abstract class UnitParameter extends DataParam {
      */
     @Override
     public int hashCode() {
-        int hash = 7;
+        int hash = super.hashCode();
 
-        if (_units != null)
-            hash = hash * 31 + _units.hashCode();
-        hash = hash * 31 + super.hashCode();
+        hash = hash * 31 + _unit.hashCode();
 
         return hash;
     }
@@ -125,6 +121,6 @@ public abstract class UnitParameter extends DataParam {
     @Override
     protected void reset() {
         super.reset();
-        _units = null;
+        _unit = null;
     }
 }

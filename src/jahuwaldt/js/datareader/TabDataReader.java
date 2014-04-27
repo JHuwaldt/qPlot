@@ -1,55 +1,59 @@
 /*
-*   TabDataReader  -- Translates data sets containing ArrayParam objects to and from tab delimited arrays.
-*
-*   Copyright (C) 2003-2011 by Joseph A. Huwaldt
-*   All rights reserved.
-*   
-*   This library is free software; you can redistribute it and/or
-*   modify it under the terms of the GNU Lesser General Public
-*   License as published by the Free Software Foundation; either
-*   version 2 of the License, or (at your option) any later version.
-*   
-*   This library is distributed in the hope that it will be useful,
-*   but WITHOUT ANY WARRANTY; without even the implied warranty of
-*   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-*   Library General Public License for more details.
-*
-*  You should have received a copy of the GNU Lesser General Public License
-*  along with this program; if not, write to the Free Software
-*  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
-*  Or visit:  http://www.gnu.org/licenses/lgpl.html
-**/
+ *   TabDataReader  -- Translates data sets containing ArrayParam objects to and from tab delimited arrays.
+ *
+ *   Copyright (C) 2003-2014 by Joseph A. Huwaldt
+ *   All rights reserved.
+ *   
+ *   This library is free software; you can redistribute it and/or
+ *   modify it under the terms of the GNU Lesser General Public
+ *   License as published by the Free Software Foundation; either
+ *   version 2 of the License, or (at your option) any later version.
+ *   
+ *   This library is distributed in the hope that it will be useful,
+ *   but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *   Library General Public License for more details.
+ *
+ *  You should have received a copy of the GNU Lesser General Public License
+ *  along with this program; if not, write to the Free Software
+ *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
+ *  Or visit:  http://www.gnu.org/licenses/lgpl.html
+ */
 package jahuwaldt.js.datareader;
 
+import jahuwaldt.js.util.TextTokenizer;
+import jahuwaldt.swing.AppUtilities;
 import java.awt.Frame;
-import java.io.*;
+import java.io.BufferedInputStream;
+import java.io.BufferedWriter;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.LineNumberReader;
+import java.io.OutputStream;
+import java.io.OutputStreamWriter;
 import java.util.List;
 import java.util.NoSuchElementException;
-
-import javax.measure.quantity.*;
+import javax.measure.quantity.Dimensionless;
 import javax.measure.unit.Unit;
 import javax.measure.unit.UnitFormat;
 import javolution.text.Text;
 import javolution.text.TypeFormat;
 import javolution.util.FastTable;
 
-import jahuwaldt.js.util.TextTokenizer;
-import jahuwaldt.swing.AppUtilities;
-
-
 /**
-*  This class translates data between a list of DataSet data structures
-*  and a stream containing tab, space, or comma delimited columns of array
-*  data with a single line header indicating the names of the parameters and
-*  an optional second line indicating the units of each parameter.
-*  Only arrays can be read or written to this format.  They all must
-*  be the same length (in the same case).
-*
-*  <p>  Modified by:  Joseph A. Huwaldt    </p>
-*
-*  @author    Joseph A. Huwaldt    Date:  May 19, 2003
-*  @version  October 2, 2011
-**/
+ * This class translates data between a list of DataSet data structures and a
+ * stream containing tab, space, or comma delimited columns of array data with a
+ * single line header indicating the names of the parameters and an optional
+ * second line indicating the units of each parameter. Only arrays can be read
+ * or written to this format. They all must be the same length (in the same
+ * case).
+ * 
+ * <p> Modified by: Joseph A. Huwaldt </p>
+ * 
+ * @author Joseph A. Huwaldt Date: May 19, 2003
+ * @version April 27, 2014
+ */
 public class TabDataReader implements DataReader {
 
 	//	The default name given to DAT data sets.
@@ -75,7 +79,8 @@ public class TabDataReader implements DataReader {
 	/**
 	*  Returns a string representation of the object.  This will return a brief description of the format
 	*  read by this reader.
-	**/
+	*/
+    @Override
 	public String toString() {
 		return DESCRIPTION;
 	}
@@ -83,7 +88,8 @@ public class TabDataReader implements DataReader {
 	/**
 	*  Returns the preferred file extension (not including the ".") for files of
 	*  this DataReader's type.
-	**/
+	*/
+    @Override
 	public String getExtension() {
 		return EXTENSION;
 	}
@@ -93,7 +99,8 @@ public class TabDataReader implements DataReader {
 	* <code>toString().compareTo(o.toString())</code> method. Returns a negative integer,
 	* zero, or a positive integer as this object is less than, equal to, or
 	* greater than the specified object.
-	**/
+	*/
+    @Override
 	public int compareTo(DataReader o) {
 		return this.toString().compareTo(o.toString());
 	}
@@ -108,7 +115,8 @@ public class TabDataReader implements DataReader {
 	*                 exception).
 	*  @returns DataReader.NO if the file is not recognized at all or DataReader.MAYBE if
 	*           the file has an appropriate extension.
-	**/
+	*/
+    @Override
 	public int canReadData(String pathName, BufferedInputStream input) throws IOException {
 
 		pathName = pathName.trim().toLowerCase();
@@ -123,7 +131,8 @@ public class TabDataReader implements DataReader {
 	
 	/**
 	*  Returns true.  This class can write data to a tabbed arrays formatted file.
-	**/
+	*/
+    @Override
 	public boolean canWriteData() {
 		return true;
 	}
@@ -137,12 +146,13 @@ public class TabDataReader implements DataReader {
 	*  @param data    The input data set that is to be selected for saving.
 	*  @return  A list of DataSet objects containing the selected data to be saved.
 	*           Could return null if the user selects nothing.
-	**/
+	*/
+    @Override
 	public List<DataSet> selectDataForSaving(Frame parent, List<DataSet> data) {
 	
 		if (data == null || data.size() < 1)	return null;
 
-		DataSet selected = null;
+		DataSet selected;
 		
 		if (data.size() == 1 && data.get(0).size() == 1)
 			//  If there is just one case, save that.
@@ -180,7 +190,8 @@ public class TabDataReader implements DataReader {
 	*           in from the specified stream (will contain a single data set
 	*           which will contain a single case with ArrayParam objects for each column).
 	*  @throws IOException If there is a problem reading the specified stream.
-	**/
+	*/
+    @Override
 	public List<DataSet> read(String pathName, InputStream input) throws IOException {
 
 		//	Wrap the input stream in a line number reader.
@@ -231,7 +242,8 @@ public class TabDataReader implements DataReader {
 	*  @param  data    A list of {@link DataSet} objects containing data to be written out.
 	*                  Only the 1st case in the 1st data set in the list is written out.
 	*  @throws IOException If there is a problem writing to the specified stream.
-	**/
+	*/
+    @Override
 	public void write( OutputStream output, List<DataSet> data ) throws IOException {
 	
 		if (data.size() < 1)	return;
@@ -262,7 +274,8 @@ public class TabDataReader implements DataReader {
 
 	/**
 	*  Sets the default set name to use.
-	**/
+	*/
+    @Override
 	public void setDefaultSetName(CharSequence name) {
 		_defaultSetName = name;
 	}
@@ -273,7 +286,7 @@ public class TabDataReader implements DataReader {
 	*  Method that reads in and parses out the optional parameter names from
 	*  the 1st line of the file.  If the file does not contain a header line,
 	*  then a list of generic parameter names is returned.
-	**/
+	*/
 	private FastTable<Text> inputParameterNames(LineNumberReader reader) throws IOException {
 	
 		//	Read in the 1st line.
@@ -336,9 +349,8 @@ public class TabDataReader implements DataReader {
 
 	/**
 	*  Reads in the optional units (if they are present) and returns
-	*  them in a list.  The specified number of parameter units are returned or
-	*  an empty list if there are no units at all.
-	**/
+	*  them in a list.  The specified number of parameter units are returned.
+	*/
 	private FastTable<Unit<?>> inputUnits(LineNumberReader reader, int numParams) throws IOException {
 	
 		//	Create a list of "no units" units.
@@ -403,7 +415,7 @@ public class TabDataReader implements DataReader {
 	*  @param  names   A list of parameter names.
 	*  @param  units   A list of parameter units.
 	*  @param  nf      The NumberFormat used to parse the numbers.
-	**/
+	*/
 	private void inputDataArrays(LineNumberReader reader, DataCase aCase,
 							List<Text> names, FastTable<Unit<?>> units) throws IOException {
 
@@ -413,26 +425,27 @@ public class TabDataReader implements DataReader {
 		//	Read in all the lines of the file, storing them in memory, to count how
 		//	many lines (array elements) there are.
 		FastTable<Text> data = FastTable.newInstance();
-		String aLine = null;
+		String aLine;
 		do {
 			//	Read a line from the file.
 			aLine = reader.readLine();
 
 			//	Skip blank lines and lines starting with "--".
-			if (aLine == null || aLine.startsWith("--") || aLine.trim().equals(""))
+			if (aLine == null)
+                break;
+            if (aLine.startsWith("--") || aLine.trim().equals(""))
 				continue;
 
 			//	Add the line to our list of lines.
 			data.add(Text.valueOf(aLine));
 
-		} while (aLine != null);
+		} while (true);
 
 		//	Create a list of properly sized arrays, one for each parameter.
-		FastTable<ArrayParam> arrays = FastTable.newInstance();
+		FastTable<double[]> arrays = FastTable.newInstance();
 		int numElements = data.size();
 		for (int i=0; i < numParams; ++i) {
-			ArrayParam array = ArrayParam.valueOf(names.get(i), units.get(i), numElements);
-			arrays.add(array); 
+			arrays.add(new double[numElements]); 
 		}
 
 		//	Now go through the list of data strings and parse out the numbers.
@@ -476,14 +489,17 @@ public class TabDataReader implements DataReader {
 					}
 					
 					//	Store the value.
-					arrays.get(column).setValue(row, value);
+					arrays.get(column)[row] = value;
 				}
-			}
-
+			}   //  next row
+            
 		} catch (NumberFormatException e) {
 			++column;
 			++lineNum;
-			throw new IOException("Expected a number, got \"" + token.toString() + "\": line#" + lineNum
+            String msg = "null";
+            if (token != null)
+                msg = token.toString();
+			throw new IOException("Expected a number, got \"" + msg + "\": line#" + lineNum
 										 + ", column#" + column + ", column name: \"" + names.get(column-1) + "\".");
 
 		} catch (NoSuchElementException e) {
@@ -491,23 +507,30 @@ public class TabDataReader implements DataReader {
 			throw new IOException("Unexpected end-of-line on line #" + lineNum + ".", e);
 		}
 		
-		
+        //  Convert from simple arrays to ArrayParam instances.
+        FastTable<ArrayParam> arrParams = FastTable.newInstance();
+		for (int i=0; i < numParams; ++i) {
+			ArrayParam array = ArrayParam.valueOf(names.get(i), units.get(i), arrays.get(i));
+			arrParams.add(array); 
+		}
+        
 		//	The list of arrays should now be filled with numbers.
 		//	Put the arrays in the data case.
-		aCase.addAll(arrays);
+		aCase.addAll(arrParams);
 
 
 		//	Clean up before leaving.
 		TextTokenizer.recycle(tokenizer);
 		FastTable.recycle(data);
 		FastTable.recycle(arrays);
+        FastTable.recycle(arrParams);
 	}
 
 	
 	/**
 	*  Method that writes out the specified list of array parameter objects to
 	*  a tab delimited table of arrays.
-	**/
+	*/
 	private void writeArrays(BufferedWriter writer, List<ArrayParam> arrays) throws IOException {
 
 		//	First, write out all the parameter names.
@@ -521,7 +544,7 @@ public class TabDataReader implements DataReader {
 		//	Now write out the units.
 		UnitFormat fmt = UnitFormat.getUCUMInstance();
 		for (ArrayParam array : arrays) {
-			Unit<?> units = array.getUnits();
+			Unit<?> units = array.getUnit();
 			if (units != null && !units.equals(Dimensionless.UNIT))
 				fmt.format(units, writer);
 			else

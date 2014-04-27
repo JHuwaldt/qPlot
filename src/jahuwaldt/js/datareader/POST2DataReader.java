@@ -1,48 +1,55 @@
 /*
-*   POST2DataReader  -- Reads data from a POST II PROFIL binary data file.
-*
-*   Copyright (C) 2011 by Joseph A. Huwaldt
-*   All rights reserved.
-*   
-*   This library is free software; you can redistribute it and/or
-*   modify it under the terms of the GNU Lesser General Public
-*   License as published by the Free Software Foundation; either
-*   version 2 of the License, or (at your option) any later version.
-*   
-*   This library is distributed in the hope that it will be useful,
-*   but WITHOUT ANY WARRANTY; without even the implied warranty of
-*   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
-*   Library General Public License for more details.
-*
-*  You should have received a copy of the GNU Lesser General Public License
-*  along with this program; if not, write to the Free Software
-*  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
-*  Or visit:  http://www.gnu.org/licenses/lgpl.html
-**/
+ *   POST2DataReader  -- Reads data from a POST II PROFIL binary data file.
+ *
+ *   Copyright (C) 2011-2014 by Joseph A. Huwaldt
+ *   All rights reserved.
+ *   
+ *   This library is free software; you can redistribute it and/or
+ *   modify it under the terms of the GNU Lesser General Public
+ *   License as published by the Free Software Foundation; either
+ *   version 2 of the License, or (at your option) any later version.
+ *   
+ *   This library is distributed in the hope that it will be useful,
+ *   but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+ *   Library General Public License for more details.
+ *
+ *  You should have received a copy of the GNU Lesser General Public License
+ *  along with this program; if not, write to the Free Software
+ *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
+ *  Or visit:  http://www.gnu.org/licenses/lgpl.html
+ */
 package jahuwaldt.js.datareader;
 
+import jahuwaldt.swing.AppUtilities;
 import java.awt.Frame;
+import java.io.BufferedInputStream;
+import java.io.BufferedReader;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.nio.BufferUnderflowException;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import java.nio.DoubleBuffer;
 import java.util.List;
-import java.io.*;
-import java.nio.*;
-
-import javolution.util.FastTable;
+import javax.measure.quantity.Dimensionless;
 import javolution.context.ArrayFactory;
 import javolution.text.Text;
+import javolution.util.FastTable;
 import org.jscience.mathematics.number.Integer64;
 
-import jahuwaldt.swing.AppUtilities;
-
-
 /**
-*  This class translates data between a list of DataSet data structures
-*  and a stream containing POST II PROFIL data.
-*
-*  <p>  Modified by:  Joseph A. Huwaldt    </p>
-*
-*  @author    Joseph A. Huwaldt    Date:  September 3, 2011
-*  @version   October 2, 2011
-**/
+ * This class translates data between a list of DataSet data structures and a
+ * stream containing POST II PROFIL data.
+ * 
+ * <p> Modified by: Joseph A. Huwaldt </p>
+ * 
+ * @author Joseph A. Huwaldt Date: September 3, 2011
+ * @version April 27, 2014
+ */
 public class POST2DataReader implements DataReader {
 
 	private static final boolean DEBUG = false;
@@ -59,7 +66,8 @@ public class POST2DataReader implements DataReader {
 	/**
 	*  Returns a string representation of the object.  This will return a brief description of the format
 	*  read by this reader.
-	**/
+	*/
+    @Override
 	public String toString() {
 		return DESCRIPTION;
 	}
@@ -67,7 +75,8 @@ public class POST2DataReader implements DataReader {
 	/**
 	*  Returns the preferred file extension (not including the ".") for files of
 	*  this DataReader's type.
-	**/
+	*/
+    @Override
 	public String getExtension() {
 		return "prf";
 	}
@@ -77,7 +86,8 @@ public class POST2DataReader implements DataReader {
 	* <code>toString().compareTo(o.toString())</code> method. Returns a negative integer,
 	* zero, or a positive integer as this object is less than, equal to, or
 	* greater than the specified object.
-	**/
+	*/
+    @Override
 	public int compareTo(DataReader o) {
 		return this.toString().compareTo(o.toString());
 	}
@@ -92,7 +102,8 @@ public class POST2DataReader implements DataReader {
 	*                 exception).
 	*  @returns DataReader.NO if the file is not recognized or DataReader.YES if the
 	*           appears to be readable.
-	**/
+	*/
+    @Override
 	public int canReadData(String pathName, BufferedInputStream input) throws IOException {
 
 		int response = YES;
@@ -120,7 +131,8 @@ public class POST2DataReader implements DataReader {
 	
 	/**
 	*  Returns false.  This class can not write data to a MatLab V4 formatted file stream.
-	**/
+	*/
+    @Override
 	public boolean canWriteData() {
 		return false;
 	}
@@ -133,12 +145,13 @@ public class POST2DataReader implements DataReader {
 	*  @param data    The input data set that is to be selected for saving.
 	*  @return  A list of DataSet objects containing the selected data to be saved.
 	*           Could return null if the user selects nothing.
-	**/
+	*/
+    @Override
 	public List<DataSet> selectDataForSaving(Frame parent, List<DataSet> data) {
 	
 		if (data == null || data.size() < 1)	return null;
 
-		DataSet selected = null;
+		DataSet selected;
 		
 		if (data.size() == 1 && data.get(0).size() == 1)
 			//  If there is just one case, save that.
@@ -168,7 +181,8 @@ public class POST2DataReader implements DataReader {
 	/**
 	*  Method that sets the default set name to use for
 	*  MatLab V4 array data sets.
-	**/
+	*/
+    @Override
 	public void setDefaultSetName(CharSequence name) {
 		_defaultSetName = name;
 	}
@@ -187,7 +201,8 @@ public class POST2DataReader implements DataReader {
 	*           which will contain a single case containing ArrayParams for
 	*           each parameter in the PROFIL file).
 	*  @throws IOException If there is a problem reading the specified stream.
-	**/
+	*/
+    @Override
 	public List<DataSet> read(String pathName, InputStream input) throws IOException {
 
 		//	Create an empty list to store DataSets into.
@@ -199,21 +214,28 @@ public class POST2DataReader implements DataReader {
 		//	Read in the parameter names.
 		FastTable<Text> paramNames = readParamNames(hd, input);
 		
-		//	Create a list of empty ArrayParam objects that have the right sizes.
-		FastTable<ArrayParam> arrs = FastTable.newInstance();
+		//	Create a list of empty arrays that have the right sizes.
+		FastTable<double[]> arrs = FastTable.newInstance();
 		for (int i=0; i < hd.nParams; ++i) {
-			ArrayParam param = ArrayParam.valueOf(paramNames.get(i), null, hd.mrows);
-			arrs.add(param);
+			arrs.add(new double[hd.mrows]);
 		}
-		FastTable.recycle(paramNames);	paramNames = null;
 		
 		//	Read in the 2D array from the PROFIL file.
 		readArray(hd, arrs, input);
 		
+        //  Convert from simple arrays to ArrayParam instances.
+        FastTable<ArrayParam> arrParams = FastTable.newInstance();
+		for (int i=0; i < hd.nParams; ++i) {
+			ArrayParam array = ArrayParam.valueOf(paramNames.get(i), Dimensionless.UNIT, arrs.get(i));
+			arrParams.add(array); 
+		}
+		FastTable.recycle(paramNames);
+        
 		//	PROFIL files contain only a single case, so create that.
 		DataCase aCase = DataCase.newInstance(_defaultSetName);
-		aCase.addAll(arrs);
+		aCase.addAll(arrParams);
 		FastTable.recycle(arrs);
+        FastTable.recycle(arrParams);
 		
 		//	PROFIL files contain only a single data set, so create that.
 		DataSet set = DataSet.newInstance(_defaultSetName);
@@ -239,7 +261,8 @@ public class POST2DataReader implements DataReader {
 	*  @param  output  The output stream to which the data is to be written.
 	*  @param  data    A list of {@link DataSet} objects containing data to be written out.
 	*  @throws IOException If there is a problem writing to the specified stream.
-	**/
+	*/
+    @Override
 	public void write( OutputStream output, List<DataSet> data ) throws IOException {
 		throw new IOException("This method has not yet been implemented");
 	}
@@ -250,7 +273,7 @@ public class POST2DataReader implements DataReader {
 	*
 	*  @param is  PROFIL binary formatted input stream.
 	*  @return The header data extracted from the input stream.
-	**/
+	*/
 	private HeaderData readHeaderData(InputStream is) throws IOException {
 	
 		//	Create a header data object.
@@ -372,7 +395,7 @@ public class POST2DataReader implements DataReader {
 	*  @param hd  The header data extracted from the input stream.
 	*  @param is  POST PROFIL binary formatted input stream.
 	*  @return A String containing the name of the array in the file.
-	**/
+	*/
 	private FastTable<Text> readParamNames(HeaderData hd, InputStream is) throws IOException {
 		FastTable<Text> names = FastTable.newInstance();
 		
@@ -412,10 +435,10 @@ public class POST2DataReader implements DataReader {
 	*  returns a 2D array of double values.
 	*
 	*  @param hd   The header data extracted from the input stream.
-	*  @param arrs A list of ArrayParam objects already sized to hold the data (data will be filled in by this method).
+	*  @param arrs A list of arrays already sized to hold the data (data will be filled in by this method).
 	*  @param is   PROFIL binary formatted input stream with the 1st 2 blocks already read in.
-	**/
-	private void readArray(HeaderData hd, List<ArrayParam> arrs, InputStream is) throws IOException {
+	*/
+	private void readArray(HeaderData hd, List<double[]> arrs, InputStream is) throws IOException {
 			
 		//	Allocate memory for storing a single block of the file.
 		byte[] bytes = ArrayFactory.BYTES_FACTORY.array(BLOCK_SIZE);
@@ -474,12 +497,12 @@ public class POST2DataReader implements DataReader {
 	*  @param rowOffset The offset into the output arrays of the next row to be read in.
 	*  @param mrows		The desired number of rows to be read in for this case (only the number that actually
 	*					fit in this block will actually be read in).
-	*  @param arrs A list of ArrayParam objects already sized to hold the data (data will be filled in by this method).
+	*  @param arrs A list of arrays already sized to hold the data (data will be filled in by this method).
 	*  @param buffer	A buffer containing doubles for the current data block.
 	*  @return The number of rows actually read in by this method.  Will always be <= the number of rows that
 	*			fit in this data block.
-	**/
-	private int translateBytes(HeaderData hd, int rowOffset, int mrows, List<ArrayParam> arrs, DoubleBuffer buffer) {
+	*/
+	private int translateBytes(HeaderData hd, int rowOffset, int mrows, List<double[]> arrs, DoubleBuffer buffer) {
 		
 		//	Extract the number of rows and columns.
 		int ncols = hd.nParams;
@@ -490,7 +513,7 @@ public class POST2DataReader implements DataReader {
 		//	Translate the data from the buffer.
 		for (int i=0; i < mrows; ++i) {
 			for (int j=0; j < ncols; ++j) {
-				arrs.get(j).setValue(rowOffset, buffer.get());
+				arrs.get(j)[rowOffset] = buffer.get();
 			}
 			++rowOffset;
 		}
@@ -501,7 +524,7 @@ public class POST2DataReader implements DataReader {
 	
 	/**
 	*  Class that contains the header data for the MatLab V4 file.
-	**/
+	*/
 	private class HeaderData {
 		//	The byte order of the input stream.
 		ByteOrder byteOrder;

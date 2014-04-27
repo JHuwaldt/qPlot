@@ -24,6 +24,7 @@ package jahuwaldt.js.datareader;
 import jahuwaldt.js.param.Parameter;
 import javax.measure.unit.Unit;
 import javax.measure.converter.ConversionException;
+import javax.measure.quantity.Quantity;
 import javolution.context.ObjectFactory;
 import javolution.text.Text;
 
@@ -33,12 +34,12 @@ import javolution.text.Text;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: March 5, 2003
- * @version April 24, 2014
+ * @version April 27, 2014
  */
-public class ScalarParam extends UnitParameter {
+public class ScalarParam<Q extends Quantity> extends UnitParameter<Q, ScalarParam> {
 
-    //	The value of the parameter in current units.
-    private double _value = 0;
+    //	The Parameter object backing this ScalarParam object.
+    private Parameter<Q> _param;
 
     //////////////////////
     // Factory Creation //
@@ -51,7 +52,7 @@ public class ScalarParam extends UnitParameter {
      * @param name The name to be assigned to this parameter (may not
      * be <code>null</code>).
      */
-    public static ScalarParam newInstance(CharSequence name) {
+    private static ScalarParam newInstance(CharSequence name) {
         ScalarParam o = FACTORY.object();
         try {
             o.setName(name);
@@ -61,6 +62,14 @@ public class ScalarParam extends UnitParameter {
         }
         return o;
     }
+    
+	private static <Q extends Quantity> ScalarParam<Q> copyOf(ScalarParam<Q> original) {
+		ScalarParam<Q> measure = FACTORY.object();
+		measure._param = original._param.copy();
+		measure._unit = original._unit;
+		return measure;
+	}
+
     private static final ObjectFactory<ScalarParam> FACTORY = new ObjectFactory<ScalarParam>() {
         @Override
         protected ScalarParam create() {
@@ -79,9 +88,20 @@ public class ScalarParam extends UnitParameter {
     @Override
     protected void reset() {
         super.reset();
-        _value = 0;
+        _param = null;
     }
 
+	/**
+	* Returns a copy of this parameter 
+	* {@link javolution.context.AllocatorContext allocated} 
+	* by the calling thread (possibly on the stack).
+	*	
+	* @return an identical and independent copy of this parameter.
+	*/
+	public ScalarParam<Q> copy() {
+		return copyOf(this);
+	}
+    
     /**
      * Recycles a parameter instance immediately (on the stack when executing in a
      * StackContext).
@@ -93,85 +113,79 @@ public class ScalarParam extends UnitParameter {
     /**
      * Do not allow the default constructor to be used except by subclasses.
      */
-    protected ScalarParam() {
-    }
+    private ScalarParam() { }
 
     /**
      * Returns a scalar with the specified name, value and units (units may be
-     * <code>null</code> for no units).
+     * not be <code>null</code>).
      */
-    public static ScalarParam valueOf(CharSequence name, Unit<?> units, double value) {
+    public static <Q extends Quantity> ScalarParam<Q> valueOf(CharSequence name, double value, Unit<Q> unit) {
 
-        ScalarParam param = ScalarParam.newInstance(name);
-        param.changeUnits(units);
-        param._value = value;
+        ScalarParam<Q> param = ScalarParam.newInstance(name);
+        param._unit = unit;
+        param._param = Parameter.valueOf(value, unit);
 
         return param;
     }
 
-    /**
-     * Change the units currently associated with this parameter <strong>while
-     * converting</strong> any values associated with this parameter to the new units.
-     */
+	/**
+ 	* Returns the parameter equivalent to this parameter but stated in the 
+ 	* specified unit. 
+ 	*
+ 	* @param  unit the unit of the parameter to be returned.
+ 	* @return a parameter equivalent to this parameter but stated in the 
+ 	* 		specified unit.
+ 	* @throws ConversionException if the current model does not allows for
+ 	* 		conversion to the specified unit.
+ 	*/
     @Override
-    public void setUnits(Unit<?> units) throws ConversionException {
-        Unit<?> oldUnits = getUnits();
-        super.setUnits(units);
-
-        //	Convert the value from the old units to the new units.
-        if (oldUnits != null && units != null) {
-            _value = oldUnits.getConverterTo(units).convert(_value);
-        }
-
+    public ScalarParam<Q> to(Unit<Q> unit) throws ConversionException {
+		if ((_unit == unit) || this._unit.equals(unit))
+			return (ScalarParam<Q>) this;
+        ScalarParam<Q> result = ScalarParam.newInstance(getName());
+        result._unit = unit;
+        result._param = _param.to(unit);
+        return result;
     }
-
+    
+	/**
+ 	* Returns the parameter that has the same values as this parameter but
+    * with the units changed (<em>without</em> converting the values).
+ 	*
+ 	* @param  unit the unit of the parameter to be returned.
+ 	* @return a parameter equivalent to this parameter but stated in the 
+ 	* 		specified unit.
+ 	* @throws ConversionException if the current model does not allows for
+ 	* 		conversion to the specified unit.
+ 	*/
+    @Override
+    public <R extends Quantity> ScalarParam<R> changeTo(Unit<R> unit) throws ConversionException {
+        if (unit == null)
+            throw new NullPointerException("unit can not be null");
+        if ((_unit == unit) || this._unit.equals(unit))
+            return (ScalarParam<R>) this;
+        ScalarParam<R> result = (ScalarParam<R>) FACTORY.object();
+        result._unit = unit;
+        result._param = Parameter.valueOf(getValue(), unit);
+        return result;
+    }
+    
     /**
-     * Return the value of this scalar in reference SI units.
+     * Return the value of this parameter in reference SI units.
      */
     public double getValueSI() {
-        if (getUnits() != null)
-            return getUnits().toStandardUnit().convert(_value);
-        else
-            return _value;
+        Unit<Q> SIUnit = (Unit<Q>)getUnit().getStandardUnit();
+        return _param.getValue(SIUnit);
     }
 
-    /**
-     * Return the value of the scalar in the current units.
-     */
+	/**
+ 	* Returns the value for this parameter stated in this parameter's
+ 	* {@link #getUnit unit}. 
+ 	*
+ 	* @return the value of the parameter.
+ 	*/
     public double getValue() {
-        return _value;
-    }
-
-    /**
-     * Change the value, in reference SI units, stored in this parameter.
-     */
-    public void setValueSI(double value) {
-        if (getUnits() != null)
-            _value = getUnits().toStandardUnit().inverse().convert(value);
-        else
-            _value = value;
-    }
-
-    /**
-     * Change the value, in current units, stored in this parameter.
-     */
-    public void setValue(double value) {
-        _value = value;
-    }
-
-    /**
-     * Replaces the data stored in this parameter with the data stored in the specified
-     * parameter.
-     *
-     * @param newData The new parameter to replace the contents of this one with.
-     * @throws ClassCastException if the input parameter does not match the type of this
-     * parameter.
-     */
-    @Override
-    public void replaceWith(DataParam newData) throws ClassCastException {
-        ScalarParam param = (ScalarParam) newData;
-        this.setValue(param.getValue());
-        this.changeUnits(param.getUnits());
+        return _param.getValue();
     }
 
     /**
@@ -190,7 +204,7 @@ public class ScalarParam extends UnitParameter {
             return false;
 
         ScalarParam that = (ScalarParam) obj;
-        if (this._value != that._value)
+        if (!this._param.equals(that._param))
             return false;
 
         return super.equals(obj);
@@ -204,12 +218,9 @@ public class ScalarParam extends UnitParameter {
      */
     @Override
     public int hashCode() {
-        int hash = 7;
+        int hash = super.hashCode();
 
-        long bits = Double.doubleToLongBits(_value);
-        int var_code = (int) (bits ^ (bits >>> 32));
-        hash = hash * 31 + var_code;
-        hash = hash * 31 + super.hashCode();
+        hash = hash * 31 + _param.hashCode();
 
         return hash;
     }
@@ -220,8 +231,7 @@ public class ScalarParam extends UnitParameter {
      */
     @Override
     public Text toText() {
-        Parameter<?> param = Parameter.valueOf(_value, getUnits());
-        return param.toText();
+        return _param.toText();
     }
 
     /**

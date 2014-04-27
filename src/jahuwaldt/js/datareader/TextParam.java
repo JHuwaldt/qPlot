@@ -31,7 +31,7 @@ import javolution.text.TextBuilder;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: March 5, 2003
- * @version April 24, 2014
+ * @version April 27, 2014
  */
 public class TextParam extends DataParam {
 
@@ -52,12 +52,14 @@ public class TextParam extends DataParam {
         TextParam o = FACTORY.object();
         try {
             o.setName(name);
+            o._value = Text.EMPTY;
         } catch (NullPointerException e) {
             FACTORY.recycle(o);
             throw e;
         }
         return o;
     }
+    
     private static final ObjectFactory<TextParam> FACTORY = new ObjectFactory<TextParam>() {
         @Override
         protected TextParam create() {
@@ -89,8 +91,7 @@ public class TextParam extends DataParam {
     /**
      * Do not allow the default constructor to be used except by subclasses.
      */
-    protected TextParam() {
-    }
+    protected TextParam() { }
 
     /**
      * Returns a text parameter with the specified name and text (which may be null).
@@ -108,31 +109,17 @@ public class TextParam extends DataParam {
      * text.
      */
     public Text getText() {
-        if (_value != null)
-            return _value;
-        else
-            return Text.EMPTY;
+        return _value;
     }
 
     /**
-     * Change the text contained in this parameter.
+     * Change the text contained in this parameter.  The text can not be
+     * null.
      */
     public void setText(CharSequence text) {
+        if (text == null)
+            throw new NullPointerException("The text can not be null.");
         _value = Text.valueOf(text);
-    }
-
-    /**
-     * Replaces the data stored in this parameter with the data stored in the specified
-     * parameter.
-     *
-     * @param newData The new parameter to replace the contents of this one with.
-     * @throws ClassCastException if the input parameter does not match the type of this
-     *      parameter.
-     */
-    @Override
-    public void replaceWith(DataParam newData) throws ClassCastException {
-        TextParam param = (TextParam) newData;
-        this.setText(param.getText());
     }
 
     /**

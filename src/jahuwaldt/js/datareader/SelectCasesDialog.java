@@ -59,7 +59,7 @@ import javax.swing.table.TableRowSorter;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: March 25, 2003
- * @version April 24, 2014
+ * @version April 27, 2014
  */
 @SuppressWarnings("serial")
 public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
@@ -93,7 +93,7 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
     /**
      * The filter text field for filtering the input table.
      */
-    private JTextField filterText;
+    private final JTextField filterText;
     
     /**
      * The JTable displaying the elements that the user has selected. This table is only

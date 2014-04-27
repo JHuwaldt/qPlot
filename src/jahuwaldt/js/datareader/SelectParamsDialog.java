@@ -31,7 +31,7 @@ import java.util.List;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: May 7, 2003
- * @version April 24, 2014
+ * @version April 27, 2014
  */
 @SuppressWarnings("serial")
 public class SelectParamsDialog extends SelectCasesDialog {
@@ -41,7 +41,7 @@ public class SelectParamsDialog extends SelectCasesDialog {
     //	A list of the parameters that were selected by the user.
     private DataSet selectedParams;
     //	The list of data cases we are selecting from.
-    private List<DataCase> allCases;
+    private final List<DataCase> allCases;
 
     /**
      * Construct a model dialog that allows the user to select a subset of all the
@@ -109,19 +109,21 @@ public class SelectParamsDialog extends SelectCasesDialog {
             int selCases = selectedParams.size();
             for (int j = 0; j < selCases; ++j) {
                 selCase = (DataCase) selectedParams.get(j);
-                if (selCase.getName().equals(parentCase.getName())) {
+                CharSequence parentCaseName = (parentCase == null ? null : parentCase.getName());
+                if (selCase.getName().equals(parentCaseName)) {
                     found = true;
                     break;
                 }
             }
 
             //  If we already have this case, add the parameter to it.
-            if (found)
+            if (found && selCase != null)
                 selCase.add(param);
             else {
                 //	Create a new case having the same name as the case where this
                 //	parameter originally came from.
-                DataCase tempCase = DataCase.newInstance(parentCase.getName());
+                CharSequence parentCaseName = (parentCase == null ? null : parentCase.getName());
+                DataCase tempCase = DataCase.newInstance(parentCaseName);
                 tempCase.add(param);
 
                 selectedParams.add(tempCase);

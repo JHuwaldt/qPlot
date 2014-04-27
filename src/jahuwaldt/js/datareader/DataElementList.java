@@ -33,13 +33,13 @@ import javolution.util.FastTable;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: March 5, 2003
- * @version April 24, 2014
+ * @version April 27, 2014
  */
 public abstract class DataElementList<E extends DataElement> extends AbstractList<E> implements DataElement, Reusable {
 
     //	The list behind this implementation.  We must do this rather than extend FastTable directly
     //	since methods that we need to override are final.
-    private FastTable<E> _list = FastTable.newInstance();
+    private final FastTable<E> _list = FastTable.newInstance();
     
     /**
      * Name of this geometry element.
@@ -52,12 +52,8 @@ public abstract class DataElementList<E extends DataElement> extends AbstractLis
     /**
      * Do not allow the default constructor to be used except by subclasses.
      */
-    protected DataElementList() {
-    }
-
-    ;
+    protected DataElementList() { }
 	
-
 	/**
 	*  Returns the number of elements in this list. If the list contains more
 	*  than Integer.MAX_VALUE elements, returns Integer.MAX_VALUE.
@@ -367,11 +363,10 @@ public abstract class DataElementList<E extends DataElement> extends AbstractLis
      */
     @Override
     public int hashCode() {
-        int hash = 7;
+        int hash = _list.hashCode();
 
         hash = hash * 31 + _name.hashCode();
         hash = hash * 31 + (_userData != null ? _userData.hashCode() : 0);
-        hash = hash * 31 + _list.hashCode();
 
         return hash;
     }

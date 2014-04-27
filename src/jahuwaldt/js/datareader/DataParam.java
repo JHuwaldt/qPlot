@@ -29,7 +29,7 @@ import javolution.text.Text;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: March 5, 2003
- * @version April 24, 2014
+ * @version April 27, 2014
  */
 public abstract class DataParam implements DataElement {
 
@@ -81,16 +81,6 @@ public abstract class DataParam implements DataElement {
     public void setUserObject(Object data) {
         _userData = data;
     }
-
-    /**
-     * Replaces the data stored in this parameter with the data stored in the specified
-     * parameter.
-     *
-     * @param newData The new parameter to replace the contents of this one with.
-     * @throws ClassCastException if the input parameter does not match the type of this
-     * parameter.
-     */
-    public abstract void replaceWith(DataParam newData) throws ClassCastException;
 
     /**
      * Compares the specified object with this parameter for strict equality, same value,

@@ -27,6 +27,7 @@ import java.awt.Frame;
 import java.io.*;
 import java.util.List;
 import java.util.NoSuchElementException;
+import javax.measure.quantity.Dimensionless;
 import javolution.text.Text;
 import javolution.text.TypeFormat;
 import javolution.util.FastTable;
@@ -39,7 +40,7 @@ import javolution.util.FastTable;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: September 3, 2011
- * @version April 23, 2014
+ * @version April 27, 2014
  */
 public class OTISDataReader implements DataReader {
 
@@ -312,14 +313,13 @@ public class OTISDataReader implements DataReader {
 			//	Add the line to our list of lines.
 			data.add(Text.valueOf(aLine));
 
-		} while (aLine != null);
+		} while (true);
 
 		//	Create a list of properly sized arrays, one for each parameter.
-		FastTable<ArrayParam> arrays = FastTable.newInstance();
+		FastTable<double[]> arrays = FastTable.newInstance();
 		int numElements = data.size();
 		for (int i=0; i < numParams; ++i) {
-			ArrayParam array = ArrayParam.valueOf(names.get(i), null, numElements);
-			arrays.add(array); 
+			arrays.add(new double[numElements]); 
 		}
 
 		//	Now go through the list of data strings and parse out the numbers.
@@ -340,7 +340,7 @@ public class OTISDataReader implements DataReader {
 					double value = TypeFormat.parseDouble(token.trim());
 
 					//	Store the value.
-					arrays.get(column).setValue(row, value);
+					arrays.get(column)[row] = value;
 				}
 			}
 
@@ -355,16 +355,23 @@ public class OTISDataReader implements DataReader {
 			throw new IOException("Unexpected end-of-line on line #" + lineNum + ".");
 		}
 		
+        //  Convert from simple arrays to ArrayParam instances.
+        FastTable<ArrayParam> arrParams = FastTable.newInstance();
+		for (int i=0; i < numParams; ++i) {
+			ArrayParam array = ArrayParam.valueOf(names.get(i), Dimensionless.UNIT, arrays.get(i));
+			arrParams.add(array); 
+		}
 		
 		//	The list of arrays should now be filled with numbers.
 		//	Put the arrays in the data case.
-		aCase.addAll(arrays);
+		aCase.addAll(arrParams);
 
 
 		//	Clean up before leaving.
 		TextTokenizer.recycle(tokenizer);
 		FastTable.recycle(data);
 		FastTable.recycle(arrays);
+        FastTable.recycle(arrParams);
 	}
 
 	
