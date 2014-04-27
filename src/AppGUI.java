@@ -132,13 +132,12 @@ public class AppGUI extends MDIApplication {
             @Override
             public void actionPerformed(ActionEvent e) {
                 ResourceBundle resBundle = getResourceBundle();
-                ClassLoader loader = getClassLoader();
 
                 //  Load in the application's icon image.
                 Icon appIcon = null;
 
                 try {
-                    URL imgURL = loader.getResource(resBundle.getString("applicationIconURL"));
+                    URL imgURL = ClassLoader.getSystemResource(resBundle.getString("applicationIconURL"));
                     appIcon = new ImageIcon(imgURL);
                 } catch (Exception ex) {
                     ex.printStackTrace();
@@ -149,7 +148,7 @@ public class AppGUI extends MDIApplication {
                     appIcon = UIManager.getIcon("OptionPane.informationIcon");
 
                 //  Read in the about box text information.
-                String credits = readAboutText(loader, resBundle.getString("aboutTextURLStr"));
+                String credits = readAboutText(resBundle.getString("aboutTextURLStr"));
 
                 String aName = resBundle.getString("appName");
                 String aVersion = resBundle.getString("appVersion");
@@ -176,24 +175,14 @@ public class AppGUI extends MDIApplication {
     }
 
     /**
-     * This method decides on which class loader is to be used by all resource/class
-     * loading in this class. At the very least you should use the current thread's
-     * context loader. A better strategy would be to use techniques shown in
-     * http://www.javaworld.com/javaworld/javaqa/2003-06/01-qa-0606-load.html
-     */
-    private static ClassLoader getClassLoader() {
-        return Thread.currentThread().getContextClassLoader();
-    }
-
-    /**
      * Method that handles reading in the contents of the text region of the about box
      * from a text file.
      */
-    private String readAboutText(ClassLoader loader, String urlStr) {
+    private String readAboutText(String urlStr) {
         String text;
         try {
 
-            URL url = loader.getResource(urlStr);
+            URL url = ClassLoader.getSystemResource(urlStr);
 
             InputStreamReader reader = new InputStreamReader(url.openStream(), "UTF-8");
             StringWriter writer = new StringWriter();
