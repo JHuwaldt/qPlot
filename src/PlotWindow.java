@@ -27,6 +27,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.ResourceBundle;
 import javax.measure.quantity.Dimensionless;
+import javax.measure.unit.Unit;
 import javax.swing.BorderFactory;
 import javax.swing.Box;
 import javax.swing.ButtonGroup;
@@ -91,10 +92,10 @@ public class PlotWindow extends AbstractPlotWindow {
 	private DataSet _allData;
 
 	// A reference to the particular arrays we are doing the plot of.
-	private List<ArrayParam> _plottedData = new ArrayList<ArrayParam>();
+	private final List<ArrayParam> _plottedData = new ArrayList<ArrayParam>();
 
 	//	The independent parameters for each of the plotted arrays in _plottedData.
-	private List<ArrayParam> _indepData = new ArrayList<ArrayParam>();
+	private final List<ArrayParam> _indepData = new ArrayList<ArrayParam>();
 
 	//	A list of the parameters for plotting.
 	private JList _paramList;
@@ -404,9 +405,18 @@ public class PlotWindow extends AbstractPlotWindow {
 		int size = allArrays.size();
 		for (int i=0; i < size; ++i) {
 			ArrayParam element = allArrays.get(i);
-			String name = element.getName().toString();
-			if (name.equals(""))	name = "Param" + (i+1);
-			model.addElement(name);
+			StringBuilder name = new StringBuilder(element.getName().toString());
+			if (name.toString().equals("")) {
+                name.append("Param");
+                name.append(i+1);
+            }
+            Unit unit = element.getUnit();
+            if ( !Dimensionless.UNIT.equals(unit) ) {
+                name.append(" (");
+                name.append(unit);
+                name.append(")");
+            }
+			model.addElement(name.toString());
 		}
 		
 		return model;
@@ -794,7 +804,7 @@ public class PlotWindow extends AbstractPlotWindow {
 	/**
 	*  Method that creates a string representation of a parameter in the following format:
 	*  "[refData], name, [units]".  If the reference data is null, it is not included.  If
-	*  the units are null, they are not included.
+	*  the units are Dimensionless, they are not included.
 	*/
 	private static String createParamLabel(UnitParameter param) {
 		StringBuilder buffer = new StringBuilder();
@@ -805,8 +815,8 @@ public class PlotWindow extends AbstractPlotWindow {
 			buffer.append(", ");
 		}
 		buffer.append(param.getName());
-		Object unit = param.getUnits();
-		if (unit != null && !Dimensionless.UNIT.equals(unit) ) {
+		Unit unit = param.getUnit();
+		if ( !Dimensionless.UNIT.equals(unit) ) {
 			buffer.append(" (");
 			buffer.append(unit);
 			buffer.append(")");
