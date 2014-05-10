@@ -12,6 +12,8 @@ import java.util.List;
 import java.util.ResourceBundle;
 import java.io.File;
 import java.text.MessageFormat;
+import javax.measure.quantity.Dimensionless;
+import javax.measure.unit.Unit;
 import javax.swing.*;
 import javax.swing.event.ListSelectionListener;
 import javax.swing.event.ListSelectionEvent;
@@ -37,8 +39,10 @@ public class PlotDefPlotWindow extends PlotWindow {
 
     //	The list of plot definitions from the user.
     private final PlotDefinitionList _plotDefs;
+    
     //	Mapping of plot definitions to parameter database index numbers.
     private final Map<String, Integer> _varName2Index = new HashMap<String, Integer>();
+    
     //	The JList containing the plot definitions.
     private JList _plotDefsJList = null;
 
@@ -55,11 +59,12 @@ public class PlotDefPlotWindow extends PlotWindow {
      */
     public PlotDefPlotWindow(String title, MainApp app, DataCase data, PlotDefinitionList plotDefs)
             throws NoSuchMethodException, IllegalArgumentException {
-        super(title, app, data);
+        super(title, app, changeUnits(data, plotDefs));
 
         //	Assign class variables.
         _plotDefs = plotDefs;
 
+        //  Initialize this plot window.
         initialize(data);
     }
 
@@ -76,11 +81,12 @@ public class PlotDefPlotWindow extends PlotWindow {
      */
     public PlotDefPlotWindow(String title, MainApp app, DataSet data, PlotDefinitionList plotDefs)
             throws NoSuchMethodException, IllegalArgumentException {
-        super(title, app, data);
+        super(title, app, changeUnits(data,plotDefs));
 
         //	Assign class variables.
         _plotDefs = plotDefs;
 
+        //  Initialize this plot window.
         initialize(data.get(0));
     }
 
@@ -94,14 +100,15 @@ public class PlotDefPlotWindow extends PlotWindow {
             layoutWindow();
 
             //	Map the plot definitions to index numbers in the parameter database.
-            int size = _plotDefs.size();
-            for (int i = 0; i < size; ++i) {
-                String name = _plotDefs.get(i).independentName;
+            int numPlotDefs = _plotDefs.size();
+            for (int i = 0; i < numPlotDefs; ++i) {
+                PlotDefinition plotDef = _plotDefs.get(i);
+                String name = plotDef.independentName;
                 int idx = sampleCase.getIndexFromName(name);
                 if (idx >= 0)
                     _varName2Index.put(name, new Integer(idx));
 
-                name = _plotDefs.get(i).dependentName;
+                name = plotDef.dependentName;
                 idx = sampleCase.getIndexFromName(name);
                 if (idx >= 0)
                     _varName2Index.put(name, new Integer(idx));
@@ -110,6 +117,60 @@ public class PlotDefPlotWindow extends PlotWindow {
             //	Set the plot to the 1st plot defintiion.
             handlePlotChange(0, false);
         }
+        
+    }
+
+    private static DataSet changeUnits(DataSet data, PlotDefinitionList plotDefLst) throws IllegalArgumentException {
+        //  Loop over all the cases in the data set.
+        for (DataCase aCase : data) {
+            changeUnits(aCase, plotDefLst);
+        }
+        return data;
+    }
+
+    private static DataCase changeUnits(DataCase aCase, PlotDefinitionList plotDefLst) throws IllegalArgumentException {
+        
+        if (plotDefLst.size() > 0) {
+            int numPlotDefs = plotDefLst.size();
+
+            for (int i = 0; i < numPlotDefs; ++i) {
+                PlotDefinition plotDef = plotDefLst.get(i);
+                
+                //  Change the independent variable units.
+                String name = plotDef.independentName;
+                int idx = aCase.getIndexFromName(name);
+                if (idx >= 0) {
+
+                    //  Change the units if necessary.
+                    Unit newUnit = plotDef.independentSrcUnit;
+                    UnitParameter param = (UnitParameter) aCase.get(idx);
+                    Unit oldUnit = param.getUnit();
+
+                    //  Change the units only if the original data did not have units and
+                    //  the new unit is not dimensionless.
+                    if (Dimensionless.UNIT.equals(oldUnit) && !Dimensionless.UNIT.equals(newUnit))
+                        aCase.set(idx, param.changeTo(newUnit));
+                }
+                
+                //  Change the dependent variable units.
+                name = plotDef.dependentName;
+                idx = aCase.getIndexFromName(name);
+                if (idx >= 0) {
+
+                    //  Change the units if necessary.
+                    Unit newUnit = plotDef.dependentSrcUnit;
+                    UnitParameter param = (UnitParameter) aCase.get(idx);
+                    Unit oldUnit = param.getUnit();
+
+                    //  Change the units only if the original data did not have units and
+                    //  the new unit is not dimensionless.
+                    if (Dimensionless.UNIT.equals(oldUnit) && !Dimensionless.UNIT.equals(newUnit))
+                        aCase.set(idx, param.changeTo(newUnit));
+                }
+            }
+        }
+        
+        return aCase;
     }
 
     /**
@@ -186,6 +247,7 @@ public class PlotDefPlotWindow extends PlotWindow {
     }
     //	Used to hold a single index being passed to the setDependents() method.
     private final int[] _indicies = new int[1];
+    private final Unit[] _units = new Unit[1];
 
     /**
      * Method that deals with the user changing which plot definition is being plotted.
@@ -198,7 +260,8 @@ public class PlotDefPlotWindow extends PlotWindow {
         ResourceBundle resBundle = _app.getResourceBundle();
 
         //	Get the index to the independent variable.
-        String name = _plotDefs.get(plotDefIndex).independentName;
+        PlotDefinition plotDef = _plotDefs.get(plotDefIndex);
+        String name = plotDef.independentName;
         Integer i = _varName2Index.get(name);
         if (i == null) {
             if (reportErrors)
@@ -212,7 +275,7 @@ public class PlotDefPlotWindow extends PlotWindow {
         int indepIndex = i.intValue();
 
         //	Get the index to the dependent variable.
-        name = _plotDefs.get(plotDefIndex).dependentName;
+        name = plotDef.dependentName;
         i = _varName2Index.get(name);
         if (i == null) {
             if (reportErrors)
@@ -224,26 +287,36 @@ public class PlotDefPlotWindow extends PlotWindow {
             return;
         }
         _indicies[0] = i.intValue();
+        _units[0] = plotDef.dependentPlotUnit;
 
         //	Change the plotted data.
-        setIndependent(indepIndex);
-        setDependents(_indicies);
+        setIndependent(indepIndex, plotDef.independentPlotUnit);
+        setDependents(_indicies, _units);
         regeneratePlot();
 
         //	Change the chart title.
         ChartPanel chartPanel = getChartPanel();
         JFreeChart chart = chartPanel.getChart();
-        chart.setTitle(_plotDefs.get(plotDefIndex).title);
+        chart.setTitle(plotDef.title);
 
         //	Change the axis labels.
         XYPlot xyplot = chart.getXYPlot();
         ValueAxis axis = xyplot.getDomainAxis();
-        axis.setLabel(_plotDefs.get(plotDefIndex).independentDesc);
+        String unitStr = formatUnit(plotDef.independentPlotUnit);
+        axis.setLabel(plotDef.independentDesc + unitStr);
         axis = xyplot.getRangeAxis();
-        axis.setLabel(_plotDefs.get(plotDefIndex).dependentDesc);
+        unitStr = formatUnit(plotDef.dependentPlotUnit);
+        axis.setLabel(plotDef.dependentDesc + unitStr);
 
     }
 
+    private static String formatUnit(Unit unit) {
+        String unitStr = "";
+        if (!Dimensionless.UNIT.equals(unit))
+            unitStr = " (" + unit + ")";
+        return unitStr;
+    }
+    
     /**
      * Method called whenever the user changes the selection of plotted parameters. This
      * implementation clears any selection in the plot definitions list.

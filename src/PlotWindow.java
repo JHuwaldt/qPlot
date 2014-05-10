@@ -68,7 +68,7 @@ import org.jfree.data.xy.XYSeriesCollection;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: September 3, 2011
- * @version April 25, 2014
+ * @version May 1, 2014
  */
 public class PlotWindow extends AbstractPlotWindow {
 
@@ -147,7 +147,7 @@ public class PlotWindow extends AbstractPlotWindow {
 	*/
 	private void initialize(DataSet data) throws NoSuchMethodException, IllegalArgumentException {
 		
-		//	Make sure the input data set is compatible wit this plot window.
+		//	Make sure the input data set is compatible with this plot window.
 		int compatibleFlag = checkForMultiCaseCompatibility(data);
 		if (compatibleFlag == 1)
 			throw new IllegalArgumentException(_app.getResourceBundle().getString("inconsistantArrayLengthsErr"));
@@ -250,9 +250,10 @@ public class PlotWindow extends AbstractPlotWindow {
 						if (idx >= 0) {
 							//	Convert the selected (sorted) indexes to unsorted indexes.
 							int[] unsortedIndices = sorted2Unsorted(_sortedListModel, list.getSelectedIndices());
-								
+							Unit[] units = new Unit[unsortedIndices.length];
+                            
 							//	Change plot to the selected parameters.
-							setDependents(unsortedIndices);
+							setDependents(unsortedIndices, units);
 							notifySelectionChanged();
 							regeneratePlot();
 						}
@@ -904,42 +905,53 @@ public class PlotWindow extends AbstractPlotWindow {
 		notifySelectionChanged();
 	}
 
-	/**
-	*  Sets the independent variable used for plotting to the specified array.  The plot display is not
-	*  redrawn by this method.
-	*
-	*  @param indepIndex  Index into the parameter database of the new independent variable.
-	*  @see #regeneratePlot
-	*/
-	protected void setIndependent(int indepIndex) {
+    /**
+     * Sets the independent variable used for plotting to the specified array. The plot
+     * display is not redrawn by this method.
+     *
+     * @param indepIndex Index into the parameter database of the new independent variable.
+     * @param unit The unit in which the data is to be plotted.  May pass null which
+     * means "no unit conversions".
+     * @see #regeneratePlot
+     */
+	protected void setIndependent(int indepIndex, Unit unit) {
 		_indepData.clear();
 		for (DataCase aCase : _allData) {
-			_indepData.add(aCase.getAllArrays().get(indepIndex));
-		}
-	}
-	
-	/**
-	*  Sets the dependent parameters being plotted to those with the
-	*  specified indexes. The plot display is not redrawn by this method.
-	*
-	*  @param idxArr  A list of indexes into the parameter database of the new dependent variables.
-	*  @see #regeneratePlot
-	*/
-	protected void setDependents(int[] idxArr) {
-		_plottedData.clear();
-		for (DataCase aCase : _allData) {
-			List<ArrayParam> allArrays = aCase.getAllArrays();
-			int length = idxArr.length;
-			for (int i=0; i < length; ++i) {
-				_plottedData.add(allArrays.get(idxArr[i]));
-			}
-		}
-		
-		//	Change the selections in the GUI list.
-		_autoSelectionChange = true;
-		_paramList.setSelectedIndices(unsorted2Sorted(_sortedListModel, idxArr));
-		_autoSelectionChange = false;
-	}
-	
+            if (unit == null || Dimensionless.UNIT.equals(unit))
+                _indepData.add(aCase.getAllArrays().get(indepIndex));
+                
+            else
+                _indepData.add(aCase.getAllArrays().get(indepIndex).to(unit));
+        }
+    }
+
+    /**
+     * Sets the dependent parameters being plotted to those with the specified indexes.
+     * The plot display is not redrawn by this method.
+     *
+     * @param idxArr A list of indexes into the parameter database of the new dependent
+     * variables.
+     * @param unitArr A list of units that go with each parameter referenced by idxArr.
+     *                  May contain a list of null values meaning "no unit conversions".
+     * @see #regeneratePlot
+     */
+    protected void setDependents(int[] idxArr, Unit[] unitArr) {
+        _plottedData.clear();
+        for (DataCase aCase : _allData) {
+            List<ArrayParam> allArrays = aCase.getAllArrays();
+            int length = idxArr.length;
+            for (int i = 0; i < length; ++i) {
+                if (unitArr[i] == null || Dimensionless.UNIT.equals(unitArr[i]))
+                    _plottedData.add(allArrays.get(idxArr[i]));
+                else
+                    _plottedData.add(allArrays.get(idxArr[i]).to(unitArr[i]));
+            }
+        }
+
+        //	Change the selections in the GUI list.
+        _autoSelectionChange = true;
+        _paramList.setSelectedIndices(unsorted2Sorted(_sortedListModel, idxArr));
+        _autoSelectionChange = false;
+    }
 }
 

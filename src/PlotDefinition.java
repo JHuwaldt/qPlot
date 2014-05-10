@@ -1,11 +1,14 @@
 
+import javax.measure.unit.Unit;
+
+
 /**
  * A container for plot definition data.
  * 
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: September 3, 2011
- * @version April 25, 2014
+ * @version May 1, 2014
  */
 public class PlotDefinition {
 
@@ -33,6 +36,29 @@ public class PlotDefinition {
      * The dependent variable description.
      */
     public String dependentDesc;
+    
+    /**
+     * The independent variable source units.  This is ignored if the input file
+     * has units defined.
+     */
+    public Unit independentSrcUnit;
+    
+    /**
+     * The independent variable units for plotting.  This must be consistent with the source units.
+     */
+    public Unit independentPlotUnit;
+    
+    /**
+     * The dependent variable source units.  This is ignored if the input file
+     * has units defined.
+     */
+    public Unit dependentSrcUnit;
+    
+    /**
+     * The dependent variable units for plotting.  This must be consistent with the source units.
+     */
+    public Unit dependentPlotUnit;
+    
 
     /**
      * Creates a new instance of a PlotDefinition that defines the contents of a single
@@ -44,12 +70,17 @@ public class PlotDefinition {
      * @param depName The name of the dependent variable.
      * @param depDesc A description of the dependent variable.
      */
-    public PlotDefinition(String title, String indepName, String indepDesc, String depName, String depDesc) {
+    public PlotDefinition(String title, String indepName, String indepDesc, String depName, String depDesc,
+            Unit indepSrcUnits, Unit indepDestUnits, Unit depSrcUnits, Unit depDestUnits) {
         this.title = title;
         independentName = indepName;
         independentDesc = indepDesc;
         dependentName = depName;
         dependentDesc = depDesc;
+        independentSrcUnit = indepSrcUnits;
+        independentPlotUnit = indepDestUnits;
+        dependentSrcUnit = depSrcUnits;
+        dependentPlotUnit = depDestUnits;
     }
 
     /**

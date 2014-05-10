@@ -81,7 +81,7 @@ public class qPlot implements MainApp {
     }
 
     /**
-     * Constructor for our application that runs in batch mode.
+     * Constructor for our application that reads in a plot definition file from the command line.
      */
     public qPlot(String[] args) throws Exception {
 
