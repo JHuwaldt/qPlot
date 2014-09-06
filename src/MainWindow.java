@@ -18,6 +18,7 @@ import java.awt.Font;
 import java.awt.Frame;
 import java.awt.GridLayout;
 import java.awt.datatransfer.DataFlavor;
+import java.awt.datatransfer.UnsupportedFlavorException;
 import java.awt.dnd.DnDConstants;
 import java.awt.dnd.DropTarget;
 import java.awt.dnd.DropTargetAdapter;
@@ -59,11 +60,11 @@ import net.roydesign.app.QuitJMenuItem;
 
 /**
  * Main window for the qPlot program. Most of the program code is based here.
- * 
+ *
  * <p> Modified by: Joseph A. Huwaldt </p>
- * 
- * @author Joseph A. Huwaldt Date: September 3, 2011
- * @version April 25, 2014
+ *
+ * @author Joseph A. Huwaldt    Date: September 3, 2011
+ * @version September 4, 2014
  */
 public class MainWindow extends JFrame {
 
@@ -294,9 +295,11 @@ public class MainWindow extends JFrame {
 				if (addedCount > 0)
 					runList.setSelectionInterval(oldSize, oldSize+addedCount-1);
 				
-			} catch (Exception ex) {
+			} catch (UnsupportedFlavorException ex) {
 				ex.printStackTrace();
-			}
+			} catch (IOException ex) {
+                ex.printStackTrace();
+            }
 			
 			ev.dropComplete(true);
 		}
@@ -563,35 +566,43 @@ public class MainWindow extends JFrame {
 	}   //  end class ExportAsMenuListener
 	
 	
-	/**
-	*  Handle the user choosing the "New..." from the File
-	*  menu.  Creates a new, blank, document window.
-	*/
+    /**
+     * Handle the user choosing the "New..." from the File menu. Creates a new, blank,
+     * document window.
+     *
+     * @param event
+     * @return
+     */
 	public MainWindow handleNew( ActionEvent event ) {
 		return (MainWindow)(app.getGUIApplication().handleNew(event));
 	}
 
-	/**
-	*  Handle the user choosing "Close" from the File menu.  This implementation
-	*  dispatches a "Window Closing" event to this window.
-	*/
+    /**
+     * Handle the user choosing "Close" from the File menu. This implementation dispatches
+     * a "Window Closing" event to this window.
+     *
+     * @param event
+     */
 	public void handleClose( ActionEvent event ) {
 		this.dispatchEvent( new WindowEvent( this, WindowEvent.WINDOW_CLOSING ) );
 	}
 
-	/**
-	*  Handle the user clicking on the "Add" button.
-	*  Reads in a data file selected by the user and adds
-	*  those runs to the ones already in memory (if any).
-	*/
+    /**
+     * Handle the user clicking on the "Add" button. Reads in a data file selected by the
+     * user and adds those runs to the ones already in memory (if any).
+     *
+     * @param event
+     */
 	public void handleAdd( ActionEvent event ) {
 		handleOpen( event );
 	}
 	
-	/**
-	*  Handle the user clicking on the "Remove" button.  Removes
-	*  the selected runs from the list of currently open runs.
-	*/
+    /**
+     * Handle the user clicking on the "Remove" button. Removes the selected runs from the
+     * list of currently open runs.
+     *
+     * @param event
+     */
 	public void handleRemove( ActionEvent event ) {
 	
 		if ( ! runList.isSelectionEmpty() ) {
@@ -632,10 +643,12 @@ public class MainWindow extends JFrame {
 		
 	}
 	
-	/**
-	*  Handle the user clicking on the "Plot" button.  Opens a
-	*  plot window and displays the currently selected run's data.
-	*/
+    /**
+     * Handle the user clicking on the "Plot" button. Opens a plot window and displays the
+     * currently selected run's data.
+     *
+     * @param event
+     */
 	public void handlePlot( ActionEvent event ) {
 		ResourceBundle resBundle = app.getResourceBundle();
 		try {
@@ -689,10 +702,12 @@ public class MainWindow extends JFrame {
 		}
 	}
 	
-	/**
-	*  Handle the user choosing "Open..." from the File menu.
-	*  Lets the user choose a data file and open it.
-	*/
+    /**
+     * Handle the user choosing "Open..." from the File menu. Lets the user choose a data
+     * file and open it.
+     *
+     * @param event
+     */
 	public void handleOpen( ActionEvent event ) {
 		
 		try {
@@ -724,17 +739,18 @@ public class MainWindow extends JFrame {
 	    
 	}
 
-	/**
-	*  Method that reads in the specified file and creates a new window for displaying
-	*  it's contents.
-	*
-	*  @param  app      A reference to the application that created this window.
-	*  @param  parent   Parent frame for dialogs (null is fine).
-	*  @param  theFiles  The list of files to be loaded and displayed.  If null is passed, this
-	*                   method will simply create an empty window.
-	*  @param autoPlot  Automatically plot the data if true, don't if false.
-	*  @param defsFile  Reference to a plot definitions file or null for none.
-	*/
+    /**
+     * Method that reads in the specified file and creates a new window for displaying
+     * it's contents.
+     *
+     * @param app A reference to the application that created this window.
+     * @param parent Parent frame for dialogs (null is fine).
+     * @param theFiles The list of files to be loaded and displayed. If null is passed,
+     *                  this method will simply create an empty window.
+     * @param autoPlot Automatically plot the data if true, don't if false.
+     * @param defsFile Reference to a plot definitions file or null for none.
+     * @throws java.lang.NoSuchMethodException
+     */
 	public static void newWindowFromDataFile(MainApp app, Frame parent, List<File> theFiles,
 								boolean autoPlot, File defsFile)
 										throws NoSuchMethodException {
@@ -846,7 +862,7 @@ public class MainWindow extends JFrame {
 				
 			} catch( IOException e ) {
 				String msg = e.getMessage();
-				if (msg == null && e.getCause() != null)
+				if (msg == null && null != e.getCause())
 					msg = e.getCause().getMessage();
 				
 				JOptionPane.showMessageDialog( parent, msg, resBundle.getString("ioErrorTitle"),
@@ -858,11 +874,6 @@ public class MainWindow extends JFrame {
 								JOptionPane.ERROR_MESSAGE );
 				e.printStackTrace();
 			
-			} catch (Exception e) {
-				AppUtilities.showException(null, resBundle.getString("unexpectedTitle"),
-								qPlot.RESBUNDLE.getString("unexpectedMsg"), e);
-				e.printStackTrace();
-				
 			} finally {
 				//	Make sure and close the input stream, no matter what happens.
 				try {
@@ -874,13 +885,16 @@ public class MainWindow extends JFrame {
 		return data;
 	}
 	
-	/**
-	*  Creates, and initializes, a new application window with the specified content.
-	*  Effectively creates a new instance of this program.
-	*
-	*  @param  newData     The data set this window contains.  If null is passed, an empty/default/new data set is created.
-	*  @param  application A reference to the application that created this window.
-	*/
+    /**
+     * Creates, and initializes, a new application window with the specified content.
+     * Effectively creates a new instance of this program.
+     *
+     * @param newData The data set this window contains. If null is passed, an
+     *                  empty/default/new data set is created.
+     * @param application A reference to the application that created this window.
+     * @return
+     * @throws java.lang.NoSuchMethodException
+     */
 	public static MainWindow newAppWindow(DataSet newData, MainApp application)
 							throws NoSuchMethodException {
 	
@@ -903,14 +917,17 @@ public class MainWindow extends JFrame {
 		return false;
 	}
 	
-	/**
-	*  Handle the user choosing "Open Plot Definition..." from the File menu.
-	*  Lets the user choose a data file and open it.
-	*/
+    /**
+     * Handle the user choosing "Open Plot Definition..." from the File menu. Lets the
+     * user choose a data file and open it.
+     *
+     * @param event
+     */
 	public void handleOpenPlotDefs( ActionEvent event ) {
 		
 		String dir = app.getPreferences().getLastPath();
 		ExtFilenameFilter filter = new ExtFilenameFilter("dat");
+		filter.addExtension("txt");
 		File theFile = AppUtilities.selectFile(this, FileDialog.LOAD, qPlot.RESBUNDLE.getString("fileDialogLoad"),
 										dir, null, filter);
 		if (theFile == null)	return;
