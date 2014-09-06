@@ -9,6 +9,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.ResourceBundle;
+import javax.measure.unit.SI;
+import javax.measure.unit.UnitFormat;
 
 /**
  * Application to make quick interactive plots of tabulated data.
@@ -16,7 +18,7 @@ import java.util.ResourceBundle;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: September 3, 2011
- * @version April 25, 2014
+ * @version September 4, 2014
  */
 public class qPlot implements MainApp {
 
@@ -37,6 +39,7 @@ public class qPlot implements MainApp {
 
     /**
      * Entry point for this application. This is where it starts up from.
+     * @param args  An array of command line arguments
      */
     public static void main(final String[] args) {
 
@@ -47,6 +50,9 @@ public class qPlot implements MainApp {
             public void run() {
                 try {
 
+                    //  Define some alternate unit aliases.
+                    UnitFormat.getInstance().alias(SI.SECOND, "sec");
+                            
                     // Create an instance of our application.
                     if (args.length > 0) {
                         qPlot ignore = new qPlot(args);
@@ -54,7 +60,7 @@ public class qPlot implements MainApp {
                         qPlot ignore = new qPlot();
                     }
 
-                } catch (Throwable e) {
+                } catch (Exception e) {
                     e.printStackTrace();
                     AppUtilities.showException(null, RESBUNDLE.getString("unexpectedTitle"),
                             RESBUNDLE.getString("unexpectedMsg"), e);
@@ -67,6 +73,7 @@ public class qPlot implements MainApp {
 
     /**
      * Constructor for our application that displays the GUI.
+     * @throws java.lang.Exception
      */
     public qPlot() throws Exception {
 
@@ -82,6 +89,8 @@ public class qPlot implements MainApp {
 
     /**
      * Constructor for our application that reads in a plot definition file from the command line.
+     * @param args  An array of command line arguments.
+     * @throws java.lang.Exception
      */
     public qPlot(String[] args) throws Exception {
 
@@ -192,6 +201,7 @@ public class qPlot implements MainApp {
     /**
      * Returns the resource bundle stored with this application. If no resource bundle has
      * been stored, then null is returned.
+     * @return the resource bundle stored with this application.
      */
     @Override
     public final ResourceBundle getResourceBundle() {
@@ -201,6 +211,8 @@ public class qPlot implements MainApp {
     /**
      * Return a reference to this program's GUI application or null if we are running in
      * batch mode.
+     * @return a reference to this program's GUI application or null if we are running in
+     * batch mode.
      */
     @Override
     public final MDIApplication getGUIApplication() {
@@ -209,6 +221,7 @@ public class qPlot implements MainApp {
 
     /**
      * Return a reference to the user preferences for this application.
+     * @return a reference to the user preferences for this application.
      */
     @Override
     public final Preferences getPreferences() {
