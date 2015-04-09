@@ -52,7 +52,7 @@ import javolution.util.FastTable;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: May 19, 2003
- * @version April 27, 2014
+ * @version April 8, 2015
  */
 public class TabDataReader implements DataReader {
 
@@ -123,7 +123,7 @@ public class TabDataReader implements DataReader {
 		
 		int response = NO;
 		if (pathName.endsWith(".dat") || pathName.endsWith(".csv") || pathName.endsWith(".tab")
-				|| pathName.endsWith(".txt") || pathName.endsWith(".plot"))
+				|| pathName.endsWith(".txt") || pathName.endsWith(".plot") || pathName.endsWith(".asc"))
 			response = MAYBE;
 		
 		return response;
