@@ -1,22 +1,19 @@
 /**
  * Parameter -- An amount represented by a number and a unit of measure.
- * 
+ *
  * Copyright (C) 2008-2015 by Joseph A. Huwaldt. All rights reserved.
- * 
- * This library is free software; you can redistribute it and/or modify it under
- * the terms of the GNU Lesser General Public License as published by the Free
- * Software Foundation; either version 2 of the License, or (at your option) any
- * later version.
- * 
- * This library is distributed in the hope that it will be useful, but WITHOUT
- * ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS
- * FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for more
- * details.
- * 
- * You should have received a copy of the GNU Lesser General Public License
- * along with this program; if not, write to the Free Software Foundation, Inc.,
- * 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA. Or visit:
- * http://www.gnu.org/licenses/lgpl.html
+ *
+ * This library is free software; you can redistribute it and/or modify it under the terms
+ * of the GNU Lesser General Public License as published by the Free Software Foundation;
+ * either version 2 of the License, or (at your option) any later version.
+ *
+ * This library is distributed in the hope that it will be useful, but WITHOUT ANY
+ * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+ * PARTICULAR PURPOSE. See the GNU Lesser General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public License along with
+ * this program; if not, write to the Free Software Foundation, Inc., 59 Temple Place -
+ * Suite 330, Boston, MA 02111-1307, USA. Or visit: http://www.gnu.org/licenses/lgpl.html
  */
 package jahuwaldt.js.param;
 
@@ -26,16 +23,7 @@ import java.util.ResourceBundle;
 import javax.measure.Measurable;
 import javax.measure.converter.ConversionException;
 import javax.measure.converter.UnitConverter;
-import javax.measure.quantity.Acceleration;
-import javax.measure.quantity.Angle;
-import javax.measure.quantity.Area;
-import javax.measure.quantity.Dimensionless;
-import javax.measure.quantity.Duration;
-import javax.measure.quantity.Force;
-import javax.measure.quantity.Length;
-import javax.measure.quantity.Quantity;
-import javax.measure.quantity.Velocity;
-import javax.measure.quantity.Volume;
+import javax.measure.quantity.*;
 import javax.measure.unit.NonSI;
 import javax.measure.unit.SI;
 import javax.measure.unit.Unit;
@@ -54,29 +42,26 @@ import javolution.xml.stream.XMLStreamException;
 import org.jscience.mathematics.structure.Field;
 
 /**
+ * This class represents an amount (a value with associated units) for which operations
+ * such as addition, subtraction, multiplication and division can be performed (it
+ * implements the Field interface).
  * <p>
- * This class represents an amount (a value with associated units) for which
- * operations such as addition, subtraction, multiplication and division can be
- * performed (it implements the Field interface).
+ * The nature of an amount can be deduced from its parameterization (compile time) or its
+ * unit (run time)..
+ * </p>
+ * <p>
+ * Operations between different amounts may or may not be authorized based upon the
+ * current PhysicalModel. For example, adding <code>Parameter&lt;Length&gt;</code> and
+ * <code>Parameter&lt;Duration&gt;</code> is not allowed by the StandardModel, but is
+ * authorized with the RelativisticModel.
  * </p>
  *
- * <p>
- * The nature of an amount can be deduced from its parameterization (compile
- * time) or its unit (run time)..
- * </p>
+ * <p> Modified by: Joseph A. Huwaldt</p>
  *
- * <p>
- * Operations between different amounts may or may not be authorized based upon
- * the current PhysicalModel. For example, adding
- * <code>Parameter&lt;Length&gt;</code> and
- * <code>Parameter&lt;Duration&gt;</code> is not allowed by the StandardModel,
- * but is authorized with the RelativisticModel.
- * </p>
- *
- * <p>Modified by: Joseph A. Huwaldt</p>
- * 
  * @author Joseph A. Huwaldt Date: November 15, 2008
- * @version August 26, 2015
+ * @version September 1, 2015
+ *
+ * @param <Q> The Quantity (unit type, such as Length or Volume) of this parameter.
  *
  */
 public final class Parameter<Q extends Quantity> implements
@@ -89,14 +74,14 @@ public final class Parameter<Q extends Quantity> implements
 
     /**
      * The machine epsilon or unit roundoff for <code>double</code> in the Java
-     * environment. Machine epsilon gives an upper bound on the relative error
-     * due to rounding in floating point arithmetic.
+     * environment. Machine epsilon gives an upper bound on the relative error due to
+     * rounding in floating point arithmetic.
      */
     public static final double EPS = MathTools.EPS;
 
     /**
-     * Ten times the machine epsilon or unit roundoff for <code>double</code> in
-     * the Java environment. This is 10*EPS.
+     * Ten times the machine epsilon or unit roundoff for <code>double</code> in the Java
+     * environment. This is 10*EPS.
      *
      * @see #EPS
      */
@@ -280,11 +265,12 @@ public final class Parameter<Q extends Quantity> implements
     private Unit<Q> _unit;
 
     /**
-     * Returns the measure corresponding to a value (<code>double</code>) stated
-     * in the specified unit.
+     * Returns the measure corresponding to a value (<code>double</code>) stated in the
+     * specified unit.
      *
+     * @param <Q>   The Quantity (unit type) of this parameter.
      * @param value the value stated in the specified unit.
-     * @param unit the unit in which the value is stated.
+     * @param unit  the unit in which the value is stated.
      * @return the corresponding measure object.
      */
     public static <Q extends Quantity> Parameter<Q> valueOf(double value, Unit<Q> unit) {
@@ -317,8 +303,7 @@ public final class Parameter<Q extends Quantity> implements
     }
 
     /**
-     * Returns the value for this measure stated in this measure's
-     * {@link #getUnit unit}.
+     * Returns the value for this measure stated in this measure's {@link #getUnit unit}.
      *
      * @return the value of the measure.
      */
@@ -327,14 +312,13 @@ public final class Parameter<Q extends Quantity> implements
     }
 
     /**
-     * Returns the measure equivalent to this measure but stated in the
-     * specified unit.
+     * Returns the measure equivalent to this measure but stated in the specified unit.
      *
+     * @param <R>  The Quantity (unit type) to convert this parameter to.
      * @param unit the unit of the measure to be returned.
-     * @return a measure equivalent to this measure but stated in the specified
-     * unit.
-     * @throws ConversionException if the current model does not allows for
-     * conversion to the specified unit.
+     * @return a measure equivalent to this measure but stated in the specified unit.
+     * @throws ConversionException if the current model does not allows for conversion to
+     * the specified unit.
      */
     public <R extends Quantity> Parameter<R> to(Unit<R> unit) throws ConversionException {
         if ((_unit == unit) || this._unit.equals(unit))
@@ -352,17 +336,17 @@ public final class Parameter<Q extends Quantity> implements
     }
 
     /**
-     * Casts this Parameter to a parameterized unit of specified nature or throw
-     * a <code>ClassCastException</code> if the dimension of the specified
-     * quantity and this parameter's unit dimension do not match.
+     * Casts this Parameter to a parameterized unit of specified nature or throw a
+     * <code>ClassCastException</code> if the dimension of the specified quantity and this
+     * parameter's unit dimension do not match.
      *
+     * @param <T>  The Quantity (unit type) to cast this parameter as.
      * @param type the quantity class identifying the nature of the unit.
      * @return this Parameter parameterized with the specified type.
-     * @throws ClassCastException if the dimension of this parameter's unit is
-     *      different from the specified quantity dimension.
-     * @throws UnsupportedOperationException if the specified quantity class
-     *      does not have a public static field named "UNIT" holding the standard
-     *      unit for the quantity.
+     * @throws ClassCastException if the dimension of this parameter's unit is different
+     * from the specified quantity dimension.
+     * @throws UnsupportedOperationException if the specified quantity class does not have
+     * a public static field named "UNIT" holding the standard unit for the quantity.
      */
     public final <T extends Quantity> Parameter<T> asType(Class<T> type) throws ClassCastException {
         @SuppressWarnings("unused")
@@ -387,8 +371,8 @@ public final class Parameter<Q extends Quantity> implements
      *
      * @param that the measure to be added.
      * @return <code>this + that</code>.
-     * @throws ConversionException if the current model does not allows for
-     * these quantities to be added.
+     * @throws ConversionException if the current model does not allows for these
+     * quantities to be added.
      */
     @Override
     public Parameter<Q> plus(Parameter<Q> that) throws ConversionException {
@@ -403,8 +387,8 @@ public final class Parameter<Q extends Quantity> implements
      *
      * @param that the measure to be subtracted.
      * @return <code>this - that</code>.
-     * @throws ConversionException if the current model does not allows for
-     * these quantities to be subtracted.
+     * @throws ConversionException if the current model does not allows for these
+     * quantities to be subtracted.
      */
     public Parameter<Q> minus(Parameter<Q> that) throws ConversionException {
         Parameter<Q> m = Parameter.newInstance(_unit);
@@ -414,8 +398,7 @@ public final class Parameter<Q extends Quantity> implements
     }
 
     /**
-     * Returns this measure scaled by the specified approximate factor
-     * (dimensionless).
+     * Returns this measure scaled by the specified approximate factor (dimensionless).
      *
      * @param factor the scaling factor.
      * @return <code>this · factor</code>.
@@ -443,8 +426,8 @@ public final class Parameter<Q extends Quantity> implements
     }
 
     /**
-     * Returns the multiplicative inverse of this measure. If this measure is
-     * possibly zero, then the result is unbounded (]-infinity, +infinity[).
+     * Returns the multiplicative inverse of this measure. If this measure is possibly
+     * zero, then the result is unbounded (]-infinity, +infinity[).
      *
      * @return <code>1 / this</code>.
      */
@@ -461,8 +444,7 @@ public final class Parameter<Q extends Quantity> implements
     }
 
     /**
-     * Returns this measure divided by the specified approximate divisor
-     * (dimensionless).
+     * Returns this measure divided by the specified approximate divisor (dimensionless).
      *
      * @param divisor the approximated divisor.
      * @return <code>this / divisor</code>.
@@ -488,7 +470,7 @@ public final class Parameter<Q extends Quantity> implements
     /**
      * Returns the absolute value of this measure.
      *
-     * @return  <code>|this|</code>.
+     * @return <code>|this|</code>.
      */
     public Parameter<Q> abs() {
         return (_value >= 0) ? this : this.opposite();
@@ -554,10 +536,10 @@ public final class Parameter<Q extends Quantity> implements
      * Compares this measure with the specified measurable object.
      *
      * @param that the measure to compare with.
-     * @return a negative integer, zero, or a positive integer as this measure
-     *      is less than, equal to, or greater than that measurable.
-     * @throws ConversionException if the current model does not allows for
-     *      these measure to be compared.
+     * @return a negative integer, zero, or a positive integer as this measure is less
+     *         than, equal to, or greater than that measurable.
+     * @throws ConversionException if the current model does not allows for these measure
+     * to be compared.
      */
     @Override
     public int compareTo(Measurable<Q> that) {
@@ -566,12 +548,12 @@ public final class Parameter<Q extends Quantity> implements
     }
 
     /**
-     * Compares this parameter against the specified object for strict equality
-     * (same value and same units).
+     * Compares this parameter against the specified object for strict equality (same
+     * value and same units).
      *
      * @param that the object to compare with.
      * @return <code>true</code> if this measure is identical to that measure;
-     * <code>false</code> otherwise.
+     *         <code>false</code> otherwise.
      */
     @Override
     public boolean equals(Object that) {
@@ -595,7 +577,7 @@ public final class Parameter<Q extends Quantity> implements
     public int hashCode() {
         int hash = 7;
 
-        int var_code = (null == _unit?0:_unit.hashCode());
+        int var_code = (null == _unit ? 0 : _unit.hashCode());
         hash = hash * 31 + var_code;
 
         long bits = Double.doubleToLongBits(_value);
@@ -606,8 +588,8 @@ public final class Parameter<Q extends Quantity> implements
     }
 
     /**
-     * Indicates if this measure is ordered before that measure (independently
-     * of the measure unit).
+     * Indicates if this measure is ordered before that measure (independently of the
+     * measure unit).
      *
      * @param that The measure being compared with this one.
      * @return this < that
@@ -617,8 +599,8 @@ public final class Parameter<Q extends Quantity> implements
     }
 
     /**
-     * Indicates if this measure is ordered after that measure (independently of
-     * the measure unit).
+     * Indicates if this measure is ordered after that measure (independently of the
+     * measure unit).
      *
      * @param that The measure being compared with this one.
      * @return this > that
@@ -638,9 +620,9 @@ public final class Parameter<Q extends Quantity> implements
     }
 
     /**
-     * Compares this measure with that measure for approximate equality.
-     * Approximate equality means that the two parameters, stated in this
-     * parameter's units, differ by an amount less than the machine epsilon.
+     * Compares this measure with that measure for approximate equality. Approximate
+     * equality means that the two parameters, stated in this parameter's units, differ by
+     * an amount less than the machine epsilon.
      *
      * @param that The measure being compared with this one.
      * @return <code>this ~= that</code>
@@ -659,12 +641,14 @@ public final class Parameter<Q extends Quantity> implements
     }
 
     /**
-     * Compares this measure with that measure for approximate equality.
-     * Approximate equality means that the two parameters differ by an amount
-     * less than the supplied tolerance.
+     * Compares this measure with that measure for approximate equality. Approximate
+     * equality means that the two parameters differ by an amount less than the supplied
+     * tolerance.
      *
      * @param that The measure being compared with this one.
-     * @param tol The tolerance used to determine floating point equality.
+     * @param tol  The tolerance used to determine floating point equality. If
+     *             <code>null</code> is passed, then a tolerance of machine epsilon is
+     *             assumed.
      * @return <code>this ~= that</code>
      */
     public boolean isApproxEqual(Parameter<Q> that, Parameter<Q> tol) {
@@ -677,15 +661,17 @@ public final class Parameter<Q extends Quantity> implements
         //  Now check for approximate equality.
         double thisVal = this.getValue();
         double thatVal = that.getValue(this._unit);
-        double tolVal = tol.getValue(this._unit);
 
-        return (MathLib.abs(thisVal - thatVal) <= tolVal);
+        if (tol != null) {
+            double tolVal = tol.getValue(this._unit);
+            return (MathLib.abs(thisVal - thatVal) <= tolVal);
+        }
+        return MathTools.isApproxEqual(thisVal, thatVal);
     }
 
     /**
-     * Compares this measure with zero for approximate equality. Approximately
-     * zero means that this parameter differs from zero by an amount less than
-     * machine epsilon.
+     * Compares this measure with zero for approximate equality. Approximately zero means
+     * that this parameter differs from zero by an amount less than machine epsilon.
      *
      * @return <code>this ~= 0</code>
      */
@@ -719,8 +705,8 @@ public final class Parameter<Q extends Quantity> implements
     }
 
     /**
-     * Return a new parameter with the value of this parameter rounded to the
-     * nearest ones place.
+     * Return a new parameter with the value of this parameter rounded to the nearest ones
+     * place.
      *
      * @return A new parameter with the value of this parameter rounded.
      */
@@ -729,11 +715,11 @@ public final class Parameter<Q extends Quantity> implements
     }
 
     /**
-     * Return a new parameter with the value of this parameter rounded to the
-     * specified decimal place.
+     * Return a new parameter with the value of this parameter rounded to the specified
+     * decimal place.
      *
-     * @param place Number of decimal places to round the value to. A place of 1
-     * rounds to 10's place, 2 to 100's place, -2 to 1/100th place, et cetera.
+     * @param place Number of decimal places to round the value to. A place of 1 rounds to
+     *              10's place, 2 to 100's place, -2 to 1/100th place, et cetera.
      * @return A new parameter with the value of this parameter rounded.
      */
     public Parameter<Q> roundToPlace(int place) {
@@ -741,22 +727,22 @@ public final class Parameter<Q extends Quantity> implements
     }
 
     /**
-     * Returns <code>true</code> if this <code>Parameter</code> value is a
-     * Not-a-Number (NaN), <code>false</code> otherwise.
+     * Returns <code>true</code> if this <code>Parameter</code> value is a Not-a-Number
+     * (NaN), <code>false</code> otherwise.
      *
      * @return <code>true</code> if the value represented by this object is NaN;
-     * <code>false</code> otherwise.
+     *         <code>false</code> otherwise.
      */
     public boolean isNaN() {
         return Double.isNaN(_value);
     }
 
     /**
-     * Returns <code>true</code> if this <code>Parameter</code> value is
-     * infinitely large in magnitude, <code>false</code> otherwise.
+     * Returns <code>true</code> if this <code>Parameter</code> value is infinitely large
+     * in magnitude, <code>false</code> otherwise.
      *
-     * @return <code>true</code> if the value represented by this object is
-     * positive infinity or negative infinity; <code>false</code> otherwise.
+     * @return <code>true</code> if the value represented by this object is positive
+     *         infinity or negative infinity; <code>false</code> otherwise.
      */
     public boolean isInfinite() {
         return Double.isInfinite(_value);
@@ -816,14 +802,12 @@ public final class Parameter<Q extends Quantity> implements
     }
 
     /**
-     * Returns the estimated integer value of this measurable stated in the
-     * specified unit as a <code>long</code>.
-     *
+     * Returns the estimated integer value of this measurable stated in the specified unit
+     * as a <code>long</code>.
      * <p>
-     * Note: This method differs from the <code>Number.longValue()</code> in the
-     * sense that the closest integer value is returned and an
-     * ArithmeticException is raised instead of a bit truncation in case of
-     * overflow (safety critical).
+     * Note: This method differs from the <code>Number.longValue()</code> in the sense
+     * that the closest integer value is returned and an ArithmeticException is raised
+     * instead of a bit truncation in case of overflow (safety critical).
      * </p>
      *
      * @param unit the unit in which the measurable value is stated.
@@ -843,8 +827,7 @@ public final class Parameter<Q extends Quantity> implements
     }
 
     /**
-     * Returns a copy of this Parameter allocated by the calling thread
-     * (possibly on the stack).
+     * Returns a copy of this Parameter allocated by the calling thread (possibly on the stack).
      *
      * @return an identical and independent copy of this Parameter.
      */
@@ -906,8 +889,7 @@ public final class Parameter<Q extends Quantity> implements
      * <code>ZERO_ANGLE</code> through <code>PI_ANGLE</code>.
      *
      * @param x The value to calculate the inverse-cosine of.
-     * @return The angle represented by the inverse-cosine of the specified
-     * value.
+     * @return The angle represented by the inverse-cosine of the specified value.
      */
     public static Parameter<Angle> acos(Parameter<Dimensionless> x) {
         double a = MathLib.acos(x.getValue());
@@ -919,8 +901,7 @@ public final class Parameter<Q extends Quantity> implements
      * <code>-HALFPI_ANGLE</code> through <code>HALFPI_ANGLE</code>.
      *
      * @param x The value to calculate the inverse-tangent of.
-     * @return The angle represented by the inverse-tangent of the specified
-     * value.
+     * @return The angle represented by the inverse-tangent of the specified value.
      */
     public static Parameter<Angle> atan(Parameter<Dimensionless> x) {
         double a = MathLib.atan(x.getValue());
@@ -928,14 +909,14 @@ public final class Parameter<Q extends Quantity> implements
     }
 
     /**
-     * Returns the angle theta such that (x == cos(theta)) && (y == sin(theta)).
-     * The two parameters must be the same type of unit, but otherwise they may
-     * be in different units of the same type (e.g.: y in "km" and x in "ft").
+     * Returns the angle theta such that (x == cos(theta)) && (y == sin(theta)). The two
+     * parameters must be the same type of unit, but otherwise they may be in different
+     * units of the same type (e.g.: y in "km" and x in "ft").
      *
-     * @param y The the ordinate coordinate.
-     * @param x The the abscissa coordinate.
-     * @return The angle represented by the inverse-tangent of the specified
-     * values.
+     * @param <R> The Quantity (unit type) of the input parameters.
+     * @param y   The the ordinate coordinate.
+     * @param x   The the abscissa coordinate.
+     * @return The angle represented by the inverse-tangent of the specified values.
      */
     public static <R extends Quantity> Parameter<Angle> atan2(Parameter<R> y, Parameter<R> x) {
         double a = MathLib.atan2(y.getValue(), x.getValue(y.getUnit()));
@@ -945,7 +926,7 @@ public final class Parameter<Q extends Quantity> implements
     /**
      * Returns the product of the two input units.
      *
-     * @param left The left unit to multiply by the right unit.
+     * @param left  The left unit to multiply by the right unit.
      * @param right The right unit to multiply by the left unit.
      * @return The product of the two input units.
      */
@@ -1005,7 +986,7 @@ public final class Parameter<Q extends Quantity> implements
     /**
      * Returns a unit converter that will convert between the specified units.
      *
-     * @param left The unit to convert from.
+     * @param left  The unit to convert from.
      * @param right The unit to convert to.
      * @return The converter between the specified units.
      */
@@ -1045,41 +1026,39 @@ public final class Parameter<Q extends Quantity> implements
     }
 
     /**
-     * Holds the default XML representation for the Parameter class. This
-     * representation consists of a <code>value</code>, and an
-     * <code>unit</code>. The unit attribute determines the Parameter type. For
-     * example:
-     * <pre>&lt;Parameter value="12" unit="µA"/&gt;</pre> represents an electric
-     * current measurement.
+     * Holds the default XML representation for the Parameter class. This representation
+     * consists of a <code>value</code>, and an <code>unit</code>. The unit attribute
+     * determines the Parameter type. For example:
+     * <pre>&lt;Parameter value="12" unit="µA"/&gt;</pre> represents an electric current
+     * measurement.
      */
-    protected static final XMLFormat<Parameter> XML = new XMLFormat<Parameter>(
-            Parameter.class) {
+    protected static final XMLFormat<Parameter> XML = new XMLFormat<Parameter>(Parameter.class) {
 
-                @Override
-                public Parameter newInstance(Class<Parameter> cls, InputElement xml) throws XMLStreamException {
-                    Unit unit = Unit.valueOf(xml.getAttribute("unit"));
-                    Parameter<?> m = Parameter.newInstance(unit);
-                    double value = xml.getAttribute("value", 0.0);
-                    m._value = value;
-                    return m;
-                }
+        @Override
+        public Parameter newInstance(Class<Parameter> cls, InputElement xml) throws XMLStreamException {
+            Unit unit = Unit.valueOf(xml.getAttribute("unit"));
+            Parameter<?> m = Parameter.newInstance(unit);
+            double value = xml.getAttribute("value", 0.0);
+            m._value = value;
+            return m;
+        }
 
-                @Override
-                public void read(javolution.xml.XMLFormat.InputElement arg0, Parameter arg1) throws XMLStreamException {
-                    // Nothing to do.
-                }
+        @Override
+        public void read(javolution.xml.XMLFormat.InputElement arg0, Parameter arg1) throws XMLStreamException {
+            // Nothing to do.
+        }
 
-                @Override
-                public void write(Parameter m, OutputElement xml) throws XMLStreamException {
-                    xml.setAttribute("value", m._value);
-                    xml.setAttribute("unit", m._unit.toString());
-                }
-            };
+        @Override
+        public void write(Parameter m, OutputElement xml) throws XMLStreamException {
+            xml.setAttribute("value", m._value);
+            xml.setAttribute("unit", m._unit.toString());
+        }
+    };
 
     /**
      * Testing code for this class.
      *
-     * @param args  Command line arguments (not used).
+     * @param args Command line arguments (not used).
      */
     @SuppressWarnings("unchecked")
     public static void main(String args[]) {
