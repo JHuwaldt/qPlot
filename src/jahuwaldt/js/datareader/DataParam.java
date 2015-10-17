@@ -1,65 +1,63 @@
-/*
- *   DataParam  -- A data parameter or variable in a case.
+/**
+ * DataParam -- A data parameter or variable in a case.
  *
- *   Copyright (C) 2003-2014 by Joseph A. Huwaldt
- *   All rights reserved.
- *   
- *   This library is free software; you can redistribute it and/or
- *   modify it under the terms of the GNU Lesser General Public
- *   License as published by the Free Software Foundation; either
- *   version 2 of the License, or (at your option) any later version.
- *   
- *   This library is distributed in the hope that it will be useful,
- *   but WITHOUT ANY WARRANTY; without even the implied warranty of
- *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- *   Library General Public License for more details.
+ * Copyright (C) 2003-2015, by Joseph A. Huwaldt. All rights reserved.
  *
- *  You should have received a copy of the GNU Lesser General Public License
- *  along with this program; if not, write to the Free Software
- *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
- *  Or visit:  http://www.gnu.org/licenses/lgpl.html
+ * This library is free software; you can redistribute it and/or modify it under the terms
+ * of the GNU Lesser General Public License as published by the Free Software Foundation;
+ * either version 2 of the License, or (at your option) any later version.
+ *
+ * This library is distributed in the hope that it will be useful, but WITHOUT ANY
+ * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+ * PARTICULAR PURPOSE. See the GNU Library General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public License along with
+ * this program; if not, write to the Free Software Foundation, Inc., 59 Temple Place -
+ * Suite 330, Boston, MA 02111-1307, USA. Or visit: http://www.gnu.org/licenses/lgpl.html
  */
 package jahuwaldt.js.datareader;
 
+import java.text.MessageFormat;
 import javolution.text.Text;
 
 /**
  * A data parameter or variable in a {@link DataCase case} or run.
- * 
+ *
  * <p> Modified by: Joseph A. Huwaldt </p>
- * 
- * @author Joseph A. Huwaldt Date: March 5, 2003
- * @version April 27, 2014
+ *
+ * @author Joseph A. Huwaldt, Date: March 5, 2003
+ * @version October 15, 2015
  */
 public abstract class DataParam implements DataElement {
 
-    //	The name of the parameter.
+    //  The name of the parameter.
     private CharSequence _name;
-    
-    //	Reference data for this element.
+
+    //  Reference data for this element.
     private Object _userData;
 
     /**
      * Do not allow the default constructor to be used except by subclasses.
      */
     protected DataParam() { }
-	
-	/**
-	*  Return the name of this parameter.
-	*/
+
+    /**
+     * Return the name of this parameter.
+     */
     @Override
     public CharSequence getName() {
         return _name;
     }
 
     /**
-     * Change the name of this parameter to the specified name (may not be
+     * Change the name of this parameter to the specified name (may <em>not</em> be
      * <code>null</code>).
      */
     @Override
     public void setName(CharSequence name) {
         if (name == null)
-            throw new NullPointerException("name can not be null");
+            throw new NullPointerException(MessageFormat.format(
+                    RESOURCES.getString("paramNullErr"),"name"));
         _name = name;
     }
 
@@ -88,7 +86,7 @@ public abstract class DataParam implements DataElement {
      *
      * @param obj the object to compare with.
      * @return <code>true</code> if this parameter is identical to that parameter;
-     * <code>false</code> otherwise.
+     *         <code>false</code> otherwise.
      */
     @Override
     public boolean equals(Object obj) {
@@ -97,7 +95,7 @@ public abstract class DataParam implements DataElement {
         if ((obj == null) || (obj.getClass() != this.getClass()))
             return false;
 
-        DataParam that = (DataParam) obj;
+        DataParam that = (DataParam)obj;
         if (!this._name.equals(that._name))
             return false;
         if (this._userData == null) {

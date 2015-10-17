@@ -1,52 +1,50 @@
-/*
- *   TextParam  -- A parameter that contains a single text string.
+/**
+ * TextParam -- A parameter that contains a single text string.
  *
- *   Copyright (C) 2003-2014 by Joseph A. Huwaldt
- *   All rights reserved.
- *   
- *   This library is free software; you can redistribute it and/or
- *   modify it under the terms of the GNU Library General Public
- *   License as published by the Free Software Foundation; either
- *   version 2 of the License, or (at your option) any later version.
- *   
- *   This library is distributed in the hope that it will be useful,
- *   but WITHOUT ANY WARRANTY; without even the implied warranty of
- *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- *   Library General Public License for more details.
+ * Copyright (C) 2003-2015, by Joseph A. Huwaldt. All rights reserved.
  *
- *  You should have received a copy of the GNU General Public License
- *  along with this program; if not, write to the Free Software
- *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
- *  Or visit:  http://www.gnu.org/licenses/gpl.html
+ * This library is free software; you can redistribute it and/or modify it under the terms
+ * of the GNU Library General Public License as published by the Free Software Foundation;
+ * either version 2 of the License, or (at your option) any later version.
+ *
+ * This library is distributed in the hope that it will be useful, but WITHOUT ANY
+ * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+ * PARTICULAR PURPOSE. See the GNU Library General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License along with this
+ * program; if not, write to the Free Software Foundation, Inc., 59 Temple Place - Suite
+ * 330, Boston, MA 02111-1307, USA. Or visit: http://www.gnu.org/licenses/gpl.html
  */
 package jahuwaldt.js.datareader;
 
+import java.text.MessageFormat;
 import javolution.context.ObjectFactory;
 import javolution.text.Text;
 import javolution.text.TextBuilder;
 
 /**
  * A class that represents a text/note parameter.
- * 
+ *
  * <p> Modified by: Joseph A. Huwaldt </p>
- * 
- * @author Joseph A. Huwaldt Date: March 5, 2003
- * @version April 27, 2014
+ *
+ * @author Joseph A. Huwaldt, Date: March 5, 2003
+ * @version October 15, 2015
  */
-public class TextParam extends DataParam {
+public final class TextParam extends DataParam {
 
-    //	The text held by this parameter.
+    //  The text held by this parameter.
     private Text _value;
 
     //////////////////////
     // Factory Creation //
     //////////////////////
     /**
-     * Returns a new, preallocated or recycled
-     * <code>TextParam</code> instance (on the stack when executing in a
-     * <code>StackContext</code>) with the specified name and containing no text.
+     * Returns a new, preallocated or recycled <code>TextParam</code> instance (on the
+     * stack when executing in a <code>StackContext</code>) with the specified name and
+     * containing no text.
      *
-     * @param name The name to be assigned to this parameter (may not be <code>null</code>).
+     * @param name The name to be assigned to this parameter (may not be
+     *             <code>null</code>).
      */
     public static TextParam newInstance(CharSequence name) {
         TextParam o = FACTORY.object();
@@ -59,12 +57,13 @@ public class TextParam extends DataParam {
         }
         return o;
     }
-    
+
     private static final ObjectFactory<TextParam> FACTORY = new ObjectFactory<TextParam>() {
         @Override
         protected TextParam create() {
             return new TextParam();
         }
+
         @Override
         protected void cleanup(TextParam obj) {
             obj.reset();
@@ -91,7 +90,7 @@ public class TextParam extends DataParam {
     /**
      * Do not allow the default constructor to be used except by subclasses.
      */
-    protected TextParam() { }
+    private TextParam() { }
 
     /**
      * Returns a text parameter with the specified name and text (which may be null).
@@ -113,12 +112,12 @@ public class TextParam extends DataParam {
     }
 
     /**
-     * Change the text contained in this parameter.  The text can not be
-     * null.
+     * Change the text contained in this parameter. The text can not be null.
      */
     public void setText(CharSequence text) {
         if (text == null)
-            throw new NullPointerException("The text can not be null.");
+            throw new NullPointerException(MessageFormat.format(
+                    RESOURCES.getString("paramNullErr"),"text"));
         _value = Text.valueOf(text);
     }
 
@@ -128,7 +127,7 @@ public class TextParam extends DataParam {
      *
      * @param obj the object to compare with.
      * @return <code>true</code> if this parameter is identical to that parameter;
-     *      <code>false</code> otherwise.
+     *         <code>false</code> otherwise.
      */
     @Override
     public boolean equals(Object obj) {
@@ -137,7 +136,7 @@ public class TextParam extends DataParam {
         if ((obj == null) || (obj.getClass() != this.getClass()))
             return false;
 
-        TextParam that = (TextParam) obj;
+        TextParam that = (TextParam)obj;
         if (!this._value.equals(that._value))
             return false;
 

@@ -1,65 +1,61 @@
-/*
- *   DataElementList  -- Interface in common to all data element lists.
+/**
+ * DataElementList -- Interface in common to all data element lists.
  *
- *   Copyright (C) 2003-2014 by Joseph A. Huwaldt
- *   All rights reserved.
- *   
- *   This library is free software; you can redistribute it and/or
- *   modify it under the terms of the GNU Lesser General Public
- *   License as published by the Free Software Foundation; either
- *   version 2 of the License, or (at your option) any later version.
- *   
- *   This library is distributed in the hope that it will be useful,
- *   but WITHOUT ANY WARRANTY; without even the implied warranty of
- *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- *   Library General Public License for more details.
+ * Copyright (C) 2003-2015, by Joseph A. Huwaldt. All rights reserved.
  *
- *  You should have received a copy of the GNU Lesser General Public License
- *  along with this program; if not, write to the Free Software
- *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
- *  Or visit:  http://www.gnu.org/licenses/lgpl.html
+ * This library is free software; you can redistribute it and/or modify it under the terms
+ * of the GNU Lesser General Public License as published by the Free Software Foundation;
+ * either version 2 of the License, or (at your option) any later version.
+ *
+ * This library is distributed in the hope that it will be useful, but WITHOUT ANY
+ * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+ * PARTICULAR PURPOSE. See the GNU Library General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public License along with
+ * this program; if not, write to the Free Software Foundation, Inc., 59 Temple Place -
+ * Suite 330, Boston, MA 02111-1307, USA. Or visit: http://www.gnu.org/licenses/lgpl.html
  */
 package jahuwaldt.js.datareader;
 
+import java.text.MessageFormat;
 import java.util.AbstractList;
-
 import javolution.lang.Reusable;
 import javolution.text.Text;
 import javolution.util.FastTable;
 
 /**
  * A named list of {@link DataElement} objects with associated user data.
- * 
+ *
  * <p> Modified by: Joseph A. Huwaldt </p>
- * 
- * @author Joseph A. Huwaldt Date: March 5, 2003
- * @version April 27, 2014
+ *
+ * @author Joseph A. Huwaldt, Date: March 5, 2003
+ * @version October 15, 2015
  */
 public abstract class DataElementList<E extends DataElement> extends AbstractList<E> implements DataElement, Reusable {
 
-    //	The list behind this implementation.  We must do this rather than extend FastTable directly
-    //	since methods that we need to override are final.
+    //  The list behind this implementation.  We must do this rather than extend FastTable directly
+    //  since methods that we need to override are final.
     private final FastTable<E> _list = FastTable.newInstance();
-    
+
     /**
      * Name of this geometry element.
      */
     private CharSequence _name;
-    
-    //	Reference data for this element.
+
+    //  Reference data for this element.
     private Object _userData;
 
     /**
      * Do not allow the default constructor to be used except by subclasses.
      */
     protected DataElementList() { }
-	
-	/**
-	*  Returns the number of elements in this list. If the list contains more
-	*  than Integer.MAX_VALUE elements, returns Integer.MAX_VALUE.
-	*
-	*  @return the number of elements in this list.
-	*/
+
+    /**
+     * Returns the number of elements in this list. If the list contains more than
+     * Integer.MAX_VALUE elements, returns Integer.MAX_VALUE.
+     *
+     * @return the number of elements in this list.
+     */
     @Override
     public int size() {
         return _list.size();
@@ -70,8 +66,8 @@ public abstract class DataElementList<E extends DataElement> extends AbstractLis
      *
      * @param index index of element to return.
      * @return the element at the specified position in this list.
-     * @throws IndexOutOfBoundsException if the given index is out of range (index < 0 ||
-     * index >= size())
+     * @throws IndexOutOfBoundsException if the given index is out of range (index &lt; 0
+     * || index &gt; size()-1)
      */
     @Override
     public E get(int index) {
@@ -79,13 +75,14 @@ public abstract class DataElementList<E extends DataElement> extends AbstractLis
     }
 
     /**
-     * Replaces the <@link DataElement> at the specified position in this list with the
+     * Replaces the {@link DataElement} at the specified position in this list with the
      * specified element. Null elements are ignored.
      *
-     * @param index The index of the element to replace.
+     * @param index   The index of the element to replace.
      * @param element The element to be stored at the specified position.
      * @return The element previously at the specified position in this list.
-     * @throws java.lang.IndexOutOfBoundsException - if (index < 0) || (index >= size())
+     * @throws java.lang.IndexOutOfBoundsException - if (index &lt; 0) || (index &gt;
+     * size()-1)
      */
     @Override
     public E set(int index, E element) {
@@ -99,13 +96,15 @@ public abstract class DataElementList<E extends DataElement> extends AbstractLis
      * Inserts the specified {@link DataElement} at the specified position in this list.
      * Shifts the element currently at that position (if any) and any subsequent elements
      * to the right (adds one to their indices). Null values are ignored.
-     *
-     * <p>Note: If this method is used concurrent access must be synchronized (the table
-     * is not thread-safe).</p>
+     * <p>
+     * Note: If this method is used, concurrent access must be synchronized (the table is
+     * not thread-safe).
+     * </p>
      *
      * @param index the index at which the specified element is to be inserted.
      * @param value the element to be inserted.
-     * @throws IndexOutOfBoundsException if <code>(index < 0) || (index > size())</code>
+     * @throws IndexOutOfBoundsException if
+     * <code>(index &lt; 0) || (index &gt; size()-1)</code>
      */
     @Override
     public void add(int index, E value) {
@@ -122,8 +121,9 @@ public abstract class DataElementList<E extends DataElement> extends AbstractLis
      */
     public void addAll(E[] elements) {
         if (elements != null) {
-
-            for (E element : elements) {
+            int size = elements.length;
+            for (int i = 0; i < size; ++i) {
+                E element = elements[i];
                 this.add(element);
             }
 
@@ -136,13 +136,14 @@ public abstract class DataElementList<E extends DataElement> extends AbstractLis
      * parameters to the right (adds one to their indices) until all the elements have
      * been added.
      *
-     * @param index Index at which the specified list of elements is to be inserted.
+     * @param index    Index at which the specified list of elements is to be inserted.
      * @param elements List of elements to be inserted.
      */
     public void addAll(int index, E[] elements) {
         if (elements != null) {
-
-            for (E element : elements) {
+            int size = elements.length;
+            for (int i = 0; i < size; ++i) {
+                E element = elements[i];
                 this.add(index, element);
                 ++index;
             }
@@ -165,8 +166,10 @@ public abstract class DataElementList<E extends DataElement> extends AbstractLis
 
     /**
      * Removes from this list all of the elements whose index is between fromIndex,
-     * inclusive, and toIndex, exclusive. This method is called by the
-     * <code>clear<code> operation on this list and its subLists.
+     * inclusive, and toIndex, exclusive. This method is called by the <code>clear</code>
+     * operation on this list and its subLists.
+     *
+     * @see #clear()
      */
     @Override
     protected void removeRange(int fromIndex, int toIndex) {
@@ -201,9 +204,9 @@ public abstract class DataElementList<E extends DataElement> extends AbstractLis
      * insertion/deletion.
      *
      * @param index the index of first value to be returned from the list iterator (by a
-     * call to the next method).
+     *              call to the next method).
      * @return a list iterator of the values in this table starting at the specified
-     * position in this list.
+     *         position in this list.
      */
     @Override
     public java.util.ListIterator<E> listIterator(int index) {
@@ -237,7 +240,7 @@ public abstract class DataElementList<E extends DataElement> extends AbstractLis
      *
      * @param name The name of the element we are looking for in the list.
      * @return The element matching the specified name. If the specified element name
-     * isn't found in the list, then null is returned.
+     *         isn't found in the list, then null is returned.
      */
     public E get(CharSequence name) {
 
@@ -324,18 +327,19 @@ public abstract class DataElementList<E extends DataElement> extends AbstractLis
     @Override
     public void setName(CharSequence name) {
         if (name == null)
-            throw new NullPointerException("name can not be null");
+            throw new NullPointerException(MessageFormat.format(
+                    RESOURCES.getString("paramNullErr"),"unit"));
         _name = name;
     }
 
     /**
-     * Compares the specified object with this list of
-     * <code>DataElement</code> objects for equality. Returns true if and only if both
-     * collections contain equal values in the same order.
+     * Compares the specified object with this list of <code>DataElement</code> objects
+     * for equality. Returns true if and only if both collections contain equal values in
+     * the same order.
      *
      * @param obj the object to compare with.
      * @return <code>true</code> if this list is identical to that list;
-     * <code>false</code> otherwise.
+     *         <code>false</code> otherwise.
      */
     @Override
     public boolean equals(Object obj) {
@@ -344,7 +348,7 @@ public abstract class DataElementList<E extends DataElement> extends AbstractLis
         if ((obj == null) || (obj.getClass() != this.getClass()))
             return false;
 
-        DataElementList<?> that = (DataElementList<?>) obj;
+        DataElementList<?> that = (DataElementList<?>)obj;
         if (!this._name.equals(that._name))
             return false;
         if (this._userData == null) {

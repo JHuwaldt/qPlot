@@ -1,137 +1,126 @@
-/*
- *  SelectCasesDialog  -- Dialog allowing user to select a subset of a list of cases.
+/**
+ * SelectCasesDialog -- Dialog allowing user to select a subset of a list of cases.
  *
- *  Copyright (C) 2003-2014, Joseph A. Huwaldt
+ * Copyright (C) 2003-2015, by Joseph A. Huwaldt. All rights reserved.
  *
- *   This library is free software; you can redistribute it and/or
- *   modify it under the terms of the GNU Lesser General Public
- *   License as published by the Free Software Foundation; either
- *   version 2 of the License, or (at your option) any later version.
- *   
- *   This library is distributed in the hope that it will be useful,
- *   but WITHOUT ANY WARRANTY; without even the implied warranty of
- *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- *   Library General Public License for more details.
+ * This library is free software; you can redistribute it and/or modify it under the terms
+ * of the GNU Lesser General Public License as published by the Free Software Foundation;
+ * either version 2 of the License, or (at your option) any later version.
  *
- *  You should have received a copy of the GNU Lesser General Public License
- *  along with this program; if not, write to the Free Software
- *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
- *  Or visit:  http://www.gnu.org/licenses/lgpl.html
+ * This library is distributed in the hope that it will be useful, but WITHOUT ANY
+ * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+ * PARTICULAR PURPOSE. See the GNU Library General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public License along with
+ * this program; if not, write to the Free Software Foundation, Inc., 59 Temple Place -
+ * Suite 330, Boston, MA 02111-1307, USA. Or visit: http://www.gnu.org/licenses/lgpl.html
  */
 package jahuwaldt.js.datareader;
 
 import jahuwaldt.swing.EscapeJDialog;
-import java.awt.Frame;
+import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Dimension;
-import java.awt.BorderLayout;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.awt.event.KeyEvent;
-import java.awt.event.WindowEvent;
-import java.awt.event.WindowAdapter;
-import java.awt.event.MouseEvent;
-import java.awt.event.MouseAdapter;
-import javax.swing.JPanel;
-import javax.swing.JTable;
-import javax.swing.JLabel;
-import javax.swing.JButton;
-import javax.swing.JScrollPane;
-import javax.swing.JTextField;
-import javax.swing.Box;
-import javax.swing.BorderFactory;
-import javax.swing.ListSelectionModel;
-import javax.swing.RowFilter;
-import javax.swing.SwingConstants;
-import javax.swing.event.DocumentListener;
-import javax.swing.event.DocumentEvent;
-import java.util.List;
+import java.awt.Frame;
+import java.awt.event.*;
 import java.util.ArrayList;
-import javax.swing.table.TableColumn;
-import javax.swing.table.TableCellRenderer;
+import java.util.List;
+import java.util.ResourceBundle;
+import javax.swing.*;
+import javax.swing.event.DocumentEvent;
+import javax.swing.event.DocumentListener;
 import javax.swing.table.AbstractTableModel;
+import javax.swing.table.TableCellRenderer;
+import javax.swing.table.TableColumn;
 import javax.swing.table.TableRowSorter;
 
 /**
  * A modal dialog the allows the user to select a subset of all the available cases in a
  * list of data sets.
- * 
+ *
  * <p> Modified by: Joseph A. Huwaldt </p>
- * 
- * @author Joseph A. Huwaldt Date: March 25, 2003
- * @version April 27, 2014
+ *
+ * @author Joseph A. Huwaldt, Date: March 25, 2003
+ * @version October 15, 2015
  */
-@SuppressWarnings("serial")
 public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
 
-    //	A list of column names to display above the table.
-    private static final String[] columnNames = {"Data Set Name       ", "Case Name           "};
+    /**
+     * The resource bundle for this package.
+     */
+    public static final ResourceBundle RESOURCES = DataReader.RESOURCES;
     
-    //	A list of lists of strings.
+    //  A list of column names to display above the table.
+    private static final String[] columnNames = {
+        padRight(RESOURCES.getString("dataSetColName"), 20),
+        padRight(RESOURCES.getString("dataCaseColName"), 20)};
+
+    //  A list of lists of strings.
     private List<List<Object>> rowData = new ArrayList<List<Object>>();
-    
+
     /**
      * The full list of DataElements displayed to the user.
      */
     private List<DataElement> elements = new ArrayList<DataElement>();
-    
+
     /**
      * The total number of input DataSets.
      */
     private int numSets = 0;
-    
+
     /**
      * The JTable displaying the contents of the "elements" list that was input.
      */
     private JTable inputTable;
-    
+
     /**
      * The row sorter used on the input table.
      */
     private TableRowSorter<AbstractTableModel> inputSorter;
-    
+
     /**
      * The filter text field for filtering the input table.
      */
     private final JTextField filterText;
-    
+
     /**
      * The JTable displaying the elements that the user has selected. This table is only
      * used if multiple selections are possible.
      */
     private JTable outputTable;
-    
-    //	A list of the cases that were selected by the user.
+
+    //  A list of the cases that were selected by the user.
     private DataSet selectedCases;
-    
+
     /**
      * Flag indicating if the user is allowed to select multiple items or not.
      */
     private boolean singleSelection = false;
-    
-    //	A list of lists of selected elements.
+
+    //  A list of lists of selected elements.
     private ArrayList<ArrayList<Object>> selRowData = new ArrayList<ArrayList<Object>>();
     private ArrayList<DataElement> selElements = new ArrayList<DataElement>();
-    
 
     /**
      * Construct a model dialog that allows the user to select a subset of all the
      * available cases in a list of data sets.
      *
-     * @param parent A reference to the parent frame that this dialog belongs to.
-     * @param title The title for the dialog window.
-     * @param message A message to display telling the user what to do.
-     * @param data A list of DataSet objects containing the runs to be chosen from.
+     * @param parent          A reference to the parent frame that this dialog belongs to.
+     * @param title           The title for the dialog window.
+     * @param message         A message to display telling the user what to do.
+     * @param data            A list of DataSet objects containing the runs to be chosen
+     *                        from.
      * @param singleSelection Set to true to allow only a single element to be selected,
-     * false for multiple elements.
-     * @param showArraySizes Append the size of ArrayParam objects to the parameter names
-     * if set to true. Show only the parameter names if set to false.
+     *                        false for multiple elements.
+     * @param showArraySizes  Append the size of ArrayParam objects to the parameter names
+     *                        if set to true. Show only the parameter names if set to
+     *                        false.
      */
     public SelectCasesDialog(Frame parent, String title, String message, List<? extends DataElementList<?>> data,
             boolean singleSelection, boolean showArraySizes) {
         super(parent, title, true);
 
-        //	Copy all the cases from the input data sets into the list.
+        //  Copy all the cases from the input data sets into the list.
         numSets = data.size();
         for (DataElementList<?> list : data) {
 
@@ -142,7 +131,7 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
                 if (element instanceof ArrayParam) {
                     String str = element.toString();
                     if (showArraySizes)
-                        str += "  (" + ((ArrayParam) element).size() + ")";
+                        str += "  (" + ((ArrayParam)element).size() + ")";
                     colData.add(str);
                 } else
                     colData.add(element);
@@ -150,7 +139,7 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
             }
         }
 
-        //	If there is only one row, simplify the dialog.
+        //  If there is only one row, simplify the dialog.
         if (rowData.size() == 1)
             singleSelection = true;
         this.singleSelection = singleSelection;
@@ -160,8 +149,7 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
         this.getContentPane().add(cp);
         cp.setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
 
-
-        //	Add instructions at the top.
+        //  Add instructions at the top.
         Box topPanel = Box.createHorizontalBox();
         cp.add(topPanel, BorderLayout.NORTH);
 
@@ -171,7 +159,7 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
         topPanel.add(Box.createHorizontalStrut(10));
         topPanel.add(Box.createGlue());
 
-        //	Create a panel to display in the center.
+        //  Create a panel to display in the center.
         Box centerPanel = Box.createVerticalBox();
         cp.add(centerPanel, BorderLayout.CENTER);
         Box tablePanel = Box.createHorizontalBox();
@@ -185,22 +173,26 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
                     col = 1;
                 return SelectCasesDialog.this.getColumnName(col);
             }
+
             @Override
             public int getRowCount() {
                 return rowData.size();
             }
+
             @Override
             public int getColumnCount() {
                 if (numSets == 1)
                     return 1;
                 return columnNames.length;
             }
+
             @Override
             public Object getValueAt(int row, int col) {
                 if (numSets == 1)
                     col = 1;
-                return ((ArrayList<?>) rowData.get(row)).get(col);
+                return ((ArrayList<?>)rowData.get(row)).get(col);
             }
+
             @Override
             public boolean isCellEditable(int row, int col) {
                 return false;
@@ -213,7 +205,7 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
         inputTable.setColumnSelectionAllowed(false);
         inputTable.setRowSelectionAllowed(true);
         inputTable.clearSelection();
-        inputTable.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);	//	Show horiz. scroll bars.
+        inputTable.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);   //  Show horiz. scroll bars.
         inputTable.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseClicked(MouseEvent e) {
@@ -228,7 +220,7 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
         if (singleSelection)
             inputTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
 
-        //	If only a single row exists, preselect it.
+        //  If only a single row exists, preselect it.
         if (rowData.size() == 1)
             inputTable.selectAll();
         else {
@@ -236,10 +228,10 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
             selModel.setSelectionInterval(0, 0);
         }
 
-        //	Initialize the column widths to show all the data.
+        //  Initialize the column widths to show all the data.
         initColumnWidths(inputTable);
 
-        //	Determine the table preferred width.
+        //  Determine the table preferred width.
         int width = 0;
         int numColumns = inputTable.getColumnCount();
         for (int i = 0; i < numColumns; ++i) {
@@ -256,14 +248,13 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
         //  Add the list to the panel.
         tablePanel.add(scrollPane);
 
-
         if (!singleSelection) {
 
-            //	Create a button panel for selection buttons.
+            //  Create a button panel for selection buttons.
             tablePanel.add(Box.createHorizontalStrut(10));
             tablePanel.add(createButtonPanel());
 
-            //	Create an output table that displays selected tables.
+            //  Create an output table that displays selected tables.
             outputTable = new JTable(new AbstractTableModel() {
                 @Override
                 public String getColumnName(int col) {
@@ -271,22 +262,26 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
                         col = 1;
                     return SelectCasesDialog.this.getColumnName(col);
                 }
+
                 @Override
                 public int getRowCount() {
                     return selRowData.size();
                 }
+
                 @Override
                 public int getColumnCount() {
                     if (numSets == 1)
                         return 1;
                     return columnNames.length;
                 }
+
                 @Override
                 public Object getValueAt(int row, int col) {
                     if (numSets == 1)
                         col = 1;
-                    return ((ArrayList<?>) selRowData.get(row)).get(col);
+                    return ((ArrayList<?>)selRowData.get(row)).get(col);
                 }
+
                 @Override
                 public boolean isCellEditable(int row, int col) {
                     return false;
@@ -296,7 +291,7 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
             outputTable.setColumnSelectionAllowed(false);
             outputTable.setRowSelectionAllowed(true);
             outputTable.clearSelection();
-            outputTable.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);	//	Show hoirz. scroll bars.
+            outputTable.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);  //  Show hoirz. scroll bars.
             outputTable.addMouseListener(new MouseAdapter() {
                 @Override
                 public void mouseClicked(MouseEvent e) {
@@ -306,10 +301,10 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
                 }
             });
 
-            //	Initialize the column widths to show all the data.
+            //  Initialize the column widths to show all the data.
             initColumnWidths(outputTable);
 
-            //	Determine the table preferred width.
+            //  Determine the table preferred width.
             width = 0;
             numColumns = outputTable.getColumnCount();
             for (int i = 0; i < numColumns; ++i) {
@@ -317,7 +312,6 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
                 width += column.getPreferredWidth();
             }
             outputTable.setPreferredScrollableViewportSize(new Dimension(width, 300));
-
 
             //  Put the list in a scroll pane so that we have scroll bars.
             scrollPane = new JScrollPane(outputTable);
@@ -329,22 +323,24 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
             tablePanel.add(scrollPane);
         }
 
-        //	Define the filter text field.
+        //  Define the filter text field.
         centerPanel.add(Box.createVerticalStrut(10));
         Box form = Box.createHorizontalBox();
-        JLabel l1 = new JLabel("Filter Text:", SwingConstants.TRAILING);
+        JLabel l1 = new JLabel(RESOURCES.getString("filterTextLabel"), SwingConstants.TRAILING);
         form.add(l1);
         filterText = new JTextField();
-        //	Whenever filterText changes, invoke newInputFilter.
+        //  Whenever filterText changes, invoke newInputFilter.
         filterText.getDocument().addDocumentListener(new DocumentListener() {
             @Override
             public void changedUpdate(DocumentEvent e) {
                 newInputFilter();
             }
+
             @Override
             public void insertUpdate(DocumentEvent e) {
                 newInputFilter();
             }
+
             @Override
             public void removeUpdate(DocumentEvent e) {
                 newInputFilter();
@@ -359,7 +355,7 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
         Box box = Box.createHorizontalBox();
         box.add(Box.createGlue());
 
-        JButton cancelBtn = new JButton("Cancel");
+        JButton cancelBtn = new JButton(RESOURCES.getString("cancelBtnText"));
         cancelBtn.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
@@ -370,10 +366,10 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
 
         box.add(Box.createHorizontalStrut(40));
 
-        //	If multiple selections allowed, change "OK" button text to "Done".
-        String okMessage = "Done";
+        //  If multiple selections allowed, change "OK" button text to "Done".
+        String okMessage = RESOURCES.getString("doneBtnText");
         if (singleSelection)
-            okMessage = "Select";
+            okMessage = RESOURCES.getString("selectBtnText");
         JButton okayBtn = new JButton(okMessage);
         okayBtn.addActionListener(new ActionListener() {
             @Override
@@ -399,6 +395,18 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
     }
 
     /**
+     * Pad a string by adding spaces on the right side until the given length is reached.
+     *
+     * @param s The string to be padded.
+     * @param n The desired length of the string.
+     * @return The input string with spaces added to the right until the given length is
+     *         reached
+     */
+    protected static String padRight(String s, int n) {
+        return String.format("%1$-" + n + "s", s);
+    }
+    
+    /**
      * This method returns a single DataSet object that contains all the cases that were
      * selected in this dialog. If the user has not clicked on the "OK" button, null is
      * returned.
@@ -412,12 +420,12 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
      */
     private Box createButtonPanel() {
 
-        //	Create selection buttons to run down the center.
+        //  Create selection buttons to run down the center.
         Box btnBox = Box.createVerticalBox();
         btnBox.add(Box.createGlue());
 
-        //	Create an "Add" button.
-        JButton button = new JButton("--->");
+        //  Create an "Add" button.
+        JButton button = new JButton(RESOURCES.getString("addBtnText"));
         button.setAlignmentX(JButton.CENTER_ALIGNMENT);
         button.addActionListener(new ActionListener() {
             @Override
@@ -428,8 +436,8 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
         btnBox.add(button);
         btnBox.add(Box.createVerticalStrut(10));
 
-        //	Create a "Remove" button.
-        button = new JButton("<---");
+        //  Create a "Remove" button.
+        button = new JButton(RESOURCES.getString("removeBtnText"));
         button.setAlignmentX(JButton.CENTER_ALIGNMENT);
         button.addActionListener(new ActionListener() {
             @Override
@@ -440,8 +448,8 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
         btnBox.add(button);
         btnBox.add(Box.createVerticalStrut(10));
 
-        //	Create an "Add All" button.
-        button = new JButton("Add All");
+        //  Create an "Add All" button.
+        button = new JButton(RESOURCES.getString("addAllBtnText"));
         button.setAlignmentX(JButton.CENTER_ALIGNMENT);
         button.addActionListener(new ActionListener() {
             @Override
@@ -452,8 +460,8 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
         btnBox.add(button);
         btnBox.add(Box.createVerticalStrut(10));
 
-        //	Create a "Remove All" button.
-        button = new JButton("Remove All");
+        //  Create a "Remove All" button.
+        button = new JButton(RESOURCES.getString("removeAllBtnText"));
         button.setAlignmentX(JButton.CENTER_ALIGNMENT);
         button.addActionListener(new ActionListener() {
             @Override
@@ -472,13 +480,13 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
      */
     private void doAdd() {
 
-        //	Copy the selected elements to the output table.
+        //  Copy the selected elements to the output table.
         int[] selected = inputTable.getSelectedRows();
         int numSelected = selected.length;
 
         for (int i = 0; i < numSelected; ++i) {
-            int modelRow = inputTable.convertRowIndexToModel(selected[i]);	//	Convert from View to Model indexes.
-            DataElement element = (DataElement) elements.get(modelRow);
+            int modelRow = inputTable.convertRowIndexToModel(selected[i]);  //  Convert from View to Model indexes.
+            DataElement element = (DataElement)elements.get(modelRow);
             selElements.add(element);
             ArrayList<Object> colData = new ArrayList<Object>();
             colData.add(inputTable.getValueAt(selected[i], 0));
@@ -487,7 +495,7 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
         }
 
         if (numSelected > 0)
-            //	Update the output table's UI.
+            //  Update the output table's UI.
             outputTable.revalidate();
 
     }
@@ -499,8 +507,8 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
 
         int numRows = inputTable.getRowCount();
         for (int i = 0; i < numRows; ++i) {
-            int modelRow = inputTable.convertRowIndexToModel(i);	//	Convert from View to Model indexes.
-            DataElement element = (DataElement) elements.get(modelRow);
+            int modelRow = inputTable.convertRowIndexToModel(i);    //  Convert from View to Model indexes.
+            DataElement element = (DataElement)elements.get(modelRow);
             selElements.add(element);
             ArrayList<Object> colData = new ArrayList<Object>();
             colData.add(inputTable.getValueAt(i, 0));
@@ -517,7 +525,7 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
      */
     private void doRemove() {
 
-        //	Get a list of all the selected rows in the table.
+        //  Get a list of all the selected rows in the table.
         int[] selected = outputTable.getSelectedRows();
         int numSelected = selected.length;
 
@@ -547,21 +555,21 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
         DataElement[] selList;
 
         if (singleSelection) {
-            //	Get a list of all the selected rows in the input table.
+            //  Get a list of all the selected rows in the input table.
             int[] selected = inputTable.getSelectedRows();
             int numSelected = selected.length;
 
             selList = new DataElement[numSelected];
             for (int i = 0; i < numSelected; ++i) {
-                int modelRow = inputTable.convertRowIndexToModel(selected[i]);	//	Convert from View to Model indexes.
-                selList[i] = (DataElement) elements.get(modelRow);
+                int modelRow = inputTable.convertRowIndexToModel(selected[i]);  //  Convert from View to Model indexes.
+                selList[i] = (DataElement)elements.get(modelRow);
             }
         } else {
-            //	Return a list of all the elements in the output table.
+            //  Return a list of all the elements in the output table.
             int numRows = outputTable.getRowCount();
             selList = new DataElement[numRows];
             for (int i = 0; i < numRows; ++i) {
-                selList[i] = (DataElement) selElements.get(i);
+                selList[i] = (DataElement)selElements.get(i);
             }
 
         }
@@ -575,14 +583,14 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
     @Override
     public void actionPerformed(ActionEvent evt) {
 
-        //	Get a list of all the selected rows in the table.
+        //  Get a list of all the selected rows in the table.
         DataElement[] selected = getSelectedElements();
         int numSelected = selected.length;
 
-        //	Add selected cases to the selected data set.
-        selectedCases = DataSet.newInstance("Selected");
+        //  Add selected cases to the selected data set.
+        selectedCases = DataSet.newInstance(RESOURCES.getString("selectedSetName"));
         for (int i = 0; i < numSelected; ++i) {
-            selectedCases.add((DataCase) selected[i]);
+            selectedCases.add((DataCase)selected[i]);
         }
 
         //  Hide the window.
@@ -618,10 +626,10 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
     private static void initColumnWidths(JTable table) {
         int numColumns = table.getColumnCount();
         for (int i = 0; i < numColumns; ++i) {
-            //	Get each column.
+            //  Get each column.
             TableColumn column = table.getColumnModel().getColumn(i);
 
-            //	Determine the header width.
+            //  Determine the header width.
             int headerWidth = 0;
             try {
                 TableCellRenderer renderer = column.getHeaderRenderer();
@@ -630,15 +638,15 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
 
                 Component comp = renderer.
                         getTableCellRendererComponent(
-                        null, column.getHeaderValue(),
-                        false, false, 0, 0);
+                                null, column.getHeaderValue(),
+                                false, false, 0, 0);
                 headerWidth = comp.getPreferredSize().width;
             } catch (NullPointerException e) {
                 e.printStackTrace();
             }
 
-            //	Set the minimum width to the larger of the header width
-            //	and 150 pixels.
+            //  Set the minimum width to the larger of the header width
+            //  and 150 pixels.
             column.setMinWidth(Math.max(150, headerWidth) + 10);
         }
     }
@@ -648,7 +656,7 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
      */
     private void newInputFilter() {
         RowFilter<AbstractTableModel, Object> rf;
-        //	If current expression doesn't parse, don't update.
+        //  If current expression doesn't parse, don't update.
         try {
             rf = RowFilter.regexFilter(filterText.getText(), 0);
         } catch (java.util.regex.PatternSyntaxException e) {
@@ -656,7 +664,7 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
         }
         inputSorter.setRowFilter(rf);
 
-        //	Make sure something in the table is selected.
+        //  Make sure something in the table is selected.
         if (inputTable.getSelectedRow() < 0) {
             ListSelectionModel selModel = inputTable.getSelectionModel();
             selModel.setSelectionInterval(0, 0);
