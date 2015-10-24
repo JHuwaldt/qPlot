@@ -65,7 +65,7 @@ public interface DataReader extends Comparable<DataReader> {
      *
      * @param pathName The path to the file to be read.
      * @param input    An input stream containing the data to be read.
-     * @returns A list of DataSet objects that contain the data read in from the specified
+     * @return A list of DataSet objects that contain the data read in from the specified
      * stream.
      * @throws Exception If there is a problem reading the specified stream.
      */

@@ -28,7 +28,7 @@ import javolution.lang.ValueType;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: March 5, 2003
- * @version October 15, 2015
+ * @version October 24, 2015
  */
 public abstract class UnitParameter<Q extends Quantity, E extends UnitParameter>
         extends DataParam implements ValueType {
@@ -43,7 +43,7 @@ public abstract class UnitParameter<Q extends Quantity, E extends UnitParameter>
     }
 
     /**
-     * Returns the unit in which the {@link #getValue() value} is stated.
+     * Returns the unit in which the value is stated.
      *
      * @return the parameter unit.
      */

@@ -39,7 +39,7 @@ import javolution.util.FastComparator;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: March 25, 2003
- * @version October 15, 2015
+ * @version October 24, 2015
  */
 public final class DataReaderFactory {
 
@@ -186,7 +186,7 @@ public final class DataReaderFactory {
     }
 
     /**
-     * Method that returns a list of all the {@link DataReaader} objects found by this
+     * Method that returns a list of all the DataReader objects found by this
      * factory.
      *
      * @return An array of DataReader objects (can be null if static initialization

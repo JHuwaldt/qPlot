@@ -42,7 +42,7 @@ import javolution.util.FastTable;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt Date: May 19, 2003
- * @version October 15, 2015
+ * @version October 24, 2015
  */
 public class TabDataReader implements DataReader {
 
@@ -103,7 +103,7 @@ public class TabDataReader implements DataReader {
      *                 read from this stream must first set a mark and then reset back to
      *                 that mark before the method returns (even if it returns with an
      *                 exception).
-     * @returns DataReader.NO if the file is not recognized at all or DataReader.MAYBE if
+     * @return DataReader.NO if the file is not recognized at all or DataReader.MAYBE if
      * the file has an appropriate extension.
      */
     @Override
@@ -196,7 +196,7 @@ public class TabDataReader implements DataReader {
      * @param pathName The path to the file to be read.
      * @param input    An input stream containing the tab, space or comma delimited array
      *                 data.
-     * @returns A list of DataSet objects that contains the data read in from the
+     * @return A list of DataSet objects that contains the data read in from the
      * specified stream (will contain a single data set which will contain a single case
      * with ArrayParam objects for each column).
      * @throws IOException If there is a problem reading the specified stream.
