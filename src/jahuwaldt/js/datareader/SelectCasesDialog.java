@@ -43,6 +43,7 @@ import javax.swing.table.TableRowSorter;
  * @author Joseph A. Huwaldt, Date: March 25, 2003
  * @version October 29, 2016
  */
+@SuppressWarnings("serial")
 public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
 
     /**
@@ -402,6 +403,9 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
      * This method returns a single DataSet object that contains all the cases that were
      * selected in this dialog. If the user has not clicked on the "OK" button, null is
      * returned.
+     *
+     * @return A single DataSet object that contains all the cases that were selected in
+     *         this dialog.
      */
     public DataSet getSelected() {
         return selectedCases;
@@ -478,7 +482,7 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
 
         for (int i = 0; i < numSelected; ++i) {
             int modelRow = inputTable.convertRowIndexToModel(selected[i]);  //  Convert from View to Model indexes.
-            DataElement element = (DataElement)elements.get(modelRow);
+            DataElement element = elements.get(modelRow);
             selElements.add(element);
             ArrayList<Object> colData = new ArrayList<>();
             colData.add(inputTable.getValueAt(selected[i], 0));
@@ -500,7 +504,7 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
         int numRows = inputTable.getRowCount();
         for (int i = 0; i < numRows; ++i) {
             int modelRow = inputTable.convertRowIndexToModel(i);    //  Convert from View to Model indexes.
-            DataElement element = (DataElement)elements.get(modelRow);
+            DataElement element = elements.get(modelRow);
             selElements.add(element);
             ArrayList<Object> colData = new ArrayList<>();
             colData.add(inputTable.getValueAt(i, 0));
@@ -541,6 +545,8 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
 
     /**
      * Method that returns a list of selected elements.
+     * 
+     * @return A list of selected elements.
      */
     protected DataElement[] getSelectedElements() {
 
@@ -554,14 +560,14 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
             selList = new DataElement[numSelected];
             for (int i = 0; i < numSelected; ++i) {
                 int modelRow = inputTable.convertRowIndexToModel(selected[i]);  //  Convert from View to Model indexes.
-                selList[i] = (DataElement)elements.get(modelRow);
+                selList[i] = elements.get(modelRow);
             }
         } else {
             //  Return a list of all the elements in the output table.
             int numRows = outputTable.getRowCount();
             selList = new DataElement[numRows];
             for (int i = 0; i < numRows; ++i) {
-                selList[i] = (DataElement)selElements.get(i);
+                selList[i] = selElements.get(i);
             }
 
         }
@@ -571,6 +577,8 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
 
     /**
      * This method is called when the user clicks on the "OK Button".
+     * 
+     * @param evt The event that caused this method to be called (ignored).
      */
     @Override
     public void actionPerformed(ActionEvent evt) {
@@ -600,6 +608,9 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
 
     /**
      * Method that returns the name to place above the specified column.
+     *
+     * @param col The column to return the name for.
+     * @return The name to use for the specified column.
      */
     protected String getColumnName(int col) {
         return columnNames[col];
