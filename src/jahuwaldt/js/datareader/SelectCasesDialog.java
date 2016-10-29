@@ -1,7 +1,7 @@
 /**
  * SelectCasesDialog -- Dialog allowing user to select a subset of a list of cases.
  *
- * Copyright (C) 2003-2015, by Joseph A. Huwaldt. All rights reserved.
+ * Copyright (C) 2003-2016, by Joseph A. Huwaldt. All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify it under the terms
  * of the GNU Lesser General Public License as published by the Free Software Foundation;
@@ -41,7 +41,7 @@ import javax.swing.table.TableRowSorter;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: March 25, 2003
- * @version October 15, 2015
+ * @version October 29, 2016
  */
 public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
 
@@ -56,12 +56,12 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
         padRight(RESOURCES.getString("dataCaseColName"), 20)};
 
     //  A list of lists of strings.
-    private List<List<Object>> rowData = new ArrayList<List<Object>>();
+    private List<List<Object>> rowData = new ArrayList<>();
 
     /**
      * The full list of DataElements displayed to the user.
      */
-    private List<DataElement> elements = new ArrayList<DataElement>();
+    private List<DataElement> elements = new ArrayList<>();
 
     /**
      * The total number of input DataSets.
@@ -98,8 +98,8 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
     private boolean singleSelection = false;
 
     //  A list of lists of selected elements.
-    private ArrayList<ArrayList<Object>> selRowData = new ArrayList<ArrayList<Object>>();
-    private ArrayList<DataElement> selElements = new ArrayList<DataElement>();
+    private ArrayList<ArrayList<Object>> selRowData = new ArrayList<>();
+    private ArrayList<DataElement> selElements = new ArrayList<>();
 
     /**
      * Construct a model dialog that allows the user to select a subset of all the
@@ -126,7 +126,7 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
 
             for (DataElement element : list) {
                 elements.add(element);
-                ArrayList<Object> colData = new ArrayList<Object>();
+                ArrayList<Object> colData = new ArrayList<>();
                 colData.add(list.getName().toString());
                 if (element instanceof ArrayParam) {
                     String str = element.toString();
@@ -199,7 +199,7 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
             }
         };
         inputTable = new JTable(model);
-        inputSorter = new TableRowSorter<AbstractTableModel>(model);
+        inputSorter = new TableRowSorter<>(model);
         inputTable.setRowSorter(inputSorter);
         inputTable.setCellSelectionEnabled(false);
         inputTable.setColumnSelectionAllowed(false);
@@ -383,14 +383,6 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
         box.add(Box.createHorizontalStrut(20));
         cp.add(box, BorderLayout.SOUTH);
 
-        // Define a window listener that handles closing the window.
-        this.addWindowListener(new WindowAdapter() {
-            @Override
-            public void windowClosing(WindowEvent e) {
-                handleWindowClosing(e);
-            }
-        });
-
         this.pack();
     }
 
@@ -488,7 +480,7 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
             int modelRow = inputTable.convertRowIndexToModel(selected[i]);  //  Convert from View to Model indexes.
             DataElement element = (DataElement)elements.get(modelRow);
             selElements.add(element);
-            ArrayList<Object> colData = new ArrayList<Object>();
+            ArrayList<Object> colData = new ArrayList<>();
             colData.add(inputTable.getValueAt(selected[i], 0));
             colData.add(inputTable.getValueAt(selected[i], 1));
             selRowData.add(colData);
@@ -510,7 +502,7 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
             int modelRow = inputTable.convertRowIndexToModel(i);    //  Convert from View to Model indexes.
             DataElement element = (DataElement)elements.get(modelRow);
             selElements.add(element);
-            ArrayList<Object> colData = new ArrayList<Object>();
+            ArrayList<Object> colData = new ArrayList<>();
             colData.add(inputTable.getValueAt(i, 0));
             colData.add(inputTable.getValueAt(i, 1));
             selRowData.add(colData);
@@ -604,13 +596,6 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
     @Override
     protected void performEnterAction(KeyEvent e) {
         actionPerformed(null);
-    }
-
-    /**
-     * Handles the user clicking on the "close" box.
-     */
-    public synchronized void handleWindowClosing(WindowEvent e) {
-        performEscapeAction(null);
     }
 
     /**
