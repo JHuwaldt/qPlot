@@ -1,0 +1,44 @@
+README for:  qPlot
+Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
+Version:  1.0.0
+Date:  March 11, 2017
+Web site:  http://thehuwaldtfamily.org/java/Applications/qPlot/qPlot.html
+
+
+qPlot is a Java program that can read tabulated data in various formats and quickly and easily create interactive plots of that data. The emphasis of this program is on the "quick and easy" part, not on making the prettiest plots or on having a lot of features. qPlot can read ASCII files with tab, comma or space delimited columns of floating point numerical data with an optional header on the 1st line defining the names of the columns and an optional 2nd line defining the units of each column. The table files optionally be gzip compressed. Multiple sets of data containing the same parameters (columns) can be overlaid to make comparisons. When plotting only a single data set, multiple parameters (columns) can be overlaid to make comparisons. Through the use of a "Plot Definitions File", pre-defined plots can be defined with custom unit conversions and labels. Plots can be exported to PNG image files or SVG vector graphics files. The plotted data can be exported to tab-delimited ASCII files or Matlab V4 array files.
+
+Historically, this program was originally written to plot the output from the NASA trajectory analysis codes POST and OTIS. However, it can be used to plot a wide range of data stored in simple tab or comma delimited text files.
+
+
+Revision History:
+Version: 1.0.0 11-MAR-2016
+* First public release of qPlot
+
+Version: 0.0.1 3-SEP-2011
+* First development version of qPlot created for plotting POST and OTIS data files.
+
+
+Legal notice:
+qPlot Java program for quickly plotting tabulated data.
+Copyright (C) 2011-2017, Joseph A. Huwaldt <jhuwaldt@mac.com>. All rights reserved.
+
+This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+You should have received a copy of the GNU General Public License along with this program; if not, write to the Free Software Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA 02111-1307 USA. Or visit the Free Software Foundation's web site:
+    http://www.gnu.org/copyleft/gpl.html
+
+Some of the code for this program is protected by the GNU Lesser General Public License. You can find a copy of this license included with the program and with the source code.
+
+Some of the code for this program is protected by the Apache License (http://ant.apache.org/license.html). You can find a copy of this license included with the program and with the source code.
+
+The source code for this program is available for download here:
+http://thehuwaldtfamily.org/java/Applications/TableReader/TableReader.html
+
+Feel free to contact me if you have any problems or questions about this program.
+
+Ad astra,
+
+Joseph A. Huwaldt
+jhuwaldt@mac.com
