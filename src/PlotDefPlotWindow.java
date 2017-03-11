@@ -1,27 +1,30 @@
 
-import jahuwaldt.swing.MainApp;
+import jahuwaldt.js.datareader.DataCase;
+import jahuwaldt.js.datareader.DataSet;
+import jahuwaldt.js.datareader.UnitParameter;
 import jahuwaldt.swing.AppUtilities;
-import jahuwaldt.js.datareader.*;
-import java.awt.Component;
+import jahuwaldt.swing.MDIApplication;
 import java.awt.BorderLayout;
+import java.awt.Component;
 import java.awt.FileDialog;
 import java.awt.event.ActionEvent;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.List;
-import java.util.ResourceBundle;
 import java.io.File;
 import java.text.MessageFormat;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import static java.util.Objects.isNull;
+import static java.util.Objects.nonNull;
+import java.util.ResourceBundle;
 import javax.measure.quantity.Dimensionless;
 import javax.measure.unit.Unit;
 import javax.swing.*;
-import javax.swing.event.ListSelectionListener;
 import javax.swing.event.ListSelectionEvent;
-import javax.swing.SwingWorker;
-import org.jfree.chart.JFreeChart;
-import org.jfree.chart.axis.ValueAxis;
+import javax.swing.event.ListSelectionListener;
 import org.jfree.chart.ChartPanel;
 import org.jfree.chart.ChartUtilities;
+import org.jfree.chart.JFreeChart;
+import org.jfree.chart.axis.ValueAxis;
 import org.jfree.chart.plot.XYPlot;
 
 /**
@@ -33,15 +36,17 @@ import org.jfree.chart.plot.XYPlot;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: September 3, 2011
- * @version April 25, 2014
+ * @version March 7, 2017
  */
 public class PlotDefPlotWindow extends PlotWindow {
+
+    private static final long serialVersionUID = 1L;
 
     //	The list of plot definitions from the user.
     private final PlotDefinitionList _plotDefs;
     
     //	Mapping of plot definitions to parameter database index numbers.
-    private final Map<String, Integer> _varName2Index = new HashMap<String, Integer>();
+    private final Map<String, Integer> _varName2Index = new HashMap<>();
     
     //	The JList containing the plot definitions.
     private JList _plotDefsJList = null;
@@ -51,15 +56,15 @@ public class PlotDefPlotWindow extends PlotWindow {
      * arrays.
      *
      * @param title Title of the window.
-     * @param app Reference to the main application object for this program.
      * @param data A DataCase containing the cases to be plotted (all cases must have the
      * same set of parameters).
      * @param plotDefs A list of plot definitions.
+     * @throws java.lang.NoSuchMethodException
      * @throws IllegalArgumentException if the input data set can not be plotted.
      */
-    public PlotDefPlotWindow(String title, MainApp app, DataCase data, PlotDefinitionList plotDefs)
+    public PlotDefPlotWindow(String title, DataCase data, PlotDefinitionList plotDefs)
             throws NoSuchMethodException, IllegalArgumentException {
-        super(title, app, changeUnits(data, plotDefs));
+        super(title, changeUnits(data, plotDefs));
 
         //	Assign class variables.
         _plotDefs = plotDefs;
@@ -73,15 +78,15 @@ public class PlotDefPlotWindow extends PlotWindow {
      * arrays.
      *
      * @param title Title of the window.
-     * @param app Reference to the main application object for this program.
      * @param data DataSet containing the cases to be plotted (all cases must have the
      * same set of parameters).
      * @param plotDefs A list of plot definitions.
+     * @throws java.lang.NoSuchMethodException
      * @throws IllegalArgumentException if the input data set can not be plotted.
      */
-    public PlotDefPlotWindow(String title, MainApp app, DataSet data, PlotDefinitionList plotDefs)
+    public PlotDefPlotWindow(String title, DataSet data, PlotDefinitionList plotDefs)
             throws NoSuchMethodException, IllegalArgumentException {
-        super(title, app, changeUnits(data,plotDefs));
+        super(title, changeUnits(data,plotDefs));
 
         //	Assign class variables.
         _plotDefs = plotDefs;
@@ -106,12 +111,12 @@ public class PlotDefPlotWindow extends PlotWindow {
                 String name = plotDef.independentName;
                 int idx = sampleCase.getIndexFromName(name);
                 if (idx >= 0)
-                    _varName2Index.put(name, new Integer(idx));
+                    _varName2Index.put(name, idx);
 
                 name = plotDef.dependentName;
                 idx = sampleCase.getIndexFromName(name);
                 if (idx >= 0)
-                    _varName2Index.put(name, new Integer(idx));
+                    _varName2Index.put(name, idx);
             }
 
             //	Set the plot to the 1st plot defintiion.
@@ -214,7 +219,7 @@ public class PlotDefPlotWindow extends PlotWindow {
         Box listPanel = Box.createHorizontalBox();
         listPanel.setAlignmentX(Box.LEFT_ALIGNMENT);
         listPanel.setBorder(BorderFactory.createEmptyBorder(4, 15, 4, 15));
-        ResourceBundle resBundle = _app.getResourceBundle();
+        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
         JLabel label = new JLabel(resBundle.getString("plotDefListLabel"), JLabel.RIGHT);
         listPanel.add(label);
         listPanel.add(listScroller);
@@ -232,19 +237,24 @@ public class PlotDefPlotWindow extends PlotWindow {
         int numItems = fileMenu.getItemCount();
         for (int i = 0; i < numItems; ++i) {
             JMenuItem item = fileMenu.getItem(i);
-            if (item != null && item.getText().equals(exportLabel)) {
+            if (nonNull(item) && item.getText().equals(exportLabel)) {
                 exportMenu = (JMenu) item;
                 break;
             }
         }
-
-        //	Add an item for exporting the plot definition plots to image files.
-        JMenuItem menuItem = new JMenuItem(resBundle.getString("exportDefPlots2PNG"));
-        menuItem.addActionListener(AppUtilities.getActionListenerForMethod(this, "handleExportDefPlots"));
-        menuItem.setEnabled(true);
-        exportMenu.add(menuItem);
-
+        
+        if (exportMenu == null)
+            throw new NullPointerException("Couldn't find export menu item.");
+        
+        else {
+            //	Add an item for exporting the plot definition plots to image files.
+            JMenuItem menuItem = new JMenuItem(resBundle.getString("exportDefPlots2PNG"));
+            menuItem.addActionListener(AppUtilities.getActionListenerForMethod(this, "handleExportDefPlots"));
+            menuItem.setEnabled(true);
+            exportMenu.add(menuItem);
+        }
     }
+    
     //	Used to hold a single index being passed to the setDependents() method.
     private final int[] _indicies = new int[1];
     private final Unit[] _units = new Unit[1];
@@ -257,13 +267,13 @@ public class PlotDefPlotWindow extends PlotWindow {
      * <code>false</code> to silently ignore errors.
      */
     private void handlePlotChange(int plotDefIndex, boolean reportErrors) {
-        ResourceBundle resBundle = _app.getResourceBundle();
+        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
 
         //	Get the index to the independent variable.
         PlotDefinition plotDef = _plotDefs.get(plotDefIndex);
         String name = plotDef.independentName;
         Integer i = _varName2Index.get(name);
-        if (i == null) {
+        if (isNull(i)) {
             if (reportErrors)
                 JOptionPane.showMessageDialog(this,
                         MessageFormat.format(resBundle.getString("missingIndepMsg"), name),
@@ -272,12 +282,12 @@ public class PlotDefPlotWindow extends PlotWindow {
             _plotDefsJList.clearSelection();
             return;
         }
-        int indepIndex = i.intValue();
+        int indepIndex = i;
 
         //	Get the index to the dependent variable.
         name = plotDef.dependentName;
         i = _varName2Index.get(name);
-        if (i == null) {
+        if (isNull(i)) {
             if (reportErrors)
                 JOptionPane.showMessageDialog(this,
                         MessageFormat.format(resBundle.getString("missingDepMsg"), name),
@@ -286,7 +296,7 @@ public class PlotDefPlotWindow extends PlotWindow {
             _plotDefsJList.clearSelection();
             return;
         }
-        _indicies[0] = i.intValue();
+        _indicies[0] = i;
         _units[0] = plotDef.dependentPlotUnit;
 
         //	Change the plotted data.
@@ -323,7 +333,7 @@ public class PlotDefPlotWindow extends PlotWindow {
      */
     @Override
     protected void notifySelectionChanged() {
-        if (_plotDefsJList != null) {
+        if (nonNull(_plotDefsJList)) {
             _plotDefsJList.clearSelection();
             getChartPanel().getChart().setTitle((String) null);
         }
@@ -332,27 +342,29 @@ public class PlotDefPlotWindow extends PlotWindow {
     /**
      * Method that handles the user selecting "Defined Plots..." from the Export menu.
      *
+     * @param event
      */
     public void handleExportDefPlots(ActionEvent event) {
-        ResourceBundle resBundle = _app.getResourceBundle();
+        MDIApplication guiApp = MDIApplication.getInstance();
+        ResourceBundle resBundle = guiApp.getResourceBundle();
 
         try {
             //	Have the user select the directory to export the plots into.
-            String dir = _app.getPreferences().getLastPath();
+            String dir = guiApp.getPreferences().getLastPath();
             if (dir != null) {
                 File theDir = new File(dir);
                 dir = theDir.getParent();
             }
             File theDir = AppUtilities.selectDirectory(this, FileDialog.SAVE,
                     resBundle.getString("choosePlotDir"), dir, null);
-            if (theDir == null)
+            if (isNull(theDir))
                 return;
 
             //	Start a separate thread for plotting each defined plot.
             (new SaveDefPlotsTask(this, theDir)).execute();
 
             //	Save off the last directory to the preferences.
-            _app.getPreferences().setLastPath(theDir.getPath());
+            guiApp.getPreferences().setLastPath(theDir.getPath());
 
         } catch (Exception e) {
             AppUtilities.showException(null, resBundle.getString("unexpectedTitle"),
@@ -386,6 +398,7 @@ public class PlotDefPlotWindow extends PlotWindow {
          * plots, selecting each one in turn and then waiting until it has been saved.
          */
         @Override
+        @SuppressWarnings("SleepWhileInLoop")
         protected Void doInBackground() {
             try {
 
@@ -402,7 +415,7 @@ public class PlotDefPlotWindow extends PlotWindow {
 
                     //	Notify the process listener which is called on the event dispatch thread.
                     wait = true;
-                    publish(new Integer(i));
+                    publish(i);
 
                     //	Now wait until the newly selected plot has been saved.
                     while (wait) {
@@ -437,7 +450,7 @@ public class PlotDefPlotWindow extends PlotWindow {
                 boolean skip = false;
                 if (!overWriteAll && theFile.exists()) {
                     //	Deal with possible user options.
-                    ResourceBundle resBundle = _app.getResourceBundle();
+                    ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
                     Object[] options = {resBundle.getString("replaceAllOption"), resBundle.getString("replaceOption"),
                         resBundle.getString("stopOption"), resBundle.getString("dontReplaceOption")};
                     String msg = MessageFormat.format(resBundle.getString("fileExistsMsgFmt"), name);
@@ -480,7 +493,7 @@ public class PlotDefPlotWindow extends PlotWindow {
                     if (cause != null)
                         msg = cause.getMessage();
                 }
-                ResourceBundle resBundle = _app.getResourceBundle();
+                ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
                 Object[] options = {resBundle.getString("stopOption"), resBundle.getString("continueOption")};
                 int chosen = JOptionPane.showOptionDialog(parent, msg, resBundle.getString("ioErrorTitle"),
                         JOptionPane.OK_CANCEL_OPTION, JOptionPane.ERROR_MESSAGE, null, options, options[1]);

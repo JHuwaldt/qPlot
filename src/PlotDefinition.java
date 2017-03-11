@@ -8,7 +8,7 @@ import javax.measure.unit.Unit;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: September 3, 2011
- * @version May 1, 2014
+ * @version March 8, 2017
  */
 public class PlotDefinition {
 
@@ -64,11 +64,15 @@ public class PlotDefinition {
      * Creates a new instance of a PlotDefinition that defines the contents of a single
      * plot.
      *
-     * @param title The title of the plot.
-     * @param indepName The name of the independent variable.
-     * @param indepDesc A description of the independent variable.
-     * @param depName The name of the dependent variable.
-     * @param depDesc A description of the dependent variable.
+     * @param title          The title of the plot.
+     * @param indepName      The name of the independent variable.
+     * @param indepDesc      A description of the independent variable.
+     * @param depName        The name of the dependent variable.
+     * @param depDesc        A description of the dependent variable.
+     * @param indepSrcUnits  The source units for the independent variable.
+     * @param indepDestUnits The destination units for the independent variable.
+     * @param depSrcUnits    The source units for the dependent variable.
+     * @param depDestUnits   The destination units for the dependent variable.
      */
     public PlotDefinition(String title, String indepName, String indepDesc, String depName, String depDesc,
             Unit indepSrcUnits, Unit indepDestUnits, Unit depSrcUnits, Unit depDestUnits) {
@@ -86,6 +90,8 @@ public class PlotDefinition {
     /**
      * Return a brief description of this plot definition in HTML format suitable for
      * display in a label or list cell.
+     * 
+     * @return A brief description of this plot definition in HTML format.
      */
     public String getListLabel() {
         StringBuilder buf = new StringBuilder();

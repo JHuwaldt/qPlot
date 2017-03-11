@@ -1,14 +1,8 @@
 
 import jahuwaldt.io.ExtFilenameFilter;
-import jahuwaldt.js.datareader.ArrayParam;
-import jahuwaldt.js.datareader.DataCase;
-import jahuwaldt.js.datareader.DataReader;
-import jahuwaldt.js.datareader.DataReaderFactory;
-import jahuwaldt.js.datareader.DataSet;
-import jahuwaldt.js.datareader.SelectParamsDialog;
-import jahuwaldt.js.datareader.UnitParameter;
+import jahuwaldt.js.datareader.*;
 import jahuwaldt.swing.AppUtilities;
-import jahuwaldt.swing.MainApp;
+import jahuwaldt.swing.MDIApplication;
 import jahuwaldt.swing.SortedListModel;
 import jahuwaldt.swing.SortedListModel.SortOrder;
 import java.awt.BorderLayout;
@@ -21,30 +15,15 @@ import java.awt.event.MouseMotionAdapter;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.OutputStream;
 import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.List;
+import static java.util.Objects.isNull;
+import static java.util.Objects.nonNull;
 import java.util.ResourceBundle;
 import javax.measure.quantity.Dimensionless;
 import javax.measure.unit.Unit;
-import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.ButtonGroup;
-import javax.swing.DefaultListCellRenderer;
-import javax.swing.DefaultListModel;
-import javax.swing.JButton;
-import javax.swing.JCheckBox;
-import javax.swing.JList;
-import javax.swing.JMenu;
-import javax.swing.JMenuItem;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JRadioButton;
-import javax.swing.JScrollPane;
-import javax.swing.JSplitPane;
-import javax.swing.ListSelectionModel;
-import javax.swing.SwingConstants;
+import javax.swing.*;
 import javax.swing.border.Border;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
@@ -68,9 +47,11 @@ import org.jfree.data.xy.XYSeriesCollection;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: September 3, 2011
- * @version May 1, 2014
+ * @version March 7, 2017
  */
 public class PlotWindow extends AbstractPlotWindow {
+
+    private static final long serialVersionUID = 1L;
 
     /**
     *  The panel that contains the plot region of our window.  Sub-classes may
@@ -92,10 +73,10 @@ public class PlotWindow extends AbstractPlotWindow {
     private DataSet _allData;
 
     // A reference to the particular arrays we are doing the plot of.
-    private final List<ArrayParam> _plottedData = new ArrayList<ArrayParam>();
+    private final List<ArrayParam> _plottedData = new ArrayList<>();
 
     //  The independent parameters for each of the plotted arrays in _plottedData.
-    private final List<ArrayParam> _indepData = new ArrayList<ArrayParam>();
+    private final List<ArrayParam> _indepData = new ArrayList<>();
 
     //  A list of the parameters for plotting.
     private JList _paramList;
@@ -112,12 +93,12 @@ public class PlotWindow extends AbstractPlotWindow {
     *  specified list of data arrays.
     *
     *  @param  title  Title of the window.
-    *  @param  app    Reference to the main application object for this program.
     *  @param  data   A DataCase containing a single case to be plotted.
+     * @throws java.lang.NoSuchMethodException
     *  @throws IllegalArgumentException if the input data set can not be plotted.
     */
-    public PlotWindow( String title, MainApp app, DataCase data ) throws NoSuchMethodException, IllegalArgumentException {
-        super( title, title, app);
+    public PlotWindow( String title, DataCase data ) throws NoSuchMethodException, IllegalArgumentException {
+        super( title, title);
         
         DataSet tmpSet = DataSet.newInstance("tmp");
         tmpSet.add(data);
@@ -130,14 +111,14 @@ public class PlotWindow extends AbstractPlotWindow {
     *  specified list of data arrays.
     *
     *  @param  title  Title of the window.
-    *  @param  app    Reference to the main application object for this program.
     *  @param  data   DataSet containing the cases to be plotted (all cases must have the
     *                 same set of parameters).
+     * @throws java.lang.NoSuchMethodException
     *  @throws IllegalArgumentException if the input data set can not be plotted.
     */
-    public PlotWindow( String title, MainApp app, DataSet data )
+    public PlotWindow( String title, DataSet data )
                         throws NoSuchMethodException, IllegalArgumentException {
-        super( title, title, app);
+        super( title, title);
         
         initialize(data);
     }
@@ -150,9 +131,9 @@ public class PlotWindow extends AbstractPlotWindow {
         //  Make sure the input data set is compatible with this plot window.
         int compatibleFlag = checkForMultiCaseCompatibility(data);
         if (compatibleFlag == 1)
-            throw new IllegalArgumentException(_app.getResourceBundle().getString("inconsistantArrayLengthsErr"));
+            throw new IllegalArgumentException(MDIApplication.getInstance().getResourceBundle().getString("inconsistantArrayLengthsErr"));
         else if (compatibleFlag == 2)
-            throw new IllegalArgumentException(_app.getResourceBundle().getString("inconsistantArrayNamesErr"));
+            throw new IllegalArgumentException(MDIApplication.getInstance().getResourceBundle().getString("inconsistantArrayNamesErr"));
         
         //  Store the initially plotted parameters from each case.
         for (DataCase aCase : data) {
@@ -222,7 +203,7 @@ public class PlotWindow extends AbstractPlotWindow {
         
         
         //  Place a list of available plotting parameters on the left side of the screen.
-        ResourceBundle resBundle = _app.getResourceBundle();
+        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
         List<ArrayParam> allArrays = _allData.get(0).getAllArrays();
         if (allArrays.size() > 2) {
             Box vbox = Box.createVerticalBox();
@@ -272,6 +253,7 @@ public class PlotWindow extends AbstractPlotWindow {
             
             //  Modifiy the cell renderer to use an appropriate tool tip text string for each element.
             _paramList.setCellRenderer(new DefaultListCellRenderer() {
+                private static final long serialVersionUID = 1L;
                 int lastIdx = -1;
                 String lastString = null;
                 @Override
@@ -281,7 +263,7 @@ public class PlotWindow extends AbstractPlotWindow {
                         List<ArrayParam> allArrays = _allData.get(0).getAllArrays();
                         ArrayParam param = allArrays.get(lastIdx);
                         Object userObject = param.getUserObject();
-                        if (userObject != null)
+                        if (nonNull(userObject))
                             lastString = userObject.toString();
                         else
                             lastString = null;
@@ -463,7 +445,7 @@ public class PlotWindow extends AbstractPlotWindow {
         public void actionPerformed(ActionEvent e) {
             //  Get the list of currently selected indicies.
             int[] sortedIndices = _paramList.getSelectedIndices();
-            if (sortedIndices != null && sortedIndices.length > 0) {
+            if (nonNull(sortedIndices) && sortedIndices.length > 0) {
             
                 //  Convert the selected (sorted) indexes to unsorted indexes.
                 int[] unsortedIndices = sorted2Unsorted(_sortedListModel, sortedIndices);
@@ -487,6 +469,7 @@ public class PlotWindow extends AbstractPlotWindow {
     *  are capable of writing to files.
     *
     *  @param  title    The title for the menu that is created.
+     * @return The newly created Export menu.
     *  @returns A JMenu instance containing a list of all DataReader objects that can write to
     *           files in various formats.  If there are no appropriate readers available,
     *           null is returned.
@@ -496,7 +479,7 @@ public class PlotWindow extends AbstractPlotWindow {
     
         //  Get the list of data readers that are available.
         DataReader[] allReaders = DataReaderFactory.getAllReaders();
-        if (allReaders == null || allReaders.length < 1)
+        if (isNull(allReaders) || allReaders.length < 1)
             return null;
 
         //  Create the menu
@@ -551,7 +534,8 @@ public class PlotWindow extends AbstractPlotWindow {
         private void handleSaveAs() {
 
             //  Ask the user if they want to export all the data or only selected runs.
-            ResourceBundle resBundle = _app.getResourceBundle();
+            MDIApplication guiApp = MDIApplication.getInstance();
+            ResourceBundle resBundle = guiApp.getResourceBundle();
             Object[] options = {resBundle.getString("exportPlotOptionAll"),
                                 resBundle.getString("exportPlotOptionSel"),
                                 resBundle.getString("cancel")};
@@ -568,7 +552,7 @@ public class PlotWindow extends AbstractPlotWindow {
             ExtFilenameFilter filter = new ExtFilenameFilter(extension, reader.toString() + " File");
 
             //  Build the directory and filename to prompt the user with.
-            String dir = _app.getPreferences().getLastPath();
+            String dir = guiApp.getPreferences().getLastPath();
             String fileName = getDataName();
             
             //  Replace any ":" characters with "_".
@@ -587,7 +571,7 @@ public class PlotWindow extends AbstractPlotWindow {
                     MessageFormat.format(resBundle.getString("fileSaveDialogMsg"),reader.toString()),
                     dir, fileName, filter, extension,
                     resBundle.getString("fileExistsMsgFmt"), resBundle.getString("warningTitle"));
-            if (chosenFile != null) {
+            if (nonNull(chosenFile)) {
                 if (chosenFile.exists() && !chosenFile.canWrite()) {
                     JOptionPane.showMessageDialog( PlotWindow.this,
                                 resBundle.getString("canNotWrite2File"),
@@ -599,7 +583,7 @@ public class PlotWindow extends AbstractPlotWindow {
                 exportData(reader, chosenFile, exportAllData);
                 
                 //  Store off the path reference for later use.
-                _app.getPreferences().setLastPath(chosenFile.getParent());
+                guiApp.getPreferences().setLastPath(chosenFile.getParent());
             }
         }
 
@@ -613,63 +597,52 @@ public class PlotWindow extends AbstractPlotWindow {
         *  @param exportAllData Set to true to export all the data and false to output only selected data.
         */
         private void exportData(DataReader writer, File outFile, boolean exportAllData) {
-            ResourceBundle resBundle = _app.getResourceBundle();
-            
-            OutputStream output = null;
-            try {
-                
-                //  Create a List of DataSet objects as required by the writer.
-                List<DataSet> list = new ArrayList<DataSet>();
-                DataSet set = DataSet.newInstance("Temporary Set");
-                
-                //  Add the selected data to the list of data to be output.
-                if (exportAllData) {
-                    for (DataCase aCase : _allData) {
-                        DataCase selectedData = DataCase.newInstance("Temporary Case");
-                        selectedData.addAll(aCase.getAllArrays());
-                        set.add(selectedData);
-                    }
-                    
-                } else {
+
+            //  Create a List of DataSet objects as required by the writer.
+            List<DataSet> list = new ArrayList<>();
+            DataSet set = DataSet.newInstance("Temporary Set");
+
+            //  Add the selected data to the list of data to be output.
+            if (exportAllData) {
+                for (DataCase aCase : _allData) {
                     DataCase selectedData = DataCase.newInstance("Temporary Case");
+                    selectedData.addAll(aCase.getAllArrays());
                     set.add(selectedData);
-                    
-                    int depPos = 0;
-                    int numSets = _indepData.size();    //  The indepData size indicates how many sets of data are plotted.
-                    int numArrays = _plottedData.size()/numSets;
-                    for (int setNum=0; setNum < numSets; ++setNum) {
-                        
-                        //  Add the independent parameter.
-                        selectedData.add(_indepData.get(setNum));
-                        
-                        //  Loop over the number of variables to be plotted in each set.
-                        for (int i=0; i < numArrays; ++i) {
-                            //  Add the dependent parameter.
-                            selectedData.add(_plottedData.get(depPos));
-                            ++depPos;
-                        }
-                    }
-                    
                 }
-                list.add(set);
+
+            } else {
+                DataCase selectedData = DataCase.newInstance("Temporary Case");
+                set.add(selectedData);
+
+                int depPos = 0;
+                int numSets = _indepData.size();    //  The indepData size indicates how many sets of data are plotted.
+                int numArrays = _plottedData.size() / numSets;
+                for (int setNum = 0; setNum < numSets; ++setNum) {
+
+                    //  Add the independent parameter.
+                    selectedData.add(_indepData.get(setNum));
+
+                    //  Loop over the number of variables to be plotted in each set.
+                    for (int i = 0; i < numArrays; ++i) {
+                        //  Add the dependent parameter.
+                        selectedData.add(_plottedData.get(depPos));
+                        ++depPos;
+                    }
+                }
+
+            }
+            list.add(set);
+
+            try (FileOutputStream output = new FileOutputStream(outFile)) {
                 
                 // Write out the selected tables using the specified writer.
-                output = new FileOutputStream(outFile);
                 writer.write( output, list );
                 
-            } catch( IOException e ) {
+            } catch( IOException ex ) {
                 outFile.delete();
-                JOptionPane.showMessageDialog( PlotWindow.this, e.getMessage(), resBundle.getString("ioErrorTitle"),
+                ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
+                JOptionPane.showMessageDialog( PlotWindow.this, ex.getMessage(), resBundle.getString("ioErrorTitle"),
                             JOptionPane.ERROR_MESSAGE );
-            } catch( ArrayIndexOutOfBoundsException e ) {
-                outFile.delete();
-                JOptionPane.showMessageDialog( PlotWindow.this, e.getMessage(), resBundle.getString("ioErrorTitle"),
-                            JOptionPane.ERROR_MESSAGE );
-            } finally {
-                //  Make sure an close the file when we are done.
-                if (output != null) {
-                    try { output.close(); } catch (IOException ignore) {}
-                }
             }
         }
         
@@ -709,7 +682,7 @@ public class PlotWindow extends AbstractPlotWindow {
         //  Build up a run list.
         XYSeriesCollection runList = new XYSeriesCollection();
         
-        List<String> depNames = new ArrayList<String>();
+        List<String> depNames = new ArrayList<>();
         int depPos = 0;
         int numSets = indepData.size(); //  The indepData indicates how many sets of data are plotted.
         int numArrays = depData.size()/numSets;
@@ -811,7 +784,7 @@ public class PlotWindow extends AbstractPlotWindow {
         StringBuilder buffer = new StringBuilder();
         
         Object refData = param.getUserObject();
-        if (refData != null) {
+        if (nonNull(refData)) {
             buffer.append(refData);
             buffer.append(", ");
         }
@@ -880,14 +853,14 @@ public class PlotWindow extends AbstractPlotWindow {
         DataSet input = DataSet.newInstance("Temporary Set");
         input.add(aCase);
         
-        ResourceBundle resBundle = _app.getResourceBundle();
+        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
         SelectParamsDialog dialog = new SelectParamsDialog(this, resBundle.getString("selParameterText1"),
                     resBundle.getString("selParameterText2"), input, true, false);
         dialog.setLocation(AppUtilities.dialogPosition(dialog));
         dialog.setVisible(true);
         
         DataSet selection = dialog.getSelected();
-        if (selection != null) {
+        if (nonNull(selection)) {
             //  Get the selected array name.
             aCase = selection.get(0);
             CharSequence indepName = aCase.get(0).getName();
@@ -917,7 +890,7 @@ public class PlotWindow extends AbstractPlotWindow {
     protected void setIndependent(int indepIndex, Unit unit) {
         _indepData.clear();
         for (DataCase aCase : _allData) {
-            if (unit == null || Dimensionless.UNIT.equals(unit))
+            if (isNull(unit) || Dimensionless.UNIT.equals(unit))
                 _indepData.add(aCase.getAllArrays().get(indepIndex));
                 
             else
@@ -941,7 +914,7 @@ public class PlotWindow extends AbstractPlotWindow {
             List<ArrayParam> allArrays = aCase.getAllArrays();
             int length = idxArr.length;
             for (int i = 0; i < length; ++i) {
-                if (unitArr[i] == null || Dimensionless.UNIT.equals(unitArr[i]))
+                if (isNull(unitArr[i]) || Dimensionless.UNIT.equals(unitArr[i]))
                     _plottedData.add(allArrays.get(idxArr[i]));
                 else
                     _plottedData.add(allArrays.get(idxArr[i]).to(unitArr[i]));

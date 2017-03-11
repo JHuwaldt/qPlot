@@ -7,53 +7,25 @@ import jahuwaldt.js.datareader.DataReaderFactory;
 import jahuwaldt.js.datareader.DataSet;
 import jahuwaldt.swing.AppUtilities;
 import jahuwaldt.swing.MDIApplication;
-import jahuwaldt.swing.MainApp;
 import jahuwaldt.swing.QuitListener;
-import java.awt.BorderLayout;
-import java.awt.Container;
-import java.awt.Cursor;
-import java.awt.FileDialog;
-import java.awt.FlowLayout;
-import java.awt.Font;
-import java.awt.Frame;
-import java.awt.GridLayout;
+import java.awt.*;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.UnsupportedFlavorException;
-import java.awt.dnd.DnDConstants;
-import java.awt.dnd.DropTarget;
-import java.awt.dnd.DropTargetAdapter;
-import java.awt.dnd.DropTargetDragEvent;
-import java.awt.dnd.DropTargetDropEvent;
+import java.awt.dnd.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.WindowEvent;
-import java.io.BufferedInputStream;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
+import java.io.*;
 import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.List;
+import static java.util.Objects.isNull;
+import static java.util.Objects.nonNull;
 import java.util.ResourceBundle;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import java.util.zip.GZIPInputStream;
-import javax.swing.BorderFactory;
-import javax.swing.Box;
-import javax.swing.DefaultListModel;
-import javax.swing.JButton;
-import javax.swing.JFrame;
-import javax.swing.JLabel;
-import javax.swing.JList;
-import javax.swing.JMenu;
-import javax.swing.JMenuBar;
-import javax.swing.JMenuItem;
-import javax.swing.JOptionPane;
-import javax.swing.JPanel;
-import javax.swing.JScrollPane;
-import javax.swing.ListSelectionModel;
-import javax.swing.WindowConstants;
+import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import net.roydesign.app.AboutJMenuItem;
 import net.roydesign.app.QuitJMenuItem;
@@ -64,13 +36,14 @@ import net.roydesign.app.QuitJMenuItem;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt    Date: September 3, 2011
- * @version September 4, 2014
+ * @version March 7, 2017
  */
+@SuppressWarnings("serial")
 public class MainWindow extends JFrame {
 
-	//  Reference to the main application object for this program.
-	private final MainApp app;
-	
+    //  The logger for this class.
+    private static final Logger LOGGER = Logger.getLogger(MainWindow.class.getName());
+    
 	// The list of runs shown in the GUI.
 	private JList runList = null;
 
@@ -90,14 +63,14 @@ public class MainWindow extends JFrame {
 	*  @param  newData     The data set this window contains.
 	*  @param  application A reference to the application that created this window.
 	*/
-	private MainWindow(DataSet newData, MainApp application) throws NoSuchMethodException {
-		super(application.getResourceBundle().getString("appName"));
+    @SuppressWarnings({"OverridableMethodCallInConstructor", "LeakingThisInConstructor"})
+	private MainWindow(DataSet newData) throws NoSuchMethodException {
+		super(MDIApplication.getInstance().getResourceBundle().getString("appName"));
 		
 		//  Have the window dispose of itself when it closes.
 		this.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
 		
-		//  Save a reference to the application instance.
-		app = application;
+		//  Save a reference to the new data set.
 		_data = newData;
 		
 		// Layout the display of this window.
@@ -107,11 +80,8 @@ public class MainWindow extends JFrame {
 		JMenuBar menuBar = createMenuBar();
 		this.setJMenuBar(menuBar);
 
-		//	Add this window to the Window menu.
-		app.getGUIApplication().addWindow(this);
-
 		//	Register a quit listener so that the user can save unsaved changes before the application quits.
-		app.getGUIApplication().addQuitListener(new QuitListener() {
+		MDIApplication.getInstance().addQuitListener(new QuitListener() {
             @Override
 			public boolean quit() {
 				return handleQuit();
@@ -137,7 +107,7 @@ public class MainWindow extends JFrame {
     @Override
 	public void setTitle(String title) {
 		super.setTitle(title);
-		app.getGUIApplication().windowTitleChanged(this);
+		MDIApplication.getInstance().windowTitleChanged(this);
 	}
 	
 	/**
@@ -146,7 +116,7 @@ public class MainWindow extends JFrame {
 	*  @param  theData  The time line data being plotted.
 	*/
 	private void layoutDisplay(DataSet theData) throws NoSuchMethodException {
-		ResourceBundle resBundle = qPlot.RESBUNDLE;
+		ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
 		
 		// Layout the main application window's user interface.
 		JLabel selectLabel = new JLabel(resBundle.getString("selectRunLabel"), JLabel.LEFT);
@@ -295,11 +265,9 @@ public class MainWindow extends JFrame {
 				if (addedCount > 0)
 					runList.setSelectionInterval(oldSize, oldSize+addedCount-1);
 				
-			} catch (UnsupportedFlavorException ex) {
-				ex.printStackTrace();
-			} catch (IOException ex) {
-                ex.printStackTrace();
-            }
+			} catch (UnsupportedFlavorException | IOException ex) {
+				LOGGER.log(Level.WARNING, null, ex);
+			}
 			
 			ev.dropComplete(true);
 		}
@@ -310,7 +278,7 @@ public class MainWindow extends JFrame {
 	*  Initializes the menus associated with this window.
 	*/
 	private JMenuBar createMenuBar() throws NoSuchMethodException {
-		ResourceBundle resBundle = qPlot.RESBUNDLE;
+		ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
 		
 		JMenuBar menuBar = new JMenuBar();
 		
@@ -352,18 +320,18 @@ public class MainWindow extends JFrame {
 
 		//	Add the Export As sub-menu.
 		JMenu exportMenu = buildExportMenu(menu.getItem(exportAsItem).getText());
-		if (exportMenu != null) {
+		if (nonNull(exportMenu)) {
 			menu.remove(exportAsItem);
 			menu.add(exportMenu, exportAsItem);
 		}
 
 		//  Add a Quit menu item.
-		MDIApplication guiApp = app.getGUIApplication();
+        MDIApplication guiApp = MDIApplication.getInstance();
 		QuitJMenuItem quit = guiApp.getQuitJMenuItem();
 		quit.addActionListener(new ActionListener() {
             @Override
 			public void actionPerformed(ActionEvent e) {
-				app.getGUIApplication().handleQuit(e);
+				MDIApplication.getInstance().handleQuit(e);
 			}
 		});
 		if (!QuitJMenuItem.isAutomaticallyPresent()) {
@@ -430,7 +398,7 @@ public class MainWindow extends JFrame {
 		
 		//  Get the list of data readers that are available.
 		DataReader[] allReaders = DataReaderFactory.getAllReaders();
-		if (allReaders == null || allReaders.length < 1)
+		if (isNull(allReaders) || allReaders.length < 1)
 			return null;
 
 		//	Create the menu
@@ -481,14 +449,16 @@ public class MainWindow extends JFrame {
 		*/
 		private void handleSaveAs() {
 			if (_data.size() < 1)	return;
-			ResourceBundle resBundle = qPlot.RESBUNDLE;
+            
+            MDIApplication guiApp = MDIApplication.getInstance();
+			ResourceBundle resBundle = guiApp.getResourceBundle();
 			
 			//	Set up the file name filter.
 			String extension = reader.getExtension();
 			ExtFilenameFilter filter = new ExtFilenameFilter(extension, reader.toString() + " File");
 
 			//	Build the directory and filename to prompt the user with.
-			String dir = app.getPreferences().getLastPath();
+			String dir = guiApp.getPreferences().getLastPath();
 			String fileName = resBundle.getString("untitled") + "." + extension;
 			
 			//	Replace any ":" characters with "_".
@@ -507,7 +477,7 @@ public class MainWindow extends JFrame {
 					MessageFormat.format(resBundle.getString("fileSaveDialogMsg"),reader.toString()),
 					dir, fileName, filter, extension,
 					resBundle.getString("fileExistsMsgFmt"), resBundle.getString("warningTitle"));
-			if (chosenFile != null) {
+			if (nonNull(chosenFile)) {
 				if (chosenFile.exists() && !chosenFile.canWrite()) {
 					JOptionPane.showMessageDialog( MainWindow.this,
 								resBundle.getString("canNotWrite2File"),
@@ -519,7 +489,7 @@ public class MainWindow extends JFrame {
 				exportData(reader, chosenFile);
 				
 				//	Store off the path reference for later use.
-				app.getPreferences().setLastPath(chosenFile.getParent());
+				guiApp.getPreferences().setLastPath(chosenFile.getParent());
 			}
 		}
 
@@ -533,33 +503,20 @@ public class MainWindow extends JFrame {
 		*/
 		private void exportData(DataReader writer, File outFile) {
 			
-			OutputStream output = null;
-			try {
+            try (FileOutputStream output = new FileOutputStream(outFile)) {
 				//	Create a List of DataSet objects as required by the writer.
-				List<DataSet> list = new ArrayList<DataSet>();
+				List<DataSet> list = new ArrayList<>();
 				list.add(_data);
 				
 				// Write out the selected tables using the specified writer.
-				output = new FileOutputStream(outFile);
 				writer.write( output, list );
 				
-			} catch( IOException e ) {
+			} catch( IOException | ArrayIndexOutOfBoundsException ex ) {
 				outFile.delete();
-				ResourceBundle resBundle = app.getResourceBundle();
-				JOptionPane.showMessageDialog( MainWindow.this, e.getMessage(),
+				ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
+				JOptionPane.showMessageDialog(MainWindow.this, ex.getMessage(),
                         resBundle.getString("ioErrorTitle"),
 						JOptionPane.ERROR_MESSAGE );
-			} catch( ArrayIndexOutOfBoundsException e ) {
-				outFile.delete();
-				ResourceBundle resBundle = app.getResourceBundle();
-				JOptionPane.showMessageDialog( MainWindow.this, e.getMessage(),
-                        resBundle.getString("ioErrorTitle"),
-						JOptionPane.ERROR_MESSAGE );
-			} finally {
-				//  Make sure an close the file when we are done.
-				if (output != null) {
-					try { output.close(); } catch (IOException ignore) {}
-				}
 			}
 		}
 		
@@ -574,7 +531,7 @@ public class MainWindow extends JFrame {
      * @return
      */
 	public MainWindow handleNew( ActionEvent event ) {
-		return (MainWindow)(app.getGUIApplication().handleNew(event));
+		return (MainWindow)(MDIApplication.getInstance().handleNew(event));
 	}
 
     /**
@@ -608,16 +565,16 @@ public class MainWindow extends JFrame {
 		if ( ! runList.isSelectionEmpty() ) {
 		
 			// Get a list of the items the user has selected.
-			Object[] selection = runList.getSelectedValues();
-			int length = selection.length;
+			List selection = runList.getSelectedValuesList();
+			int length = selection.size();
 
 			// Create a message to display to the user.
-			ResourceBundle resBundle = app.getResourceBundle();
+			ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
 			StringBuilder buffer = new StringBuilder( "<html>" );
 			buffer.append(resBundle.getString("removeConfirmText"));
 			buffer.append("<br>");
 			for ( int i = 0; i < length; ++i ) {
-				buffer.append( selection[i].toString() );
+				buffer.append( selection.get(i).toString() );
 				if ( i < length - 1 )
 					buffer.append( ", " );
 			}
@@ -650,7 +607,7 @@ public class MainWindow extends JFrame {
      * @param event
      */
 	public void handlePlot( ActionEvent event ) {
-		ResourceBundle resBundle = app.getResourceBundle();
+		ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
 		try {
 		
 			//	If only 1 case is loaded, select it automatically.
@@ -660,7 +617,7 @@ public class MainWindow extends JFrame {
 			if ( !runList.isSelectionEmpty() ) {
 				
 				// Get a list of the items the user has selected.
-				Object[] selection = runList.getSelectedValues();
+				List selection = runList.getSelectedValuesList();
 				
 				//	Create a temporary data set from the selected items.
 				DataSet tempSet = DataSet.newInstance("Temporary");
@@ -673,11 +630,11 @@ public class MainWindow extends JFrame {
 				if (tempSet.size() > 1 && PlotWindow.checkForMultiCaseCompatibility(tempSet) == 0) {
 					//	Plot multitple selections in a single window.
 					PlotWindow plot;
-					if (_plotDefs == null)
-						plot = new PlotWindow(_data.getName() + " " + resBundle.getString("plotText"), app, tempSet);
+					if (isNull(_plotDefs))
+						plot = new PlotWindow(_data.getName() + " " + resBundle.getString("plotText"), tempSet);
 					else
 						plot = new PlotDefPlotWindow(_data.getName() + " " + resBundle.getString("plotText"),
-														app, tempSet, _plotDefs);
+														tempSet, _plotDefs);
 					plot.setVisible(true);
 				
 				} else {
@@ -685,20 +642,20 @@ public class MainWindow extends JFrame {
 					for ( DataCase theData : tempSet ) {
 						// Create an instance of a plot window for each selected run.
 						PlotWindow plot;
-						if (_plotDefs == null)
-							plot = new PlotWindow( theData.getName() + " " + resBundle.getString("plotText"), app, theData );
+						if (isNull(_plotDefs))
+							plot = new PlotWindow( theData.getName() + " " + resBundle.getString("plotText"), theData );
 						else
 							plot = new PlotDefPlotWindow(theData.getName() + " " + resBundle.getString("plotText"),
-														app, theData, _plotDefs);
+														theData, _plotDefs);
 						plot.setVisible(true);
 					}
 				}
 			}
 			
-        } catch (NoSuchMethodException e) {
-			e.printStackTrace();
+        } catch (NoSuchMethodException ex) {
+			LOGGER.log(Level.SEVERE, null, ex);
 			AppUtilities.showException(null, resBundle.getString("noSuchMethodErr"),
-								resBundle.getString("unexpectedMsg"), e);
+								resBundle.getString("unexpectedMsg"), ex);
 		}
 	}
 	
@@ -709,13 +666,15 @@ public class MainWindow extends JFrame {
      * @param event
      */
 	public void handleOpen( ActionEvent event ) {
-		
+        MDIApplication guiApp = MDIApplication.getInstance();
+        ResourceBundle resBundle = guiApp.getResourceBundle();
+
 		try {
-			String dir = app.getPreferences().getLastPath();
+			String dir = guiApp.getPreferences().getLastPath();
 			File theFile = AppUtilities.selectFile(this, FileDialog.LOAD,
-                    qPlot.RESBUNDLE.getString("fileDialogLoad"), dir,
-					"", app.getGUIApplication().getFilenameFilter());
-			if (theFile == null)	return;
+                    resBundle.getString("fileDialogLoad"), dir,
+					"", guiApp.getFilenameFilter());
+			if (isNull(theFile))	return;
 			
 			//	Read the file and add it to the current window.
 			DataSet newData = readData(this, theFile, false);
@@ -728,13 +687,13 @@ public class MainWindow extends JFrame {
 				_data.setName(newData.getName());
 				
 				//	Store off the path reference for later use.
-				app.getPreferences().setLastPath(theFile.getParent());
+				guiApp.getPreferences().setLastPath(theFile.getParent());
 			}
 			
-		} catch (Exception e) {
-			AppUtilities.showException(null, qPlot.RESBUNDLE.getString("unexpectedTitle"),
-								qPlot.RESBUNDLE.getString("unexpectedMsg"), e);
-			e.printStackTrace();
+		} catch (Exception ex) {
+            LOGGER.log(Level.SEVERE, null, ex);
+			AppUtilities.showException(null, resBundle.getString("unexpectedTitle"),
+								resBundle.getString("unexpectedMsg"), ex);
 		}
 	    
 	}
@@ -743,26 +702,26 @@ public class MainWindow extends JFrame {
      * Method that reads in the specified file and creates a new window for displaying
      * it's contents.
      *
-     * @param app A reference to the application that created this window.
      * @param parent Parent frame for dialogs (null is fine).
      * @param theFiles The list of files to be loaded and displayed. If null is passed,
      *                  this method will simply create an empty window.
      * @param autoPlot Automatically plot the data if true, don't if false.
      * @param defsFile Reference to a plot definitions file or null for none.
+     * @return A reference to the newly created window.
      * @throws java.lang.NoSuchMethodException
      */
-	public static void newWindowFromDataFile(MainApp app, Frame parent, List<File> theFiles,
+	public static MainWindow newWindowFromDataFile(Frame parent, List<File> theFiles,
 								boolean autoPlot, File defsFile)
 										throws NoSuchMethodException {
 		
-		if (theFiles == null)	theFiles = new ArrayList<File>();
+		if (isNull(theFiles))	theFiles = new ArrayList<>();
 		if (theFiles.isEmpty())	theFiles.add(null);
 		
 		//	Read in the data from the input file.
 		DataSet newData = readData(parent, theFiles.get(0), false);
 		
 		// Create an instance of an application window to get the program rolling.
-		MainWindow window = newAppWindow(newData, app);
+		MainWindow window = newAppWindow(newData);
 		
 		//	Add any other files that are to be plotted.
 		for (int i=1; i < theFiles.size(); ++i) {
@@ -770,7 +729,7 @@ public class MainWindow extends JFrame {
 			//	Read the file and add it to the current window.
 			DataSet data = readData(window, theFiles.get(i), false);
 		
-			if (data != null) {
+			if (nonNull(data)) {
 				for (DataCase aCase : data ) {
 					window._data.add(aCase);
 					window.listModel.addElement(aCase);
@@ -780,9 +739,9 @@ public class MainWindow extends JFrame {
 		}
 		window.setVisible(true);
 		
-		if (newData != null) {
+		if (nonNull(newData)) {
 			//	Read the plot definitions (if there are any).
-			if (defsFile != null)
+			if (nonNull(defsFile))
 				window.readPlotDefinitions(defsFile);
 			
 			//	Plot data if asked to.
@@ -791,7 +750,8 @@ public class MainWindow extends JFrame {
 				window.handlePlot(null);
 			}
 		}
-			
+		
+        return window;
 	}
 	
 	/**
@@ -812,10 +772,10 @@ public class MainWindow extends JFrame {
 	*                     If <code>false</code>, then files with unknown types are reported to the user.
 	*/
 	private static DataSet readData(Frame parent, File theFile, boolean skipUnkown) {
-		ResourceBundle resBundle = qPlot.RESBUNDLE;
+		ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
 		DataSet data = null;
 		
-		if (theFile != null) {
+		if (nonNull(theFile)) {
 			
 			InputStream is = null;
 			try {
@@ -858,21 +818,21 @@ public class MainWindow extends JFrame {
 				
 				//	Read in the data (and keep only the 1st data set if there are more than one).
 				List<DataSet> allData = reader.read(theFile.getPath(), bis);
-				if (allData != null)	data = allData.get(0);
+				if (nonNull(allData))	data = allData.get(0);
 				
-			} catch( IOException e ) {
-				String msg = e.getMessage();
-				if (msg == null && null != e.getCause())
-					msg = e.getCause().getMessage();
-				
+			} catch( IOException ex ) {
+                LOGGER.log(Level.SEVERE, null, ex);
+                
+				String msg = ex.getMessage();
+				if (isNull(msg) && nonNull(ex.getCause()))
+					msg = ex.getCause().getMessage();
 				JOptionPane.showMessageDialog( parent, msg, resBundle.getString("ioErrorTitle"),
 								JOptionPane.ERROR_MESSAGE );
-				e.printStackTrace();
 				
-			} catch ( IllegalArgumentException e) {
-				JOptionPane.showMessageDialog( parent, e.getMessage(), resBundle.getString("errorTitle"),
+			} catch ( IllegalArgumentException ex) {
+                LOGGER.log(Level.SEVERE, null, ex);
+				JOptionPane.showMessageDialog( parent, ex.getMessage(), resBundle.getString("errorTitle"),
 								JOptionPane.ERROR_MESSAGE );
-				e.printStackTrace();
 			
 			} finally {
 				//	Make sure and close the input stream, no matter what happens.
@@ -891,18 +851,17 @@ public class MainWindow extends JFrame {
      *
      * @param newData The data set this window contains. If null is passed, an
      *                  empty/default/new data set is created.
-     * @param application A reference to the application that created this window.
      * @return
      * @throws java.lang.NoSuchMethodException
      */
-	public static MainWindow newAppWindow(DataSet newData, MainApp application)
+	public static MainWindow newAppWindow(DataSet newData)
 							throws NoSuchMethodException {
 	
 		//	If the document data wasn't provided, create a default set of data.
-		if (newData == null)	newData = DataSet.newInstance("Untitled");
+		if (isNull(newData))	newData = DataSet.newInstance("Untitled");
 		
 		// Create an instance of this window.
-		MainWindow appFrame = new MainWindow(newData, application);
+		MainWindow appFrame = new MainWindow(newData);
 		
 		return appFrame;
 	}
@@ -925,12 +884,14 @@ public class MainWindow extends JFrame {
      */
 	public void handleOpenPlotDefs( ActionEvent event ) {
 		
-		String dir = app.getPreferences().getLastPath();
+        MDIApplication guiApp = MDIApplication.getInstance();
+        ResourceBundle resBundle = guiApp.getResourceBundle();
+		String dir = guiApp.getPreferences().getLastPath();
 		ExtFilenameFilter filter = new ExtFilenameFilter("dat");
 		filter.addExtension("txt");
-		File theFile = AppUtilities.selectFile(this, FileDialog.LOAD, qPlot.RESBUNDLE.getString("fileDialogLoad"),
+		File theFile = AppUtilities.selectFile(this, FileDialog.LOAD, resBundle.getString("fileDialogLoad"),
 										dir, null, filter);
-		if (theFile == null)	return;
+		if (isNull(theFile))	return;
 		
 		//	Read and parse file.
 		readPlotDefinitions(theFile);
@@ -944,27 +905,23 @@ public class MainWindow extends JFrame {
 	*  @param theFile  Reference to the plot definitions file.
 	*/
 	private void readPlotDefinitions(File theFile) {
-		if (theFile == null)	return;
+		if (isNull(theFile))	return;
 		
-		FileInputStream is = null;
-		try {
+        try (FileInputStream is = new FileInputStream(theFile)) {
+            
 			//	Read and parse file.
-			is = new FileInputStream(theFile);
 			_plotDefs = new PlotDefinitionList(is);
 		
-		} catch( IOException e ) {
-			String msg = e.getMessage();
-			if (msg == null && e.getCause() != null)
-				msg = e.getCause().getMessage();
+		} catch( IOException ex ) {
+            LOGGER.log(Level.SEVERE, null, ex);
+            
+			String msg = ex.getMessage();
+			if (isNull(msg) && nonNull(ex.getCause()))
+				msg = ex.getCause().getMessage();
 			
-			JOptionPane.showMessageDialog( this, msg, app.getResourceBundle().getString("ioErrorTitle"), JOptionPane.ERROR_MESSAGE );
-			e.printStackTrace();
-			
-		} finally {
-			//	Make sure and close the input stream, no matter what happens.
-			try {
-				if (is != null)	is.close();
-			} catch (IOException e) {}
+			JOptionPane.showMessageDialog( this, msg,
+                    MDIApplication.getInstance().getResourceBundle().getString("ioErrorTitle"), 
+                    JOptionPane.ERROR_MESSAGE );
 		}
 	    
 	}

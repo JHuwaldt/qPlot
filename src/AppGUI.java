@@ -1,20 +1,26 @@
 
 import com.centerkey.utils.BareBonesBrowserLaunch;
 import jahuwaldt.io.ExtFilenameFilter;
-import jahuwaldt.swing.MDIApplication;
-import jahuwaldt.swing.MainApp;
-import jahuwaldt.swing.AppUtilities;
 import jahuwaldt.js.datareader.DataReader;
 import jahuwaldt.js.datareader.DataReaderFactory;
-import java.util.*;
-import javax.swing.*;
-import javax.swing.event.*;
-import java.awt.*;
+import jahuwaldt.swing.AppUtilities;
+import jahuwaldt.swing.MDIApplication;
+import java.awt.Frame;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.StringWriter;
 import java.net.URL;
-import java.awt.event.*;
-import java.io.*;
-import net.roydesign.app.QuitJMenuItem;
+import static java.util.Objects.isNull;
+import java.util.ResourceBundle;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import javax.swing.*;
+import javax.swing.event.HyperlinkEvent;
+import javax.swing.event.HyperlinkListener;
 import net.roydesign.app.AboutJMenuItem;
+import net.roydesign.app.QuitJMenuItem;
 import net.roydesign.ui.StandardMacAboutFrame;
 
 /**
@@ -23,19 +29,21 @@ import net.roydesign.ui.StandardMacAboutFrame;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: September 3, 2011
- * @version April 26, 2014
+ * @version March 7, 2017
  */
 public class AppGUI extends MDIApplication {
 
-    //	Reference to the main application object for this program.
-    private final MainApp app;
-
+    //  The logger for this class.
+    private static final Logger LOGGER = Logger.getLogger(AppGUI.class.getName());
+    
     /**
      * Constructor for our application that displays the GUI.
+     * 
+     * @param resBundle The resource bundle for this application.
+     * @throws java.lang.Exception
      */
-    public AppGUI(ResourceBundle resBundle, MainApp application) throws Exception {
-
-        this.app = application;
+    @SuppressWarnings("OverridableMethodCallInConstructor")
+    public AppGUI(ResourceBundle resBundle) throws Exception {
 
         // Set the system look and feel to hide that hideous Java LAF.
         AppUtilities.setSystemLAF();
@@ -89,6 +97,8 @@ public class AppGUI extends MDIApplication {
     /**
      * Handle the user choosing the "New..." from the File menu. Creates and returns a
      * reference to a new document window.
+     * 
+     * @return A reference to the new document window.
      */
     @Override
     public Frame handleNew(ActionEvent event) {
@@ -96,14 +106,14 @@ public class AppGUI extends MDIApplication {
 
         try {
             // Create an instance of an application window to get the program rolling.
-            window = MainWindow.newAppWindow(null, app);
+            window = MainWindow.newAppWindow(null);
             window.setVisible(true);
             this.addWindow(window);
 
-        } catch (Exception e) {
+        } catch (Exception ex) {
+            LOGGER.log(Level.SEVERE, null, ex);
             AppUtilities.showException(null, getResourceBundle().getString("unexpectedTitle"),
-                    getResourceBundle().getString("unexpectedMsg"), e);
-            e.printStackTrace();
+                    getResourceBundle().getString("unexpectedMsg"), ex);
         }
 
         return window;
@@ -112,6 +122,8 @@ public class AppGUI extends MDIApplication {
     /**
      * Handles the user choosing "Open" from the File menu. Allows the user to choose a
      * file to open.
+     * 
+     * @param event The event that caused this method to be called (ignored by this implementation).
      */
     public void handleOpen(ActionEvent event) {
         //  Create a new document window.
@@ -123,6 +135,8 @@ public class AppGUI extends MDIApplication {
 
     /**
      * Create an about menu item for use in this application.
+     * 
+     * @return The about menu item for this program.
      */
     @Override
     public AboutJMenuItem createAboutMenuItem() {
@@ -134,18 +148,11 @@ public class AppGUI extends MDIApplication {
                 ResourceBundle resBundle = getResourceBundle();
 
                 //  Load in the application's icon image.
-                Icon appIcon = null;
-
-                try {
-                    URL imgURL = ClassLoader.getSystemResource(resBundle.getString("applicationIconURL"));
-                    appIcon = new ImageIcon(imgURL);
-                } catch (Exception ex) {
-                    ex.printStackTrace();
-                }
-
-                if (appIcon == null)
+                Icon appIcon = getApplicationIcon();
+                if (isNull(appIcon)) {
                     //  Use a generic icon since this app can't read it's custom icon.
                     appIcon = UIManager.getIcon("OptionPane.informationIcon");
+                }
 
                 //  Read in the about box text information.
                 String credits = readAboutText(resBundle.getString("aboutTextURLStr"));
@@ -175,6 +182,26 @@ public class AppGUI extends MDIApplication {
     }
 
     /**
+     * Return the application icon for this program or null if one can not be found.
+     * 
+     * @return The application icon for this program.
+     */
+    public Icon getApplicationIcon() {
+        ResourceBundle resBundle = getResourceBundle();
+        
+        //  Load in the application's icon image.
+        Icon appIcon = null;
+        try {
+            URL imgURL = ClassLoader.getSystemResource(resBundle.getString("applicationIconURL"));
+            appIcon = new ImageIcon(imgURL);
+        } catch (Exception ex) {
+            LOGGER.log(Level.WARNING, null, ex);
+        }
+        
+        return appIcon;
+    }
+
+    /**
      * Method that handles reading in the contents of the text region of the about box
      * from a text file.
      */
@@ -193,8 +220,8 @@ public class AppGUI extends MDIApplication {
             }
             text = writer.toString();
 
-        } catch (IOException e) {
-            e.printStackTrace();
+        } catch (IOException ex) {
+            LOGGER.log(Level.WARNING, null, ex);
 
             //  Create a standard set of credits if we didn't find the text file.
             text = "<html><body><b>Author:</b><br>Joseph A. Huwaldt<br>";

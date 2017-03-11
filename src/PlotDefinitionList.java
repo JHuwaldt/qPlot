@@ -15,18 +15,19 @@ import javax.measure.unit.Unit;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: September 3, 2011
- * @version May 1, 2014
+ * @version March 8, 2017
  */
 public class PlotDefinitionList extends AbstractList<PlotDefinition> {
 
     //	The actual list of PlotDefinition objects stored.
-    private final List<PlotDefinition> _defs = new ArrayList<PlotDefinition>();
+    private final List<PlotDefinition> _defs = new ArrayList<>();
 
     /**
      * Create a new instance of a plot definition list using the specified input
      * stream to a plot definition data file.
      *
      * @param plotDefsInput An input stream containing the plot definition data.
+     * @throws java.io.IOException If there is any problem reading from the input stream.
      */
     public PlotDefinitionList(InputStream plotDefsInput) throws IOException {
 
@@ -113,6 +114,9 @@ public class PlotDefinitionList extends AbstractList<PlotDefinition> {
     /**
      * Returns a string defining the parameters that must occur on each line of the plot
      * definition file.
+     * 
+     * @return A string defining the parameters that must occur on each line of the plot
+     * definition file.
      */
     public static String plotDefinitionLine() {
         return "X-Variable, Y-Variable, X-Description, Y-Description, Plot Title, Plot-Range, X-Source Unit, X-Unit, Y-Source Unit, Y-Unit, Dots-Flag";
@@ -120,6 +124,8 @@ public class PlotDefinitionList extends AbstractList<PlotDefinition> {
     
     /**
      * The definition of each parameter in the plot definition file.
+     * 
+     * @return The definition of each parameter in the plot definition file.
      */
     public static List<String> plotDefinitionParameters() {
         List<String> list = new ArrayList();
@@ -142,8 +148,8 @@ public class PlotDefinitionList extends AbstractList<PlotDefinition> {
      *
      * @param index index of element to return.
      * @return the plot definition at the specified position in this list.
-     * @throws IndexOutOfBoundsException if the given index is out of range (index < 0 ||
-     *      index >= size()).
+     * @throws IndexOutOfBoundsException if the given index is out of range (index &lt; 0 ||
+     *      index &ge; size()).
      */
     @Override
     public PlotDefinition get(int index) {
@@ -152,6 +158,8 @@ public class PlotDefinitionList extends AbstractList<PlotDefinition> {
 
     /**
      * Return the number of plot definitions in this list.
+     * 
+     * @return The number of plot definitions in this list.
      */
     @Override
     public int size() {

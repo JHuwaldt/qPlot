@@ -1,3 +1,23 @@
+/*
+ *  qPlot  -- A Java Application for quickly plotting tabulated data.
+ *
+ *  Copyright (C) 2011-2017, Joseph A. Huwaldt. All rights reserved.
+ *
+ *  This program is free software; you can redistribute it and/or
+ *  modify it under the terms of the GNU General Public License
+ *  as published by the Free Software Foundation; either version 2
+ *  of the License, or (at your option) any later version.
+ *  
+ *  This program is distributed in the hope that it will be useful,
+ *  but WITHOUT ANY WARRANTY; without even the implied warranty of
+ *  MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ *  GNU General Public License for more details.
+ *
+ *  You should have received a copy of the GNU General Public License
+ *  along with this program; if not, write to the Free Software
+ *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
+ *  Or visit:  http://www.gnu.org/licenses/gpl.html
+ */
 
 import jahuwaldt.swing.AppUtilities;
 import jahuwaldt.swing.MDIApplication;
@@ -18,7 +38,7 @@ import javax.measure.unit.UnitFormat;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: September 3, 2011
- * @version September 4, 2014
+ * @version March 7, 2017
  */
 public class qPlot implements MainApp {
 
@@ -27,7 +47,7 @@ public class qPlot implements MainApp {
      * bundles are useful for localizing applications. New localities (languages) can be
      * added by adding properties files only -- no code modifications.
      */
-    public static final ResourceBundle RESBUNDLE = ResourceBundle.getBundle("appStrings", Locale.getDefault());
+    private static final ResourceBundle RESBUNDLE = ResourceBundle.getBundle("appStrings", Locale.getDefault());
     
     //	A reference to our GUI application instance.
     private final MDIApplication guiApp;
@@ -75,16 +95,19 @@ public class qPlot implements MainApp {
      * Constructor for our application that displays the GUI.
      * @throws java.lang.Exception
      */
+    @SuppressWarnings("LeakingThisInConstructor")
     public qPlot() throws Exception {
 
-        guiApp = new AppGUI(RESBUNDLE, this);
+        guiApp = new AppGUI(RESBUNDLE);
 
         //	Load in the user preferences.
         prefs = new AppPreferences(this);
+        guiApp.setPreferences(prefs);
 
         // Finally, create an instance of an application window to get the program rolling.
-        Frame window = MainWindow.newAppWindow(null, this);
+        Frame window = MainWindow.newAppWindow(null);
         window.setVisible(true);
+        guiApp.addWindow(window);
     }
 
     /**
@@ -92,12 +115,14 @@ public class qPlot implements MainApp {
      * @param args  An array of command line arguments.
      * @throws java.lang.Exception
      */
+    @SuppressWarnings("LeakingThisInConstructor")
     public qPlot(String[] args) throws Exception {
 
-        guiApp = new AppGUI(RESBUNDLE, this);
+        guiApp = new AppGUI(RESBUNDLE);
 
         //	Load in the user preferences.
         prefs = new AppPreferences(this);
+        guiApp.setPreferences(prefs);
 
         //	Deal with the command line arguments.
 
@@ -120,12 +145,14 @@ public class qPlot implements MainApp {
 
         //	Create an instance of the application window using the supplied data file.
         if (argsNoOptions.size() > 0) {
-            List<File> files = new ArrayList<File>();
+            List<File> files = new ArrayList<>();
             for (String filename : argsNoOptions) {
                 File file = new File(filename);
                 files.add(file);
             }
-            MainWindow.newWindowFromDataFile(this, new Frame(), files, true, defsFile);
+            Frame window = MainWindow.newWindowFromDataFile(new Frame(), files, true, defsFile);
+            //  The window is made visible automatically.
+            guiApp.addWindow(window);
 
         } else
             System.exit(0);
@@ -150,7 +177,7 @@ public class qPlot implements MainApp {
      * (i.e.: start with "-").
      */
     private List<String> argumentsWithoutOptions(String[] args) {
-        List<String> list = new ArrayList<String>();
+        List<String> list = new ArrayList<>();
         int length = args.length;
         for (int i = 0; i < length; ++i) {
             if (!args[i].startsWith("-"))

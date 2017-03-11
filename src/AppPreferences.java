@@ -20,7 +20,7 @@ import net.roydesign.io.SpecialFolder;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: September 3, 2011
- * @version April 25, 2014
+ * @version March 8, 2017
  */
 public class AppPreferences implements Preferences {
 
@@ -96,6 +96,8 @@ public class AppPreferences implements Preferences {
 	/**
 	*  Returns the file path to the parent of the last referenced file.
 	*  Returns null if no last path could be found.
+    * 
+     * @return The file path to the parent of the last referenced file.
 	*/
     @Override
 	public String getLastPath() {
@@ -105,6 +107,8 @@ public class AppPreferences implements Preferences {
 	/**
 	*  Set the last file path referenced by the user.  This is the path
 	*  to the last parent of the last referenced file.
+    * 
+     * @param path The last file path referenced by the user.
 	*/
     @Override
 	public void setLastPath(String path) {
@@ -119,6 +123,7 @@ public class AppPreferences implements Preferences {
 	* Return the preference with the specified key String.
 	*
 	*  @param key  The key String identifying the preference to be retrieved.
+     * @return The preference with the specified key String.
 	*/
     @Override
 	public String get(String key) {
@@ -174,15 +179,8 @@ public class AppPreferences implements Preferences {
 	private void readPreferences() throws IOException {
 		File prefsFile = getPrefsFileReference();
 		if (prefsFile.exists()) {
-			FileInputStream in = null;
-			try {
-			
-				in = new FileInputStream(prefsFile);
+			try (FileInputStream in = new FileInputStream(prefsFile)) {
 				prefs.load(in);
-				
-			} finally {
-				if (in != null)
-					in.close();
 			}
 		}
 	}
@@ -192,15 +190,8 @@ public class AppPreferences implements Preferences {
 	*/
 	private void writePreferences() throws IOException {
 		File prefsFile = getPrefsFileReference();
-		FileOutputStream out = null;
-		try {
-		
-			out = new FileOutputStream(prefsFile);
+		try (FileOutputStream out = new FileOutputStream(prefsFile)) {
 			prefs.store(out, null);
-			
-		} finally {
-			if (out != null)
-				out.close();
 		}
 	}
 	
