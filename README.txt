@@ -1,7 +1,7 @@
 README for:  qPlot
 Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
-Version:  1.0.0
-Date:  March 11, 2017
+Version:  1.1.0
+Date:  March 21, 2017
 Web site:  http://thehuwaldtfamily.org/java/Applications/qPlot/qPlot.html
 
 
@@ -9,13 +9,26 @@ qPlot is a Java program that can read tabulated data in various formats and quic
 
 Historically, this program was originally written to plot the output from the NASA trajectory analysis codes POST and OTIS. However, it can be used to plot a wide range of data stored in simple tab or comma delimited text files.
 
+File formats that can be plotted with this program include:
+* Tab, comma, and space delimited ASCII files with an optional header line followed by an optional unit line.
+* POST ASCII and binary PROFIL output plot files
+* OTIS output plot files
+* MATLAB v4 array files
+* NASA TREETOPS/CLVTOPS ASCII output files
+
 
 Revision History:
-Version: 1.0.0 11-MAR-2016
+Version: 1.1.0 21-MAR-2017
+* Added the ability to read and plot NASA TREETOPS/CLVTOPS data files.
+
+Version: 1.0.0 11-MAR-2017
 * First public release of qPlot
 
 Version: 0.0.1 3-SEP-2011
 * First development version of qPlot created for plotting POST and OTIS data files.
+
+Version 0.0.0 MAY-2003
+* Predecessor to qPlot named "DataReader" created.  DataReader contained some of the same tabular data reading and plotting capabilities.
 
 
 Legal notice:
