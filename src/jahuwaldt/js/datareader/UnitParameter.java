@@ -1,7 +1,7 @@
 /**
  * UnitParameter -- Any parameter that has units associated with it.
  *
- * Copyright (C) 2003-2015, by Joseph A. Huwaldt. All rights reserved.
+ * Copyright (C) 2003-2017, by Joseph A. Huwaldt. All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify it under the terms
  * of the GNU Lesser General Public License as published by the Free Software Foundation;
@@ -17,6 +17,7 @@
  */
 package jahuwaldt.js.datareader;
 
+import java.util.Objects;
 import javax.measure.converter.ConversionException;
 import javax.measure.quantity.Quantity;
 import javax.measure.unit.Unit;
@@ -28,12 +29,16 @@ import javolution.lang.ValueType;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: March 5, 2003
- * @version October 24, 2015
+ * @version March 18, 2017
+ * @param <Q> The unit Quantity type.
+ * @param <E> The unit parameter sub-type.
  */
 public abstract class UnitParameter<Q extends Quantity, E extends UnitParameter>
         extends DataParam implements ValueType {
 
-    //  The units of the parameter.
+    /**
+     * The units of the parameter (may NOT be null!).
+     */
     protected Unit<Q> _unit;
 
     /**
@@ -66,6 +71,7 @@ public abstract class UnitParameter<Q extends Quantity, E extends UnitParameter>
      * Returns the parameter that has the same values as this parameter but with the units
      * changed (<em>without</em> converting the values).
      *
+     * @param <R> The unit of measure type (or Quantity) for the input units.
      * @param unit the unit of the parameter to be returned.
      * @return a parameter equivalent to this parameter but stated in the specified unit.
      * @throws ConversionException if the current model does not allows for conversion to
@@ -89,7 +95,7 @@ public abstract class UnitParameter<Q extends Quantity, E extends UnitParameter>
             return false;
 
         UnitParameter that = (UnitParameter)obj;
-        if (!this._unit.equals(that._unit))
+        if (!Objects.equals(this._unit,that._unit))
             return false;
 
         return super.equals(obj);
@@ -109,12 +115,4 @@ public abstract class UnitParameter<Q extends Quantity, E extends UnitParameter>
         return hash;
     }
 
-    /**
-     * Resets the internal state of this object to its default values.
-     */
-    @Override
-    protected void reset() {
-        super.reset();
-        _unit = null;
-    }
 }

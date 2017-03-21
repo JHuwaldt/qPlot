@@ -1,7 +1,7 @@
 /**
  * ArrayParam -- An array of point values in a case.
  *
- * Copyright (C) 2003-2015, by Joseph A. Huwaldt. All rights reserved.
+ * Copyright (C) 2003-2017, by Joseph A. Huwaldt. All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify it under the terms
  * of the GNU Lesser General Public License as published by the Free Software Foundation;
@@ -21,6 +21,8 @@ import jahuwaldt.js.param.Parameter;
 import java.text.MessageFormat;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
+import static java.util.Objects.requireNonNull;
 import javax.measure.converter.ConversionException;
 import javax.measure.converter.UnitConverter;
 import javax.measure.quantity.Quantity;
@@ -37,7 +39,7 @@ import org.jscience.mathematics.vector.Float64Vector;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: March 5, 2003
- * @version October 15, 2015
+ * @version March 18, 2017
  *
  * @param <Q> The Quantity or unit type of this array of values.
  */
@@ -88,7 +90,7 @@ public final class ArrayParam<Q extends Quantity> extends UnitParameter<Q, Array
      */
     public static <Q extends Quantity> ArrayParam<Q> valueOf(CharSequence name, Unit<Q> unit, int size) {
         ArrayParam<Q> param = ArrayParam.newInstance(name);
-        param._unit = unit;
+        param._unit = requireNonNull(unit, MessageFormat.format(RESOURCES.getString("paramNullErr"),"unit"));
 
         param._numElements = size;
         param._values = ArrayFactory.DOUBLES_FACTORY.array(size);
@@ -108,12 +110,8 @@ public final class ArrayParam<Q extends Quantity> extends UnitParameter<Q, Array
      * @return An array with the specified name, array of values and units.
      */
     public static <Q extends Quantity> ArrayParam<Q> valueOf(CharSequence name, Unit<Q> unit, double[] values) {
-        if (unit == null)
-            throw new NullPointerException(MessageFormat.format(
-                    RESOURCES.getString("paramNullErr"),"unit"));
-        if (values == null)
-            throw new NullPointerException(MessageFormat.format(
-                    RESOURCES.getString("paramNullErr"),"values"));
+        requireNonNull(unit, MessageFormat.format(RESOURCES.getString("paramNullErr"),"unit"));
+        requireNonNull(values, MessageFormat.format(RESOURCES.getString("paramNullErr"),"values"));
 
         ArrayParam param = ArrayParam.newInstance(name);
         param._unit = unit;
@@ -138,12 +136,8 @@ public final class ArrayParam<Q extends Quantity> extends UnitParameter<Q, Array
      * @return An array with the specified name, list of values and units.
      */
     public static <Q extends Quantity> ArrayParam<Q> valueOf(CharSequence name, Unit<Q> unit, List<Double> values) {
-        if (unit == null)
-            throw new NullPointerException(MessageFormat.format(
-                    RESOURCES.getString("paramNullErr"),"unit"));
-        if (values == null)
-            throw new NullPointerException(MessageFormat.format(
-                    RESOURCES.getString("paramNullErr"),"values"));
+        requireNonNull(unit, MessageFormat.format(RESOURCES.getString("paramNullErr"),"unit"));
+        requireNonNull(values, MessageFormat.format(RESOURCES.getString("paramNullErr"),"values"));
 
         int numElements = values.size();
         ArrayParam param = ArrayParam.newInstance(name);
@@ -249,7 +243,7 @@ public final class ArrayParam<Q extends Quantity> extends UnitParameter<Q, Array
      */
     @Override
     public ArrayParam<Q> to(Unit<Q> unit) throws ConversionException {
-        if ((_unit == unit) || this._unit.equals(unit))
+        if (Objects.equals(_unit, requireNonNull(unit)))
             return this;
         UnitConverter cvtr = Parameter.converterOf(_unit, unit);
         if (cvtr == UnitConverter.IDENTITY) { // No conversion necessary.
@@ -280,10 +274,8 @@ public final class ArrayParam<Q extends Quantity> extends UnitParameter<Q, Array
      */
     @Override
     public <R extends Quantity> ArrayParam<R> changeTo(Unit<R> unit) throws ConversionException {
-        if (unit == null)
-            throw new NullPointerException(MessageFormat.format(
-                    RESOURCES.getString("paramNullErr"),"unit"));
-        if ((_unit == unit) || this._unit.equals(unit))
+        requireNonNull(unit, MessageFormat.format(RESOURCES.getString("paramNullErr"),"unit"));
+        if (Objects.equals(_unit, unit))
             return (ArrayParam<R>)this;
         ArrayParam<R> result = (ArrayParam<R>)ArrayParam.copyOf(this);
         result._unit = unit;

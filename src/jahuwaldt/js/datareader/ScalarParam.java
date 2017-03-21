@@ -1,7 +1,7 @@
 /**
  * ScalarParam -- A parameter that contains a single scalar value.
  *
- * Copyright (C) 2003-2015, by Joseph A. Huwaldt. All rights reserved.
+ * Copyright (C) 2003-2017, by Joseph A. Huwaldt. All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify it under the terms
  * of the GNU Lesser General Public License as published by the Free Software Foundation;
@@ -19,6 +19,8 @@ package jahuwaldt.js.datareader;
 
 import jahuwaldt.js.param.Parameter;
 import java.text.MessageFormat;
+import java.util.Objects;
+import static java.util.Objects.requireNonNull;
 import javax.measure.converter.ConversionException;
 import javax.measure.quantity.Quantity;
 import javax.measure.unit.Unit;
@@ -31,7 +33,8 @@ import javolution.text.Text;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: March 5, 2003
- * @version October 15, 2015
+ * @version March 18, 2017
+ * @param <Q> Unit quantity type.
  */
 public final class ScalarParam<Q extends Quantity> extends UnitParameter<Q, ScalarParam> {
 
@@ -103,6 +106,8 @@ public final class ScalarParam<Q extends Quantity> extends UnitParameter<Q, Scal
     /**
      * Recycles a parameter instance immediately (on the stack when executing in a
      * StackContext).
+     *
+     * @param instance The instance to be recycled immediately.
      */
     public static void recycle(ScalarParam instance) {
         FACTORY.recycle(instance);
@@ -115,13 +120,18 @@ public final class ScalarParam<Q extends Quantity> extends UnitParameter<Q, Scal
     }
 
     /**
-     * Returns a scalar with the specified name, value and units (units may be not be
-     * <code>null</code>).
+     * Returns a scalar with the specified name, value and units.
+     *
+     * @param <Q>   The unit quantity type for this parameter.
+     * @param name  The name of the parameter (may not be null).
+     * @param value The value to assign to this scalar in the specified units.
+     * @param unit  The units for this scalar (may not be null).
+     * @return A new scalar with the specified value and units.
      */
     public static <Q extends Quantity> ScalarParam<Q> valueOf(CharSequence name, double value, Unit<Q> unit) {
 
-        ScalarParam<Q> param = ScalarParam.newInstance(name);
-        param._unit = unit;
+        ScalarParam<Q> param = ScalarParam.newInstance(requireNonNull(name));
+        param._unit = requireNonNull(unit);
         param._param = Parameter.valueOf(value, unit);
 
         return param;
@@ -131,15 +141,15 @@ public final class ScalarParam<Q extends Quantity> extends UnitParameter<Q, Scal
      * Returns the parameter equivalent to this parameter but stated in the specified
      * unit.
      *
-     * @param unit the unit of the parameter to be returned.
-     * @return a parameter equivalent to this parameter but stated in the specified unit.
+     * @param unit The unit of the parameter to be returned (may not be null).
+     * @return A parameter equivalent to this parameter but stated in the specified unit.
      * @throws ConversionException if the current model does not allows for conversion to
      * the specified unit.
      */
     @Override
     public ScalarParam<Q> to(Unit<Q> unit) throws ConversionException {
-        if ((_unit == unit) || this._unit.equals(unit))
-            return (ScalarParam<Q>)this;
+        if (Objects.equals(_unit, requireNonNull(unit)))
+            return this;
         ScalarParam<Q> result = ScalarParam.newInstance(getName());
         result._unit = unit;
         result._param = _param.to(unit);
@@ -150,17 +160,15 @@ public final class ScalarParam<Q extends Quantity> extends UnitParameter<Q, Scal
      * Returns the parameter that has the same values as this parameter but with the units
      * changed (<em>without</em> converting the values).
      *
-     * @param unit the unit of the parameter to be returned.
+     * @param unit The unit of the parameter to be returned (may not be null).
      * @return a parameter equivalent to this parameter but stated in the specified unit.
      * @throws ConversionException if the current model does not allows for conversion to
      * the specified unit.
      */
     @Override
     public <R extends Quantity> ScalarParam<R> changeTo(Unit<R> unit) throws ConversionException {
-        if (unit == null)
-            throw new NullPointerException(MessageFormat.format(
-                    RESOURCES.getString("paramNullErr"),"unit"));
-        if ((_unit == unit) || this._unit.equals(unit))
+        requireNonNull(unit, MessageFormat.format(RESOURCES.getString("paramNullErr"),"unit"));
+        if (Objects.equals(_unit, unit))
             return (ScalarParam<R>)this;
         ScalarParam<R> result = (ScalarParam<R>)FACTORY.object();
         result._unit = unit;
@@ -170,6 +178,8 @@ public final class ScalarParam<Q extends Quantity> extends UnitParameter<Q, Scal
 
     /**
      * Return the value of this parameter in reference SI units.
+     * 
+     * @return The value of this parameter in reference SI units.
      */
     public double getValueSI() {
         Unit<Q> SIUnit = (Unit<Q>)getUnit().getStandardUnit();
@@ -225,6 +235,8 @@ public final class ScalarParam<Q extends Quantity> extends UnitParameter<Q, Scal
     /**
      * Create a Text representation of this parameter which consists of the parameter's
      * name, value and unit.
+     * 
+     * @return The Text representation of this parameter.
      */
     @Override
     public Text toText() {
@@ -232,8 +244,10 @@ public final class ScalarParam<Q extends Quantity> extends UnitParameter<Q, Scal
     }
 
     /**
-     * Create a string representation of this parameter which consists of the parameter's
+     * Create a String representation of this parameter which consists of the parameter's
      * name + value + units.
+     * 
+     * @return A String representation of this parameter.
      */
     @Override
     public String toString() {
