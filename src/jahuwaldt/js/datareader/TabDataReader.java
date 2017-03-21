@@ -2,7 +2,7 @@
  * TabDataReader -- Translates data sets containing ArrayParam objects to and from tab
  * delimited arrays.
  *
- * Copyright (C) 2003-2015, by Joseph A. Huwaldt. All rights reserved.
+ * Copyright (C) 2003-2017, by Joseph A. Huwaldt. All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify it under the terms
  * of the GNU Lesser General Public License as published by the Free Software Foundation;
@@ -18,6 +18,7 @@
  */
 package jahuwaldt.js.datareader;
 
+import jahuwaldt.io.FileUtils;
 import jahuwaldt.js.util.TextTokenizer;
 import jahuwaldt.swing.AppUtilities;
 import java.awt.Frame;
@@ -41,8 +42,8 @@ import javolution.util.FastTable;
  *
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
- * @author Joseph A. Huwaldt Date: May 19, 2003
- * @version October 24, 2015
+ * @author Joseph A. Huwaldt, Date: May 19, 2003
+ * @version March 21, 2017
  */
 public class TabDataReader implements DataReader {
 
@@ -77,6 +78,8 @@ public class TabDataReader implements DataReader {
     /**
      * Returns the preferred file extension (not including the ".") for files of this
      * DataReader's type.
+     *
+     * @return The preferred file extension for this file's type.
      */
     @Override
     public String getExtension() {
@@ -105,17 +108,18 @@ public class TabDataReader implements DataReader {
      *                 exception).
      * @return DataReader.NO if the file is not recognized at all or DataReader.MAYBE if
      * the file has an appropriate extension.
+     * @throws java.io.IOException If the input stream could not be read.
      */
     @Override
     public int canReadData(String pathName, BufferedInputStream input) throws IOException {
 
         //  Get the file name extension.
-        String extension = getExtension(pathName).trim();
+        String extension = FileUtils.getExtension(pathName);
 
         // Get the list of extensions that we MIGHT be able to read.
         String[] extensions = RESOURCES.getString("tabExtensions").split(",");
         for (String ext : extensions) {
-            if (extension.equals(ext.trim()))
+            if (extension.equalsIgnoreCase(ext.trim()))
                 return MAYBE;
         }
 
@@ -123,24 +127,9 @@ public class TabDataReader implements DataReader {
     }
 
     /**
-     * Return the extension portion of the file's name. The extension will always be
-     * returned in lower case.
-     *
-     * @param name The name of the file, including the extension.
-     * @return The extension portion of the file's name or <code>null</code> if there is
-     *      no extension.
-     */
-    private static String getExtension(String name) {
-        if (name != null) {
-            int i = name.lastIndexOf('.');
-            if (i > 0 && i < name.length() - 1)
-                return name.substring(i + 1).toLowerCase();
-        }
-        return null;
-    }
-
-    /**
      * Returns true. This class can write data to a tabbed arrays formatted file.
+     * 
+     * @return Always returns true.
      */
     @Override
     public boolean canWriteData() {
@@ -177,7 +166,7 @@ public class TabDataReader implements DataReader {
             dialog.setVisible(true);
 
             //  Retrieve the selected case.
-            selected = (DataSet)dialog.getSelected();
+            selected = dialog.getSelected();
             dialog.dispose();
         }
         if (selected == null || selected.size() < 1)
@@ -281,6 +270,8 @@ public class TabDataReader implements DataReader {
 
     /**
      * Sets the default set name to use.
+     * 
+     * @param name The name to use as the default set name.
      */
     @Override
     public void setDefaultSetName(CharSequence name) {
