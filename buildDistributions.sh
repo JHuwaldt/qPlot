@@ -40,7 +40,7 @@ cp -r dist/qPlot_Windows/Sample\ Data $DEST_DIR/Sample\ Data
 tar -cvzf dist/$DEST_FILE_PFX.tgz -C dist $DEST_FILE_PFX
 
 # Build the source code distribution.
-DEST_FILE_PFX="qPot_Source"
+DEST_FILE_PFX="qPlot_Source"
 DEST_DIR="dist/"$DEST_FILE_PFX
 rm -rf $DEST_DIR &>/dev/null
 svn export file:///Users/jhuwaldt/Programming/Repositories/qPlot/trunk/ $DEST_DIR
