@@ -39,7 +39,7 @@ import javax.measure.unit.Unit;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: March 17, 2017
- * @version March 19, 2017
+ * @version March 25, 2017
  */
 public class TREETOPSDataReader implements DataReader {
 
@@ -370,6 +370,7 @@ public class TREETOPSDataReader implements DataReader {
                         break;
                         
                     case "YDOTJI":
+                    case "YDJI":
                         //  We have hinge velocity outputs.
                         arr = parseCRFElementOutput(parts, arr, 9, hvelData, HINGE, nativeUnits);
                         break;
