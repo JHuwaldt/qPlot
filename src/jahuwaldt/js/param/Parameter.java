@@ -59,7 +59,7 @@ import org.jscience.mathematics.structure.Field;
  * <p> Modified by: Joseph A. Huwaldt</p>
  *
  * @author Joseph A. Huwaldt Date: November 15, 2008
- * @version September 1, 2015
+ * @version March 10, 2017
  *
  * @param <Q> The Quantity (unit type, such as Length or Volume) of this parameter.
  *
@@ -245,9 +245,9 @@ public final class Parameter<Q extends Quantity> implements
             ZERO_FORCE = Parameter.newInstance(Force.UNIT);
             ZERO_FORCE._value = 0;
 
-            MULT_LOOKUP = new FastMap<Unit<?>, FastMap<Unit<?>, Unit<?>>>("UNITS_MULT_LOOKUP").setKeyComparator(FastComparator.DIRECT);
-            INV_LOOKUP = new FastMap<Unit<?>, Unit<?>>("UNITS_INV_LOOKUP").setKeyComparator(FastComparator.DIRECT);
-            CVTR_LOOKUP = new FastMap<Unit<?>, FastMap<Unit<?>, UnitConverter>>("UNITS_CVTR_LOOKUP").setKeyComparator(FastComparator.DIRECT);
+            MULT_LOOKUP = new FastMap<Unit<?>, FastMap<Unit<?>, Unit<?>>>("UNITS_MULT_2_LOOKUP").setKeyComparator(FastComparator.DIRECT);
+            INV_LOOKUP = new FastMap<Unit<?>, Unit<?>>("UNITS_INV_2_LOOKUP").setKeyComparator(FastComparator.DIRECT);
+            CVTR_LOOKUP = new FastMap<Unit<?>, FastMap<Unit<?>, UnitConverter>>("UNITS_CVTR_2_LOOKUP").setKeyComparator(FastComparator.DIRECT);
 
         } finally {
             ImmortalContext.exit();
