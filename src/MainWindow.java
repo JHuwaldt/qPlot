@@ -27,6 +27,8 @@ import java.util.logging.Logger;
 import java.util.zip.GZIPInputStream;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
+import javax.swing.event.ListSelectionEvent;
+import javax.swing.event.ListSelectionListener;
 import net.roydesign.app.AboutJMenuItem;
 import net.roydesign.app.QuitJMenuItem;
 
@@ -36,7 +38,7 @@ import net.roydesign.app.QuitJMenuItem;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt    Date: September 3, 2011
- * @version March 7, 2017
+ * @version June 25, 2019
  */
 @SuppressWarnings("serial")
 public class MainWindow extends JFrame {
@@ -56,6 +58,8 @@ public class MainWindow extends JFrame {
 	//	A list of optional plot definitions.
 	private PlotDefinitionList _plotDefs = null;
 	
+    //  A reference to the Reload button.
+    private JButton reloadButton;
 	
 	/**
 	*  Constructor for our application window.
@@ -133,10 +137,17 @@ public class MainWindow extends JFrame {
 		addButton.setCursor( Cursor.getPredefinedCursor( Cursor.HAND_CURSOR ) );
 		addButton.setToolTipText( resBundle.getString("addBtnToolTip") );
 		
-		JPanel addRemoveBtnPanel = new JPanel( new GridLayout( 2, 1, 15, 15 ) );
+		reloadButton = new JButton( resBundle.getString("reloadBtnText") );
+		reloadButton.addActionListener( AppUtilities.getActionListenerForMethod(this, "handleReload") );
+		reloadButton.setCursor( Cursor.getPredefinedCursor( Cursor.HAND_CURSOR ) );
+		reloadButton.setToolTipText( resBundle.getString("reloadBtnToolTip") );
+        reloadButton.setEnabled(false);
+		
+		JPanel addRemoveBtnPanel = new JPanel( new GridLayout( 3, 1, 15, 15 ) );
 		addRemoveBtnPanel.setBorder( new EmptyBorder( 20, 10, 20, 10 ) );
 		addRemoveBtnPanel.add( addButton );
 		addRemoveBtnPanel.add( removeButton );
+        addRemoveBtnPanel.add( reloadButton );
 
 		JButton plotButton = new JButton( resBundle.getString("plotBtnText") );
 		plotButton.addActionListener( AppUtilities.getActionListenerForMethod(this, "handlePlot") );
@@ -157,6 +168,20 @@ public class MainWindow extends JFrame {
 		runList = new JList( listModel );
 		runList.setPrototypeCellValue( "A Typical Run Name Entry Size" );
 		runList.setSelectionMode( ListSelectionModel.MULTIPLE_INTERVAL_SELECTION );
+        runList.addListSelectionListener(new ListSelectionListener() {
+            @Override
+            public void valueChanged(ListSelectionEvent e) {
+                JList lst = (JList)e.getSource();
+                if (!e.getValueIsAdjusting()) {
+                    if (lst.isSelectionEmpty()) {
+                        reloadButton.setEnabled(false);
+                    } else {
+                        reloadButton.setEnabled(true);
+                    }
+                }
+            }
+            
+        });
 		JScrollPane scrollPane = new JScrollPane( runList );
 		scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_ALWAYS);
 		scrollPane.setAlignmentX(JScrollPane.LEFT_ALIGNMENT);
@@ -252,6 +277,7 @@ public class MainWindow extends JFrame {
 						if (newData != null) {
 							//	Add the data from the file to the list in this window.
 							for (DataCase aCase : newData ) {
+                                aCase.setUserObject(theFile);
 								_data.add(aCase);
 								listModel.addElement(aCase);
 								++addedCount;
@@ -269,9 +295,9 @@ public class MainWindow extends JFrame {
 				LOGGER.log(Level.WARNING, null, ex);
 			}
 			
-			ev.dropComplete(true);
+            ev.dropComplete(true);
+            }
 		}
-	}
 	
 	
 	/**
@@ -555,6 +581,47 @@ public class MainWindow extends JFrame {
 	}
 	
     /**
+     * Handle the user clicking on the "Reload" button. Re-loads the currently selected
+     * data file.
+     *
+     * @param event
+     */
+    public void handleReload(ActionEvent event) {
+        if (!runList.isSelectionEmpty()) {
+
+            // Get a list of the items the user has selected.
+            List selection = runList.getSelectedValuesList();
+
+            //  Loop over all the selected rows.
+            for (Object item : selection) {
+                DataCase aCase = (DataCase)item;
+
+                //  Get the file associated with this case.
+                File theFile = (File)aCase.getUserObject();
+
+                //	Read the file and replace the current case in the list.
+                DataSet newData = readData(this, theFile, false);
+
+                if (newData != null) {
+                    //  Remove the original data.
+                    _data.remove(_data.indexOf(item));
+                    listModel.removeElement(item);
+
+                    //  Add the new data.
+                    for (DataCase aCase2 : newData) {
+                        aCase2.setUserObject(theFile);
+                        _data.add(aCase2);
+                        listModel.addElement(aCase2);
+                    }
+                }
+
+            }
+            
+			runList.clearSelection();
+        }
+    }
+	
+    /**
      * Handle the user clicking on the "Remove" button. Removes the selected runs from the
      * list of currently open runs.
      *
@@ -681,6 +748,7 @@ public class MainWindow extends JFrame {
 		
 			if (newData != null) {
 				for (DataCase aCase : newData ) {
+                    aCase.setUserObject(theFile);
 					_data.add(aCase);
 					listModel.addElement(aCase);
 				}
@@ -727,10 +795,12 @@ public class MainWindow extends JFrame {
 		for (int i=1; i < theFiles.size(); ++i) {
 			
 			//	Read the file and add it to the current window.
-			DataSet data = readData(window, theFiles.get(i), false);
+            File theFile = theFiles.get(i);
+			DataSet data = readData(window, theFile, false);
 		
 			if (nonNull(data)) {
 				for (DataCase aCase : data ) {
+                    aCase.setUserObject(theFile);
 					window._data.add(aCase);
 					window.listModel.addElement(aCase);
 				}

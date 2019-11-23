@@ -1,7 +1,7 @@
 /**
  * CLVTOPSDataReader -- Reads data from NASA TREETOPS/CLVTOPS simulation data files.
  *
- * Copyright (C) 2017, by Joseph A. Huwaldt. All rights reserved.
+ * Copyright (C) 2017-2019, by Joseph A. Huwaldt. All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify it under the terms
  * of the GNU Lesser General Public License as published by the Free Software Foundation;
@@ -39,7 +39,7 @@ import javax.measure.unit.Unit;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: March 17, 2017
- * @version March 25, 2017
+ * @version November 23, 2019
  */
 public class TREETOPSDataReader implements DataReader {
 
@@ -466,7 +466,7 @@ public class TREETOPSDataReader implements DataReader {
                 aLine = in.readLine();
             }
             
-        } catch (NoColumnNumberException | NumberFormatException ex) {
+        } catch (Throwable ex) {
             throw new IOException("Error parsing CRF file on line #" + in.getLineNumber() + ".", ex);
         }
     }
