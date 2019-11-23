@@ -1,7 +1,7 @@
 README for:  qPlot
 Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
-Version:  1.1.0
-Date:  March 21, 2017
+Version:  1.2.0
+Date:  November 23, 2019
 Web site:  http://thehuwaldtfamily.org/java/Applications/qPlot/qPlot.html
 
 
@@ -18,6 +18,10 @@ File formats that can be plotted with this program include:
 
 
 Revision History:
+Version: 1.2.0 23-NOV-2019
+* Added the ability to reload the selected data from the file it was originally loaded from.  This makes it a lot easier to view changes in data files that are being updated dynamically.
+* Improved the error messages received when reading a TREETOPS data file.
+
 Version: 1.1.0 21-MAR-2017
 * Added the ability to read and plot NASA TREETOPS/CLVTOPS data files.
 
