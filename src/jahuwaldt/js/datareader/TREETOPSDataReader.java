@@ -1,7 +1,7 @@
 /**
  * CLVTOPSDataReader -- Reads data from NASA TREETOPS/CLVTOPS simulation data files.
  *
- * Copyright (C) 2017-2019, by Joseph A. Huwaldt. All rights reserved.
+ * Copyright (C) 2017-2020, by Joseph A. Huwaldt. All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify it under the terms
  * of the GNU Lesser General Public License as published by the Free Software Foundation;
@@ -39,7 +39,7 @@ import javax.measure.unit.Unit;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: March 17, 2017
- * @version November 23, 2019
+ * @version January 22, 2020
  */
 public class TREETOPSDataReader implements DataReader {
 
@@ -189,14 +189,36 @@ public class TREETOPSDataReader implements DataReader {
     @Override
     public List<DataSet> read(String pathName, InputStream input) throws IOException {
         
-        //  Start by reading in the tabular data from the input stream pointing to the
-        //  *.dat file.
-        List<DataSet> data = datReader.read(pathName, input);
-        
         //  Define the units for the data.
         UnitSet nativeUnits = askForUnitSet();
         if (nativeUnits == null)
             return null;
+        
+        List<DataSet> data = read(pathName, input, nativeUnits);
+        
+        return data;
+    }
+
+   /**
+     * Method that reads in CLVTOPS formatted simulation data from the specified
+     * input stream and returns that data as a list of {@link DataSet} objects.
+     *
+     * @param pathName The path to the file to be read.  In addition to the *.dat file that
+     * this should point to, there must be a *.crf file with the same prefix in the same
+     * directory that will also be read in.
+     * @param input    An input stream containing the space delimited array data file (*.dat).
+     * @param nativeUnits The units for the data in the *.dat file.
+     * @return A list of DataSet objects that contains the data read in from the
+     * specified stream (will contain a single data set which will contain a single case
+     * with ArrayParam objects for each column).
+     * @throws IOException If there is a problem reading the specified stream.
+     */
+    public List<DataSet> read(String pathName, InputStream input, UnitSet nativeUnits) throws IOException {
+        Objects.requireNonNull(nativeUnits);
+        
+        //  Start by reading in the tabular data from the input stream pointing to the
+        //  *.dat file.
+        List<DataSet> data = datReader.read(pathName, input);
         
         //  Now parse the CRF file to define the names for each column in the table.
         File crfFile = new File(FileUtils.getFileNameWithoutExtension(pathName) + ".crf");
