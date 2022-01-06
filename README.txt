@@ -1,7 +1,7 @@
 README for:  qPlot
 Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
-Version:  1.2.1
-Date:  October 10, 2020
+Version:  1.2.2
+Date:  January 6, 2022
 Web site:  http://thehuwaldtfamily.org/java/Applications/qPlot/qPlot.html
 
 
@@ -18,6 +18,9 @@ File formats that can be plotted with this program include:
 
 
 Revision History:
+Version: 1.2.2 06-JAN-2022
+* Updated underlying unit package (jsr275_0.9.4_mod) to recognize additional unit abbreviations in plot definition files.  New abbreviations include: "nd" for non-dimensional, "hr" and "hrs" for hour, and "kft" for kilo-feet.
+
 Version: 1.2.1 10-OCT-2020
 * Fixed a bug with an underlying library (MRJAdapter) that wasn't compatible with recent versions of Java (Java 15 in particular).
 
