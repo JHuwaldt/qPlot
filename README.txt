@@ -52,7 +52,7 @@ Version 0.0.0 MAY-2003
 
 Legal notice:
 qPlot Java program for quickly plotting tabulated data.
-Copyright (C) 2011-2023, Joseph A. Huwaldt <jhuwaldt@mac.com>. All rights reserved.
+Copyright (C) 2011-2024, Joseph A. Huwaldt <jhuwaldt@mac.com>. All rights reserved.
 
 This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
 
