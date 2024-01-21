@@ -1,7 +1,7 @@
 README for:  qPlot
 Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
-Version:  1.3.0
-Date:  March 8, 2023
+Version:  1.3.1
+Date:  January 20, 2024
 Web site:  http://thehuwaldtfamily.org/java/Applications/qPlot/qPlot.html
 
 
@@ -18,8 +18,14 @@ File formats that can be plotted with this program include:
 
 
 Revision History:
+Version: 1.3.1 20-JAN-2024
+* Modified to remove the seriously out of date MRJAdapter and Bare Bones Browser Launcher libraries and replaced them with the now standard java.awt.Desktop class.
+* Modified MacOS application bundle to work better on modern versions of MacOS.
+* The MacOS version has a Java 11 compatible JRE bundled with the application (you do not need to have Java installed to run this version).
+* Created a new application icon.
+
 Version: 1.3.0 08-MAR-2023
-* Updated underlying unit package (jsr275_0.9.4_mod2) to recognize additional unit abbreviations in plot definition files.  New abbreviations include: "degF" for degrees Farenheit, "degC" for degrees Celsius and "degK" degrees Kelvin.
+* Updated underlying unit package (jsr275_0.9.4_mod2) to recognize additional unit abbreviations in plot definition files.  New abbreviations include: "degF" for degrees Fahrenheit, "degC" for degrees Celsius and "degK" degrees Kelvin.
 
 Version: 1.2.2 06-JAN-2022
 * Updated underlying unit package (jsr275_0.9.4_mod2) to recognize additional unit abbreviations in plot definition files.  New abbreviations include: "nd" for non-dimensional, "hr" and "hrs" for hour, and "kft" for kilo-feet.
@@ -46,7 +52,7 @@ Version 0.0.0 MAY-2003
 
 Legal notice:
 qPlot Java program for quickly plotting tabulated data.
-Copyright (C) 2011-2017, Joseph A. Huwaldt <jhuwaldt@mac.com>. All rights reserved.
+Copyright (C) 2011-2023, Joseph A. Huwaldt <jhuwaldt@mac.com>. All rights reserved.
 
 This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
 
@@ -60,7 +66,7 @@ Some of the code for this program is protected by the GNU Lesser General Public 
 Some of the code for this program is protected by the Apache License (http://ant.apache.org/license.html). You can find a copy of this license included with the program and with the source code.
 
 The source code for this program is available for download here:
-http://thehuwaldtfamily.org/java/Applications/TableReader/TableReader.html
+http://thehuwaldtfamily.org/java/Applications/qPlot/qPlot.html
 
 Feel free to contact me if you have any problems or questions about this program.
 

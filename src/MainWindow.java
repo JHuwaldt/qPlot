@@ -5,9 +5,7 @@ import jahuwaldt.js.datareader.DataCase;
 import jahuwaldt.js.datareader.DataReader;
 import jahuwaldt.js.datareader.DataReaderFactory;
 import jahuwaldt.js.datareader.DataSet;
-import jahuwaldt.swing.AppUtilities;
-import jahuwaldt.swing.MDIApplication;
-import jahuwaldt.swing.QuitListener;
+import jahuwaldt.swing.*;
 import java.awt.*;
 import java.awt.datatransfer.DataFlavor;
 import java.awt.datatransfer.UnsupportedFlavorException;
@@ -29,8 +27,6 @@ import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
-import net.roydesign.app.AboutJMenuItem;
-import net.roydesign.app.QuitJMenuItem;
 
 /**
  * Main window for the qPlot program. Most of the program code is based here.
@@ -38,13 +34,16 @@ import net.roydesign.app.QuitJMenuItem;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt    Date: September 3, 2011
- * @version June 25, 2019
+ * @version January 15, 2024
  */
 @SuppressWarnings("serial")
 public class MainWindow extends JFrame {
 
     //  The logger for this class.
     private static final Logger LOGGER = Logger.getLogger(MainWindow.class.getName());
+    
+    //  A count of how many windows have been opened.
+    private static int _windowCount = 0;
     
 	// The list of runs shown in the GUI.
 	private JList runList = null;
@@ -69,11 +68,16 @@ public class MainWindow extends JFrame {
 	*/
     @SuppressWarnings({"OverridableMethodCallInConstructor", "LeakingThisInConstructor"})
 	private MainWindow(DataSet newData) throws NoSuchMethodException {
-		super(MDIApplication.getInstance().getResourceBundle().getString("appName"));
+        super(MessageFormat.format(MDIApplication.getInstance().getResourceBundle().getString("mainTitle"), (_windowCount > 0 ? String.valueOf(_windowCount) : "")));
 		
 		//  Have the window dispose of itself when it closes.
 		this.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
 		
+        //  Define the window icon in the taskbar.
+        ImageIcon icon = AppUtilities.getResourceIcon(MDIApplication.getInstance().getResourceBundle().getString("applicationIconResName"), LOGGER);
+        if (icon != null)
+            this.setIconImage(icon.getImage());
+
 		//  Save a reference to the new data set.
 		_data = newData;
 		
@@ -85,18 +89,21 @@ public class MainWindow extends JFrame {
 		this.setJMenuBar(menuBar);
 
 		//	Register a quit listener so that the user can save unsaved changes before the application quits.
-		MDIApplication.getInstance().addQuitListener(new QuitListener() {
+        MDIApplication.addQuitListener(new QuitListener() {
             @Override
-			public boolean quit() {
-				return handleQuit();
-			}
-		});
-
+            public boolean quit() {
+                return handleQuit();
+            }
+        });
+        
 		//  Size the window.
 		this.pack();
 		
 		//  Position the window so that each new window can be seen.
 		AppUtilities.positionWindow( this, getWidth(), getHeight() );
+        
+        //  Increment the window count.
+        ++_windowCount;
 	}
 	
 
@@ -111,7 +118,7 @@ public class MainWindow extends JFrame {
     @Override
 	public void setTitle(String title) {
 		super.setTitle(title);
-		MDIApplication.getInstance().windowTitleChanged(this);
+		MDIApplication.windowTitleChanged(this);
 	}
 	
 	/**
@@ -209,7 +216,7 @@ public class MainWindow extends JFrame {
 		
 		
 		//  Add support for drag and drop to the run list.
-		DropTarget ignore = new DropTarget(runList, DnDConstants.ACTION_COPY, new FileDTListener(), true);
+		new DropTarget(runList, DnDConstants.ACTION_COPY, new FileDTListener(), true);
 	}
 	
 	/**
@@ -272,18 +279,7 @@ public class MainWindow extends JFrame {
 					//	Is the file a real file (and not a directory)?
 					if (theFile.isFile()) {
 						//	Try to read in this file.
-						DataSet newData = readData(MainWindow.this, theFile, true);
-						
-						if (newData != null) {
-							//	Add the data from the file to the list in this window.
-							for (DataCase aCase : newData ) {
-                                aCase.setUserObject(theFile);
-								_data.add(aCase);
-								listModel.addElement(aCase);
-								++addedCount;
-							}
-							_data.setName(newData.getName());
-						}
+                        addedCount += openFile(theFile);
 					}
 				}
 				
@@ -343,28 +339,22 @@ public class MainWindow extends JFrame {
 		menuStrings[row][2] = null;
 		JMenu menu = AppUtilities.buildMenu( this, resBundle.getString("fileMenuText"), menuStrings );
 		menuBar.add( menu );
-
+        
 		//	Add the Export As sub-menu.
 		JMenu exportMenu = buildExportMenu(menu.getItem(exportAsItem).getText());
 		if (nonNull(exportMenu)) {
 			menu.remove(exportAsItem);
 			menu.add(exportMenu, exportAsItem);
 		}
-
-		//  Add a Quit menu item.
-        MDIApplication guiApp = MDIApplication.getInstance();
-		QuitJMenuItem quit = guiApp.getQuitJMenuItem();
-		quit.addActionListener(new ActionListener() {
-            @Override
-			public void actionPerformed(ActionEvent e) {
-				MDIApplication.getInstance().handleQuit(e);
-			}
-		});
-		if (!QuitJMenuItem.isAutomaticallyPresent()) {
-			menu.addSeparator();
-			menu.add(quit);
-		}
-
+        
+        //  Add a Quit menu item (if it isn't automatically present).
+        AppGUI guiApp = (AppGUI)MDIApplication.getInstance();
+        if (!QuitJMenuItem.isAutomaticallyPresent()) {
+            menu.addSeparator();
+            menu.add(guiApp.getQuitJMenuItem());
+        }
+        
+        
 		// Set up the edit menu.
 		row=0;
 		menuStrings = new String[6][3];
@@ -393,22 +383,19 @@ public class MainWindow extends JFrame {
 		menuBar.add( menu );
 
 		//  Create a Window's menu.
-		menu = guiApp.newWindowsMenu(resBundle.getString("windowsMenuText"));
+		menu = MDIApplication.newWindowsMenu(resBundle.getString("windowsMenuText"));
 		menuBar.add(menu);
 		
-		//	Create an about menu item.
-		AboutJMenuItem about = guiApp.createAboutMenuItem();
-		
-		//	Create a "Help" menu for non-MacOS platforms.
-		if (!AboutJMenuItem.isAutomaticallyPresent()) {
-			//	Create Help menu.
-			menu = new JMenu(resBundle.getString("helpMenuText"));
-			menuBar.add(menu);
-			
-			//	Add the "About" item to the Help menu.
-			menu.add(about);
-		}
-		
+        //  Create an about menu item (if not automatically present).
+        if (!AboutJMenuItem.isAutomaticallyPresent()) {
+            //  Create Help menu.
+            menu = new JMenu(resBundle.getString("helpMenuText"));
+            menuBar.add(menu);
+            
+            //  Add the "About" item to the Help menu.
+            menu.add(guiApp.getAboutJMenuItem());
+        }
+        
 		return menuBar;
 	}
 
@@ -476,15 +463,14 @@ public class MainWindow extends JFrame {
 		private void handleSaveAs() {
 			if (_data.size() < 1)	return;
             
-            MDIApplication guiApp = MDIApplication.getInstance();
-			ResourceBundle resBundle = guiApp.getResourceBundle();
+			ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
 			
 			//	Set up the file name filter.
 			String extension = reader.getExtension();
 			ExtFilenameFilter filter = new ExtFilenameFilter(extension, reader.toString() + " File");
 
 			//	Build the directory and filename to prompt the user with.
-			String dir = guiApp.getPreferences().getLastPath();
+			String dir = MDIApplication.getInstance().getPreferences().getLastPath();
 			String fileName = resBundle.getString("untitled") + "." + extension;
 			
 			//	Replace any ":" characters with "_".
@@ -515,7 +501,7 @@ public class MainWindow extends JFrame {
 				exportData(reader, chosenFile);
 				
 				//	Store off the path reference for later use.
-				guiApp.getPreferences().setLastPath(chosenFile.getParent());
+				MDIApplication.getInstance().getPreferences().setLastPath(chosenFile.getParent());
 			}
 		}
 
@@ -598,11 +584,11 @@ public class MainWindow extends JFrame {
 
                 //  Get the file associated with this case.
                 File theFile = (File)aCase.getUserObject();
-
+                
                 //	Read the file and replace the current case in the list.
                 DataSet newData = readData(this, theFile, false);
 
-                if (newData != null) {
+                if (nonNull(newData)) {
                     //  Remove the original data.
                     _data.remove(_data.indexOf(item));
                     listModel.removeElement(item);
@@ -733,31 +719,18 @@ public class MainWindow extends JFrame {
      * @param event
      */
 	public void handleOpen( ActionEvent event ) {
-        MDIApplication guiApp = MDIApplication.getInstance();
-        ResourceBundle resBundle = guiApp.getResourceBundle();
+        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
 
 		try {
-			String dir = guiApp.getPreferences().getLastPath();
+			String dir = MDIApplication.getInstance().getPreferences().getLastPath();
 			File theFile = AppUtilities.selectFile(this, FileDialog.LOAD,
                     resBundle.getString("fileDialogLoad"), dir,
-					"", guiApp.getFilenameFilter());
+					"", MDIApplication.getFilenameFilter());
 			if (isNull(theFile))	return;
 			
-			//	Read the file and add it to the current window.
-			DataSet newData = readData(this, theFile, false);
-		
-			if (newData != null) {
-				for (DataCase aCase : newData ) {
-                    aCase.setUserObject(theFile);
-					_data.add(aCase);
-					listModel.addElement(aCase);
-				}
-				_data.setName(newData.getName());
-				
-				//	Store off the path reference for later use.
-				guiApp.getPreferences().setLastPath(theFile.getParent());
-			}
-			
+            //  Read in the file and add it to the current window.
+            openFile(theFile);
+            
 		} catch (Exception ex) {
             LOGGER.log(Level.SEVERE, null, ex);
 			AppUtilities.showException(null, resBundle.getString("unexpectedTitle"),
@@ -766,6 +739,33 @@ public class MainWindow extends JFrame {
 	    
 	}
 
+    /**
+     * Function that opens the specified data file and adds any cases in it to those
+     * in the current window.
+     * 
+     * @param theFile The data file to read in.
+     * @return A count of how many cases were read in from the file.
+     */
+    public int openFile(File theFile) {
+        
+        //	Read the file and add it to the current window.
+        DataSet newData = readData(this, theFile, false);
+        
+        int addedCount = 0;
+        if (nonNull(newData)) {
+            for (DataCase aCase : newData) {
+                aCase.setUserObject(theFile);
+                _data.add(aCase);
+                listModel.addElement(aCase);
+            }
+            _data.setName(newData.getName());
+            ++addedCount;
+
+        }
+        
+        return addedCount;
+    }
+    
     /**
      * Method that reads in the specified file and creates a new window for displaying
      * it's contents.
@@ -793,19 +793,9 @@ public class MainWindow extends JFrame {
 		
 		//	Add any other files that are to be plotted.
 		for (int i=1; i < theFiles.size(); ++i) {
-			
 			//	Read the file and add it to the current window.
             File theFile = theFiles.get(i);
-			DataSet data = readData(window, theFile, false);
-		
-			if (nonNull(data)) {
-				for (DataCase aCase : data ) {
-                    aCase.setUserObject(theFile);
-					window._data.add(aCase);
-					window.listModel.addElement(aCase);
-				}
-				window._data.setName(data.getName());
-			}
+            window.openFile(theFile);
 		}
 		window.setVisible(true);
 		
@@ -954,9 +944,8 @@ public class MainWindow extends JFrame {
      */
 	public void handleOpenPlotDefs( ActionEvent event ) {
 		
-        MDIApplication guiApp = MDIApplication.getInstance();
-        ResourceBundle resBundle = guiApp.getResourceBundle();
-		String dir = guiApp.getPreferences().getLastPath();
+        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
+		String dir = MDIApplication.getInstance().getPreferences().getLastPath();
 		ExtFilenameFilter filter = new ExtFilenameFilter("dat");
 		filter.addExtension("txt");
 		File theFile = AppUtilities.selectFile(this, FileDialog.LOAD, resBundle.getString("fileDialogLoad"),

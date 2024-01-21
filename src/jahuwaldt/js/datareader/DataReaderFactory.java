@@ -22,6 +22,7 @@ import java.net.URL;
 import java.text.MessageFormat;
 import java.util.Arrays;
 import java.util.Enumeration;
+import static java.util.Objects.requireNonNull;
 import java.util.Properties;
 import java.util.ResourceBundle;
 import javax.swing.JOptionPane;
@@ -268,18 +269,14 @@ public final class DataReaderFactory {
      * classloader. For simplicity, all errors are converted to RuntimeExceptions.
      */
     private static DataReader loadResource(final String className, final ClassLoader loader) {
-        if (className == null)
-            throw new IllegalArgumentException(MessageFormat.format(
-                    RESOURCES.getString("paramNullErr"), "className"));
-        if (loader == null)
-            throw new IllegalArgumentException(MessageFormat.format(
-                    RESOURCES.getString("paramNullErr"), "loader"));
+        requireNonNull(className, MessageFormat.format(RESOURCES.getString("paramNullErr"), "className"));
+        requireNonNull(loader, MessageFormat.format(RESOURCES.getString("paramNullErr"), "loader"));
 
         final Class<?> cls;
         final Object reader;
         try {
             cls = Class.forName(className, true, loader);
-            reader = cls.newInstance();
+            reader = cls.getDeclaredConstructor().newInstance();
 
         } catch (Exception e) {
             throw new RuntimeException(MessageFormat.format(

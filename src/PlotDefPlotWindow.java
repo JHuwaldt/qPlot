@@ -36,7 +36,7 @@ import org.jfree.chart.plot.XYPlot;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: September 3, 2011
- * @version March 7, 2017
+ * @version December 22, 2023
  */
 public class PlotDefPlotWindow extends PlotWindow {
 
@@ -100,7 +100,7 @@ public class PlotDefPlotWindow extends PlotWindow {
      */
     private void initialize(DataCase sampleCase) throws NoSuchMethodException, IllegalArgumentException {
 
-        if (_plotDefs.size() > 0) {
+        if (!_plotDefs.isEmpty()) {
             //	Layout the plot window.
             layoutWindow();
 
@@ -135,7 +135,7 @@ public class PlotDefPlotWindow extends PlotWindow {
 
     private static DataCase changeUnits(DataCase aCase, PlotDefinitionList plotDefLst) throws IllegalArgumentException {
         
-        if (plotDefLst.size() > 0) {
+        if (!plotDefLst.isEmpty()) {
             int numPlotDefs = plotDefLst.size();
 
             for (int i = 0; i < numPlotDefs; ++i) {
@@ -345,12 +345,11 @@ public class PlotDefPlotWindow extends PlotWindow {
      * @param event
      */
     public void handleExportDefPlots(ActionEvent event) {
-        MDIApplication guiApp = MDIApplication.getInstance();
-        ResourceBundle resBundle = guiApp.getResourceBundle();
+        ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
 
         try {
             //	Have the user select the directory to export the plots into.
-            String dir = guiApp.getPreferences().getLastPath();
+            String dir = MDIApplication.getInstance().getPreferences().getLastPath();
             if (dir != null) {
                 File theDir = new File(dir);
                 dir = theDir.getParent();
@@ -364,7 +363,7 @@ public class PlotDefPlotWindow extends PlotWindow {
             (new SaveDefPlotsTask(this, theDir)).execute();
 
             //	Save off the last directory to the preferences.
-            guiApp.getPreferences().setLastPath(theDir.getPath());
+            MDIApplication.getInstance().getPreferences().setLastPath(theDir.getPath());
 
         } catch (Exception e) {
             AppUtilities.showException(null, resBundle.getString("unexpectedTitle"),

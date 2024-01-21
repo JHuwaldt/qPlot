@@ -47,7 +47,7 @@ import org.jfree.data.xy.XYSeriesCollection;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: September 3, 2011
- * @version March 7, 2017
+ * @version December 22, 2023
  */
 public class PlotWindow extends AbstractPlotWindow {
 
@@ -534,8 +534,7 @@ public class PlotWindow extends AbstractPlotWindow {
         private void handleSaveAs() {
 
             //  Ask the user if they want to export all the data or only selected runs.
-            MDIApplication guiApp = MDIApplication.getInstance();
-            ResourceBundle resBundle = guiApp.getResourceBundle();
+            ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
             Object[] options = {resBundle.getString("exportPlotOptionAll"),
                                 resBundle.getString("exportPlotOptionSel"),
                                 resBundle.getString("cancel")};
@@ -552,7 +551,7 @@ public class PlotWindow extends AbstractPlotWindow {
             ExtFilenameFilter filter = new ExtFilenameFilter(extension, reader.toString() + " File");
 
             //  Build the directory and filename to prompt the user with.
-            String dir = guiApp.getPreferences().getLastPath();
+            String dir = MDIApplication.getInstance().getPreferences().getLastPath();
             String fileName = getDataName();
             
             //  Replace any ":" characters with "_".
@@ -583,7 +582,7 @@ public class PlotWindow extends AbstractPlotWindow {
                 exportData(reader, chosenFile, exportAllData);
                 
                 //  Store off the path reference for later use.
-                guiApp.getPreferences().setLastPath(chosenFile.getParent());
+                MDIApplication.getInstance().getPreferences().setLastPath(chosenFile.getParent());
             }
         }
 

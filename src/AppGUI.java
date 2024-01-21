@@ -1,27 +1,26 @@
 
-import com.centerkey.utils.BareBonesBrowserLaunch;
 import jahuwaldt.io.ExtFilenameFilter;
 import jahuwaldt.js.datareader.DataReader;
 import jahuwaldt.js.datareader.DataReaderFactory;
+import jahuwaldt.swing.AboutJMenuItem;
 import jahuwaldt.swing.AppUtilities;
 import jahuwaldt.swing.MDIApplication;
+import jahuwaldt.swing.QuitJMenuItem;
 import java.awt.Frame;
+import java.awt.Window;
+import java.awt.desktop.OpenFilesEvent;
+import java.awt.desktop.QuitEvent;
+import java.awt.desktop.QuitHandler;
+import java.awt.desktop.QuitResponse;
 import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.StringWriter;
-import java.net.URL;
-import static java.util.Objects.isNull;
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.ResourceBundle;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import javax.swing.*;
-import javax.swing.event.HyperlinkEvent;
-import javax.swing.event.HyperlinkListener;
-import net.roydesign.app.AboutJMenuItem;
-import net.roydesign.app.QuitJMenuItem;
-import net.roydesign.ui.StandardMacAboutFrame;
+import javax.swing.JMenu;
+import javax.swing.JMenuBar;
 
 /**
  * This class represents a multi-document interface GUI application.
@@ -29,7 +28,7 @@ import net.roydesign.ui.StandardMacAboutFrame;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: September 3, 2011
- * @version March 7, 2017
+ * @version January 20, 2024
  */
 public class AppGUI extends MDIApplication {
 
@@ -44,7 +43,8 @@ public class AppGUI extends MDIApplication {
      */
     @SuppressWarnings("OverridableMethodCallInConstructor")
     public AppGUI(ResourceBundle resBundle) throws Exception {
-
+        super(resBundle.getString("appName"));
+        
         // Set the system look and feel to hide that hideous Java LAF.
         AppUtilities.setSystemLAF();
 
@@ -54,9 +54,6 @@ public class AppGUI extends MDIApplication {
 
         //	Store the resource bundle.
         setResourceBundle(resBundle);
-
-        //	Set the application title.
-        setName(resBundle.getString("appName"));
 
         //  Get the list of data readers that are available.
         DataReader[] allReaders = DataReaderFactory.getAllReaders();
@@ -81,7 +78,7 @@ public class AppGUI extends MDIApplication {
                 fnFilter.addExtension(extension + ".gz");
             }
         }
-        this.setFilenameFilter(fnFilter);
+        setFilenameFilter(fnFilter);
 
         //  Create the menu bar.
         JMenuBar menuBar = createMenuBar();
@@ -91,6 +88,19 @@ public class AppGUI extends MDIApplication {
         //  When the last window is closed, a menu bar will remain for the application with no
         //  window open.  This is standard MacOS behavior and will do nothing on other platforms.
         setFramelessJMenuBar(menuBar);
+        
+        // Add an open files handler for MacOS.
+        MDIApplication.setOpenFileHandler(new java.awt.desktop.OpenFilesHandler() {
+            @Override
+            public void openFiles(OpenFilesEvent e) {
+                //  Loop over the files to be opened and open each in turn.
+                List<File> files = e.getFiles();
+                for (File file : files) {
+                    openFile(file);
+                }
+            }
+        });
+        
     }
 
     //-----------------------------------------------------------------------------------
@@ -108,7 +118,7 @@ public class AppGUI extends MDIApplication {
             // Create an instance of an application window to get the program rolling.
             window = MainWindow.newAppWindow(null);
             window.setVisible(true);
-            this.addWindow(window);
+            addWindow(window);
 
         } catch (Exception ex) {
             LOGGER.log(Level.SEVERE, null, ex);
@@ -134,106 +144,34 @@ public class AppGUI extends MDIApplication {
     }
 
     /**
-     * Create an about menu item for use in this application.
+     * Open the specified file in either the top window (if it is the right kind) or a new window.
      * 
-     * @return The about menu item for this program.
+     * @param theFile The file to be opened and read in.
      */
-    @Override
-    public AboutJMenuItem createAboutMenuItem() {
-
-        AboutJMenuItem about = this.getAboutJMenuItem();
-        about.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                ResourceBundle resBundle = getResourceBundle();
-
-                //  Load in the application's icon image.
-                Icon appIcon = getApplicationIcon();
-                if (isNull(appIcon)) {
-                    //  Use a generic icon since this app can't read it's custom icon.
-                    appIcon = UIManager.getIcon("OptionPane.informationIcon");
-                }
-
-                //  Read in the about box text information.
-                String credits = readAboutText(resBundle.getString("aboutTextURLStr"));
-
-                String aName = resBundle.getString("appName");
-                String aVersion = resBundle.getString("appVersion");
-                String aModDate = resBundle.getString("appModDate");
-                String copyright = resBundle.getString("copyright");
-                StandardMacAboutFrame f = new StandardMacAboutFrame(aName, aVersion + " - " + aModDate);
-                f.setApplicationIcon(appIcon);
-                f.setCopyright(copyright);
-                f.setCredits(credits, "text/html");
-                f.setHyperlinkListener(new HyperlinkListener() {
-                    @Override
-                    public void hyperlinkUpdate(HyperlinkEvent e) {
-                        if (e.getEventType() == HyperlinkEvent.EventType.ACTIVATED) {
-                            //  Display the selected URL in the default browser for this platform.
-                            BareBonesBrowserLaunch.openURL(e.getURL().toString());
-                        }
-                    }
-                });
-                f.setVisible(true);
-            }
-        });
-
-        return about;
-    }
-
-    /**
-     * Return the application icon for this program or null if one can not be found.
-     * 
-     * @return The application icon for this program.
-     */
-    public Icon getApplicationIcon() {
-        ResourceBundle resBundle = getResourceBundle();
-        
-        //  Load in the application's icon image.
-        Icon appIcon = null;
+    private void openFile(File theFile) {
         try {
-            URL imgURL = ClassLoader.getSystemResource(resBundle.getString("applicationIconURL"));
-            appIcon = new ImageIcon(imgURL);
-        } catch (Exception ex) {
-            LOGGER.log(Level.WARNING, null, ex);
-        }
-        
-        return appIcon;
-    }
+            Window tmp = getTopWindow();
+            if (tmp instanceof MainWindow) {
+                MainWindow topWindow = (MainWindow)tmp;
 
-    /**
-     * Method that handles reading in the contents of the text region of the about box
-     * from a text file.
-     */
-    private String readAboutText(String urlStr) {
-        String text;
-        try {
-
-            URL url = ClassLoader.getSystemResource(urlStr);
-
-            InputStreamReader reader = new InputStreamReader(url.openStream(), "UTF-8");
-            StringWriter writer = new StringWriter();
-            int character = reader.read();
-            while (character != -1) {
-                writer.write(character);
-                character = reader.read();
+                //  The top window is the right type. Use it.
+                topWindow.openFile(theFile);
+                
+            } else {
+                //  Create a new application window and read in the file.
+                List<File> fileLst = new ArrayList();
+                fileLst.add(theFile);
+                MainWindow.newWindowFromDataFile(null, fileLst,false, null);
             }
-            text = writer.toString();
-
-        } catch (IOException ex) {
-            LOGGER.log(Level.WARNING, null, ex);
-
-            //  Create a standard set of credits if we didn't find the text file.
-            text = "<html><body><b>Author:</b><br>Joseph A. Huwaldt<br>";
-            text += "<a href=\"mailto:jhuwaldt@mac.com\">jhuwaldt@mac.com</a><br>";
-            text += "<P ALIGN=CENTER><BR>" + getResourceBundle().getString("appName");
-            text += " comes with ABSOLUTELY NO WARRANTY;";
-            text += "</body></html>";
+            
+        } catch (Exception e) {
+            e.printStackTrace();
+            AppUtilities.showException(null, MDIApplication.getInstance().getResourceBundle().getString("unexpectedTitle"),
+                    MDIApplication.getInstance().getResourceBundle().getString("unexpectedMsg"), e);
         }
-
-        return text;
+         
     }
-
+    
     /**
      * Initializes and displays the menus associated with this application.
      */
@@ -270,20 +208,21 @@ public class AppGUI extends MDIApplication {
         JMenu menu = AppUtilities.buildMenu(this, resBundle.getString("fileMenuText"), menuStrings);
         menuBar.add(menu);
 
-        //  Add a Quit menu item.
-        QuitJMenuItem quit = this.getQuitJMenuItem();
-        quit.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                handleQuit(e);
-            }
-        });
+        //  Add a Quit menu item (if it isn't automatically present).
         if (!QuitJMenuItem.isAutomaticallyPresent()) {
             menu.addSeparator();
-            menu.add(quit);
+            menu.add(this.getQuitJMenuItem());
         }
-
-
+        
+        //  Add a Quit handler to ask the user if they want to save unsaved changes before quitting.
+        setQuitHandler(new QuitHandler() {
+            @Override
+            public void handleQuitRequestWith(QuitEvent e, QuitResponse response) {
+                handleQuit(e, response);
+            }
+        });
+        
+        
         // Set up the edit menu.
         row = 0;
         menuStrings = new String[6][3];
@@ -311,19 +250,19 @@ public class AppGUI extends MDIApplication {
         menu = AppUtilities.buildMenu(this, resBundle.getString("editMenuText"), menuStrings);
         menuBar.add(menu);
 
-        //	Create an about menu item.
-        AboutJMenuItem about = createAboutMenuItem();
-
-        //	Create a "Help" menu for non-MacOS platforms.
+        //	Register an about menu item handler.
+        setAboutHandler(AppUtilities.standardAboutHandler(resBundle, LOGGER));
+        
+        //  Create an about menu item (if not automatically present).
         if (!AboutJMenuItem.isAutomaticallyPresent()) {
-            //	Create Help menu.
+            //  Create Help menu.
             menu = new JMenu(resBundle.getString("helpMenuText"));
             menuBar.add(menu);
-
-            //	Add the "About" item to the Help menu.
-            menu.add(about);
+            
+            //  Add the "About" item to the Help menu.
+            menu.add(this.getAboutJMenuItem());
         }
-
+        
         return menuBar;
     }
 }

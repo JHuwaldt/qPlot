@@ -1,7 +1,7 @@
 /**
  * AbstractPlotWindow -- Partial implementation of a plot window.
  *
- * Copyright (C) 2011-2017, by Joseph A. Huwaldt. All rights reserved.
+ * Copyright (C) 2011-2024, by Joseph A. Huwaldt. All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify it under the terms
  * of the GNU Lesser General Public License as published by the Free Software Foundation;
@@ -17,9 +17,7 @@
  */
 
 import jahuwaldt.io.ExtFilenameFilter;
-import jahuwaldt.swing.AppUtilities;
-import jahuwaldt.swing.ImageSelection;
-import jahuwaldt.swing.MDIApplication;
+import jahuwaldt.swing.*;
 import java.awt.Dimension;
 import java.awt.Graphics2D;
 import java.awt.Image;
@@ -36,12 +34,10 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.text.MessageFormat;
-import static java.util.Objects.isNull;
-import static java.util.Objects.nonNull;
 import java.util.ResourceBundle;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 import javax.swing.*;
-import net.roydesign.app.AboutJMenuItem;
-import net.roydesign.app.QuitJMenuItem;
 import org.jfree.chart.ChartPanel;
 import org.jfree.chart.ChartUtilities;
 import org.jfree.chart.JFreeChart;
@@ -52,14 +48,17 @@ import org.jfree.chart.JFreeChart;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt Date: September 3, 2011
- * @version March 7, 2017
+ * @version January 15, 2024
  */
 public abstract class AbstractPlotWindow extends JFrame {
 
+    //  The logger for this class.
+    private static final Logger LOGGER = Logger.getLogger(AbstractPlotWindow.class.getName());
+    
     private static final long serialVersionUID = 1L;
 
-    private static final short fWidth = 1020;                   //  Application frame width & height.
-    private static final short fHeight = 640;
+    private static final short FRAME_WIDTH = 1020;   // Application frame width & height.
+    private static final short FRAME_HEIGHT = 640;
 
     //  The name of the plot.
     private final String _dataName;
@@ -73,22 +72,29 @@ public abstract class AbstractPlotWindow extends JFrame {
     /**
      * Construct a new AbstractPlotWindow with the given parameters.
      *
-     * @param title       The title for the window.
-     * @param dataName    Name of the data being plotted (possibly the name of the file it
-     *                    came from).
+     * @param title    The title for the window.
+     * @param dataName Name of the data being plotted (possibly the name of the file it
+     *                 came from).
+     * @throws java.lang.NoSuchMethodException if there is any problem creating the
+     * window.
      */
     @SuppressWarnings({"LeakingThisInConstructor", "OverridableMethodCallInConstructor"})
     public AbstractPlotWindow(String title, String dataName) throws NoSuchMethodException {
         super(title);
 
-        MDIApplication.getInstance().addWindow(this);
+        MDIApplication.addWindow(this);
         _dataName = dataName;
 
+        //  Define the window icon in the taskbar.
+        ImageIcon icon = AppUtilities.getResourceIcon(MDIApplication.getInstance().getResourceBundle().getString("applicationIconResName"), LOGGER);
+        if (icon != null)
+            this.setIconImage(icon.getImage());
+
         setResizable(true);
-        setSize(fWidth, fHeight);
+        setSize(FRAME_WIDTH, FRAME_HEIGHT);
 
         //  Position the window so that each new window can be seen.
-        AppUtilities.positionWindow(this, fWidth, fHeight);
+        AppUtilities.positionWindow(this, FRAME_WIDTH, FRAME_HEIGHT);
 
         //  Have the window dispose of itself when it closes.
         setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
@@ -96,7 +102,7 @@ public abstract class AbstractPlotWindow extends JFrame {
         //  Create a menu bar for this window.
         JMenuBar menuBar = createMenuBar();
         this.setJMenuBar(menuBar);
-        
+
     }
 
     /**
@@ -109,13 +115,13 @@ public abstract class AbstractPlotWindow extends JFrame {
     @Override
     public void setTitle(String title) {
         super.setTitle(title);
-        MDIApplication.getInstance().windowTitleChanged(this);
+        MDIApplication.windowTitleChanged(this);
     }
 
     /**
      * Return the name to use for the data in this window.
      *
-     * @return The name to use for the data in this window.
+     * @return The name for the data in this window.
      */
     public String getDataName() {
         return _dataName;
@@ -176,25 +182,19 @@ public abstract class AbstractPlotWindow extends JFrame {
         JMenu menu = AppUtilities.buildMenu(this, resBundle.getString("fileMenuText"), menuStrings);
         menuBar.add(menu);
 
-        //  Add the Export As sub-menu.
+        //  Add the "Export As" sub-menu.
         JMenu exportMenu = buildExportMenu(menu.getItem(exportAsMItem).getText());
         if (exportMenu != null) {
             menu.remove(exportAsMItem);
             menu.add(exportMenu, exportAsMItem);
         }
 
-        //  Add a Quit menu item.
-        QuitJMenuItem quit = guiApp.getQuitJMenuItem();
-        quit.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                MDIApplication.getInstance().handleQuit(e);
-            }
-        });
+        //  Add a Quit menu item (if it isn't automatically present).
         if (!QuitJMenuItem.isAutomaticallyPresent()) {
             menu.addSeparator();
-            menu.add(quit);
+            menu.add(guiApp.getQuitJMenuItem());
         }
+
 
         // Set up the edit menu.
         row = 0;
@@ -223,20 +223,17 @@ public abstract class AbstractPlotWindow extends JFrame {
         menuBar.add(menu);
 
         //  Create a Window's menu.
-        menu = guiApp.newWindowsMenu(resBundle.getString("windowsMenuText"));
+        menu = MDIApplication.newWindowsMenu(resBundle.getString("windowsMenuText"));
         menuBar.add(menu);
 
-        //  Create an about menu item.
-        AboutJMenuItem about = guiApp.createAboutMenuItem();
-
-        //  Create a "Help" menu for non-MacOS platforms.
+        //  Create an about menu item (if not automatically present).
         if (!AboutJMenuItem.isAutomaticallyPresent()) {
             //  Create Help menu.
             menu = new JMenu(resBundle.getString("helpMenuText"));
             menuBar.add(menu);
 
             //  Add the "About" item to the Help menu.
-            menu.add(about);
+            menu.add(guiApp.getAboutJMenuItem());
         }
 
         return menuBar;
@@ -248,24 +245,25 @@ public abstract class AbstractPlotWindow extends JFrame {
      *
      * @param title The title for the menu that is created.
      * @return A JMenu instance containing a list of all the objects that can write to
-     *         files in various formats. If there are no appropriate readers available,
-     *         null is returned.
-     * @throws java.lang.NoSuchMethodException
+     * files in various formats. If there are no appropriate readers available, null is
+     * returned.
+     * @throws java.lang.NoSuchMethodException if there is any problem building the export
+     * menu.
      */
     protected abstract JMenu buildExportMenu(String title) throws NoSuchMethodException;
 
     /**
-     * Return the panel used to display the chart (may be <code>null</code> if the chart
-     * has not been created yet).
+     * Return a reference to the panel used to display the chart (may be <code>null</code>
+     * if the chart has not been created yet).
      *
-     * @return The panel used to display the chart
+     * @return a reference to the chart panel.
      */
     public ChartPanel getChartPanel() {
         return _chartPanel;
     }
 
     /**
-     * Creates a panel that contains the chart of the data and modifies the chart pop-up
+     * Creates a panel that contains the chart of the data and modifies the chart's pop-up
      * menu to provide custom behavior.
      *
      * @param chart  The chart to add to the chart panel.
@@ -273,14 +271,15 @@ public abstract class AbstractPlotWindow extends JFrame {
      *               methods defined: "handlePrint(ActionEvent e)",
      *               "handlePageSetup(ActionEvent e)", "handleSaveAsPNG(ActionEvent e)",
      *               and "handleSaveAsSVG(ActionEvent e)".
-     * @throws java.lang.NoSuchMethodException
+     * @throws java.lang.NoSuchMethodException if there is any problem creating the chart
+     * panel.
      * @see getChartPanel
      */
     protected void createChartPanel(JFreeChart chart, Object target) throws NoSuchMethodException {
 
         _chartPanel = new ChartPanel(chart);
         _chartPanel.setMouseZoomable(true);
-        _chartPanel.setFillZoomRectangle(false);    //  Use an outline (performance issues on Windows with filled rectangle).
+        _chartPanel.setFillZoomRectangle(false);    // Use an outline (performance issues on Windows with filled rectangle).
         _chartPanel.setHorizontalAxisTrace(false);
         _chartPanel.setVerticalAxisTrace(false);
         _chartPanel.setPreferredSize(new Dimension(640, 480));
@@ -354,7 +353,7 @@ public abstract class AbstractPlotWindow extends JFrame {
      * Handle the user choosing "Save As PNG..." from the File menu. Saves the currently
      * displayed plot as a PNG format image file.
      *
-     * @param event The event that caused this method to be called.
+     * @param event The event that caused this method to be called. Ignored.
      */
     public void handleSaveAsPNG(ActionEvent event) {
         try {
@@ -362,19 +361,20 @@ public abstract class AbstractPlotWindow extends JFrame {
             doSaveAsPNG();
 
         } catch (IOException e) {
+            Logger.getLogger(AbstractPlotWindow.class.getName()).log(Level.SEVERE, null, e);
             String msg = e.getMessage();
-            if (isNull(msg)) {
+            if (msg == null) {
                 Throwable cause = e.getCause();
-                if (nonNull(cause))
+                if (cause != null)
                     msg = cause.getMessage();
             }
             ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
             JOptionPane.showMessageDialog(this, msg, resBundle.getString("ioErrorTitle"), JOptionPane.ERROR_MESSAGE);
 
         } catch (Exception e) {
+            Logger.getLogger(AbstractPlotWindow.class.getName()).log(Level.SEVERE, null, e);
             ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
             AppUtilities.showException(this, resBundle.getString("unexpectedTitle"), resBundle.getString("unexpectedMsg"), e);
-            e.printStackTrace();
         }
 
     }
@@ -383,7 +383,7 @@ public abstract class AbstractPlotWindow extends JFrame {
      * Handle the user choosing "Save As SVG..." from the File menu. Saves the currently
      * displayed plot as an SVG format file.
      *
-     * @param event The event that caused this method to be called.
+     * @param event The action event that caused this method to be called. Ignored.
      */
     public void handleSaveAsSVG(ActionEvent event) {
         try {
@@ -391,19 +391,20 @@ public abstract class AbstractPlotWindow extends JFrame {
             doSaveAsSVG();
 
         } catch (IOException e) {
+            Logger.getLogger(AbstractPlotWindow.class.getName()).log(Level.SEVERE, null, e);
             String msg = e.getMessage();
-            if (isNull(msg)) {
+            if (msg == null) {
                 Throwable cause = e.getCause();
-                if (nonNull(cause))
+                if (cause != null)
                     msg = cause.getMessage();
             }
             ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
             JOptionPane.showMessageDialog(this, msg, resBundle.getString("ioErrorTitle"), JOptionPane.ERROR_MESSAGE);
 
         } catch (Exception e) {
+            Logger.getLogger(AbstractPlotWindow.class.getName()).log(Level.SEVERE, null, e);
             ResourceBundle resBundle = MDIApplication.getInstance().getResourceBundle();
             AppUtilities.showException(this, resBundle.getString("unexpectedTitle"), resBundle.getString("unexpectedMsg"), e);
-            e.printStackTrace();
         }
 
     }
@@ -412,25 +413,26 @@ public abstract class AbstractPlotWindow extends JFrame {
      * Handle the user choosing "Page Setup..." from the File menu. Displays a Page Setup
      * dialog allowing the user to change the page settings.
      *
-     * @param event The event that caused this method to be called.
+     * @param event The action event that caused this method to be called. Ignored.
      */
     public void handlePageSetup(ActionEvent event) {
         PrinterJob job = PrinterJob.getPrinterJob();
-        if (isNull(_pf))
+        if (_pf == null)
             _pf = job.defaultPage();
         _pf = job.pageDialog(_pf);
     }
 
     /**
-     * Handle the user choosing "Print" from the File menu. Prints the currently displayed
-     * plot.
+     * Handle the user choosing "Print" from the File menu. Prints the currently
+     * displayed plot.
      *
-     * @param event The event that caused this method to be called.
+     * @param event The action event that caused this method to be called.
+     * Ignored.
      */
     public void handlePrint(ActionEvent event) {
         PrinterJob job = PrinterJob.getPrinterJob();
 
-        if (isNull(_pf))
+        if (_pf == null)
             _pf = job.defaultPage();
         job.setPrintable(getChartPanel(), _pf);
 
@@ -440,6 +442,7 @@ public abstract class AbstractPlotWindow extends JFrame {
                 job.print();
 
             } catch (PrinterException e) {
+                Logger.getLogger(AbstractPlotWindow.class.getName()).log(Level.SEVERE, null, e);
                 JOptionPane.showMessageDialog(this, e);
             }
         }
@@ -470,7 +473,7 @@ public abstract class AbstractPlotWindow extends JFrame {
                 dir, fileName, fnFilter, extension,
                 resBundle.getString("fileExistsMsgFmt"), resBundle.getString("warningTitle"));
 
-        if (nonNull(theFile)) {
+        if (theFile != null) {
             if (theFile.exists() && !theFile.canWrite())
                 throw new IOException(resBundle.getString("canNotWrite2File"));
 
@@ -509,7 +512,7 @@ public abstract class AbstractPlotWindow extends JFrame {
                 dir, fileName, fnFilter, extension,
                 resBundle.getString("fileExistsMsgFmt"), resBundle.getString("warningTitle"));
 
-        if (nonNull(theFile)) {
+        if (theFile != null) {
             if (theFile.exists() && !theFile.canWrite())
                 throw new IOException(resBundle.getString("canNotWrite2File"));
 
@@ -529,17 +532,16 @@ public abstract class AbstractPlotWindow extends JFrame {
      * Write .svg file based on provided JFreeChart.
      *
      * @param aChart       Chart to be written out as SVG.
-     * @param outputStream An OutputStream to a file that will hold SVG XML.
+     * @param outputStream An OutputStream to a file that will hold the SVG XML.
      * @param aWidth       Width of image.
      * @param aHeight      Height of image.
-     * @throws java.io.IOException If there is any problem saving the SVG file.
+     * @throws java.io.IOException if there is any problem writing out the SVG file.
      */
-    public void saveChartAsSVG(JFreeChart aChart, OutputStream outputStream,
-            int aWidth, int aHeight) throws IOException {
+    public void saveChartAsSVG(JFreeChart aChart, OutputStream outputStream, int aWidth, int aHeight) throws IOException {
 
-        // use reflection to get the SVG string
+        // Use reflection to get the SVG string
         String svg = generateSVG(aChart, getWidth(), getHeight());
-        if (isNull(svg))
+        if (svg == null)
             throw new IOException(MDIApplication.getInstance().getResourceBundle().getString("svgErrMsg"));
 
         PrintWriter output = new PrintWriter(new OutputStreamWriter(outputStream, "UTF-8"));
@@ -554,12 +556,11 @@ public abstract class AbstractPlotWindow extends JFrame {
      * is only supported if the JFreeSVG library is included on the classpath.
      *
      * @return A string containing an SVG element for the current chart, or
-     *         <code>null</code> if there is a problem with the method invocation by
-     *         reflection.
+     * <code>null</code> if there is a problem with the method invocation by reflection.
      */
     private static String generateSVG(JFreeChart chart, int width, int height) {
         Graphics2D g2 = createSVGGraphics2D(width, height);
-        if (isNull(g2))
+        if (g2 == null)
             throw new IllegalStateException("The JFreeSVG library could not be found.");
         
         // We suppress shadow generation, because SVG is a vector format and
@@ -571,24 +572,23 @@ public abstract class AbstractPlotWindow extends JFrame {
         try {
             Method m = g2.getClass().getMethod("getSVGElement");
             svg = (String)m.invoke(g2);
-        } catch (NoSuchMethodException | SecurityException | IllegalAccessException | 
-                IllegalArgumentException | InvocationTargetException ignore) {
+        } catch (NoSuchMethodException | SecurityException | IllegalAccessException | IllegalArgumentException | InvocationTargetException ignore) {
             // null will be returned
         }
+
 
         return svg;
     }
 
     private static Graphics2D createSVGGraphics2D(int w, int h) {
         try {
-            
+
             Class svgGraphics2d = Class.forName("org.jfree.graphics2d.svg.SVGGraphics2D");
             Constructor ctor = svgGraphics2d.getConstructor(int.class, int.class);
-            return (Graphics2D)ctor.newInstance(w, h);
-            
-        } catch (ClassNotFoundException | NoSuchMethodException | SecurityException | 
-                InstantiationException | IllegalAccessException | IllegalArgumentException | 
-                InvocationTargetException ignore) {
+            return (Graphics2D) ctor.newInstance(w, h);
+
+        } catch (ClassNotFoundException | NoSuchMethodException | SecurityException | InstantiationException
+                | IllegalAccessException | IllegalArgumentException | InvocationTargetException ignore) {
             return null;
         }
     }
@@ -597,7 +597,7 @@ public abstract class AbstractPlotWindow extends JFrame {
      * Handle the user choosing "Copy" from the Edit menu. Copies the currently displayed
      * plot as an image to the clipboard.
      *
-     * @param event The event that caused this method to be called.
+     * @param event The event that caused this method to be called. Ignored.
      */
     public void handleCopy(ActionEvent event) {
 

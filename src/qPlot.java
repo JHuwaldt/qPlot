@@ -1,7 +1,7 @@
 /*
  *  qPlot  -- A Java Application for quickly plotting tabulated data.
  *
- *  Copyright (C) 2011-2017, Joseph A. Huwaldt. All rights reserved.
+ *  Copyright (C) 2011-2023, Joseph A. Huwaldt. All rights reserved.
  *
  *  This program is free software; you can redistribute it and/or
  *  modify it under the terms of the GNU General Public License
@@ -38,7 +38,7 @@ import javax.measure.unit.UnitFormat;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: September 3, 2011
- * @version March 7, 2017
+ * @version December 9, 2023
  */
 public class qPlot implements MainApp {
 
@@ -75,9 +75,9 @@ public class qPlot implements MainApp {
                             
                     // Create an instance of our application.
                     if (args.length > 0) {
-                        qPlot ignore = new qPlot(args);
+                        new qPlot(args);
                     } else {
-                        qPlot ignore = new qPlot();
+                        new qPlot();
                     }
 
                 } catch (Exception e) {
@@ -101,13 +101,13 @@ public class qPlot implements MainApp {
         guiApp = new AppGUI(RESBUNDLE);
 
         //	Load in the user preferences.
-        prefs = new AppPreferences(this);
-        guiApp.setPreferences(prefs);
+        prefs = new AppPreferences();
+        MDIApplication.setPreferences(prefs);
 
         // Finally, create an instance of an application window to get the program rolling.
         Frame window = MainWindow.newAppWindow(null);
         window.setVisible(true);
-        guiApp.addWindow(window);
+        MDIApplication.addWindow(window);
     }
 
     /**
@@ -121,8 +121,8 @@ public class qPlot implements MainApp {
         guiApp = new AppGUI(RESBUNDLE);
 
         //	Load in the user preferences.
-        prefs = new AppPreferences(this);
-        guiApp.setPreferences(prefs);
+        prefs = new AppPreferences();
+        MDIApplication.setPreferences(prefs);
 
         //	Deal with the command line arguments.
 
@@ -144,7 +144,7 @@ public class qPlot implements MainApp {
             defsFile = new File(args[defIndex + 1]);
 
         //	Create an instance of the application window using the supplied data file.
-        if (argsNoOptions.size() > 0) {
+        if (!argsNoOptions.isEmpty()) {
             List<File> files = new ArrayList<>();
             for (String filename : argsNoOptions) {
                 File file = new File(filename);
@@ -152,7 +152,7 @@ public class qPlot implements MainApp {
             }
             Frame window = MainWindow.newWindowFromDataFile(new Frame(), files, true, defsFile);
             //  The window is made visible automatically.
-            guiApp.addWindow(window);
+            MDIApplication.addWindow(window);
 
         } else
             System.exit(0);
