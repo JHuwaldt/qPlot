@@ -18,7 +18,6 @@
 package jahuwaldt.swing;
 
 import javax.swing.JMenuItem;
-import java.awt.event.ActionListener;
 import static java.util.Objects.nonNull;
 
 /**
@@ -47,7 +46,7 @@ import static java.util.Objects.nonNull;
  * </ul>
  * 
  * MRJ Adapter 1.2, Modified by Joseph A. Huwaldt
- * @version December 12, 2023
+ * @version January 14, 2024
  */
 public class AboutJMenuItem extends JMenuItem {
 
