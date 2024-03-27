@@ -1,7 +1,7 @@
 /**
  * UnitSet -- A container for self-consistent and often coherent unit sets.
  *
- * Copyright (C) 2015-2017, by Joseph A. Huwaldt. All rights reserved.
+ * Copyright (C) 2008-2024, by Joseph A. Huwaldt. All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify it under the terms
  * of the GNU Lesser General Public License as published by the Free Software Foundation;
@@ -37,7 +37,7 @@ import javolution.xml.stream.XMLStreamException;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: July 12, 2008
- * @version March 19, 2017
+ * @version March 27, 2024
  */
 public final class UnitSet implements Cloneable {
 
@@ -59,6 +59,11 @@ public final class UnitSet implements Cloneable {
          * used.
          */
         US_FSS,
+        /**
+         * Constant used to indicate that coherent US Customary units (inch-slinch-sec) should be
+         * used.
+         */
+        US_ISS,
         /**
          * Constant used to indicate that coherent US Customary units (ft-lbm-sec) should be
          * used.
@@ -91,6 +96,7 @@ public final class UnitSet implements Cloneable {
     public static final Unit RAD = Angle.UNIT;
 
     private static final Unit<Acceleration> FPS2 = FOOT.divide(SECOND.pow(2)).asType(Acceleration.class);
+    private static final Unit<Acceleration> IPS2 = INCH.divide(SECOND.pow(2)).asType(Acceleration.class);
     
     //  A collection of unit sets (arrays of related and compatible units).
     private static final HashMap<SetType, Unit[]> sets = new HashMap();
@@ -119,7 +125,7 @@ public final class UnitSet implements Cloneable {
             sets.put(SetType.LENGTH, unitArr);
         }
         {
-            Unit[] unitArr = {GRAM, KILOGRAM, METRIC_TON, OUNCE, POUND, SLUG, TON_US};
+            Unit[] unitArr = {GRAM, KILOGRAM, METRIC_TON, OUNCE, POUND, SLUG, SLINCH, TON_US};
             sets.put(SetType.MASS, unitArr);
         }
         {
@@ -156,12 +162,12 @@ public final class UnitSet implements Cloneable {
        
         {
             Unit[] unitArr = {KILOGRAM.times(CM2), KILOGRAM.times(M2),
-                    POUND.times(IN2), POUND.times(FT2), SLUG.times(FT2)};
+                    POUND.times(IN2), POUND.times(FT2), SLUG.times(FT2), SLINCH.times(IN2)};
             sets.put(SetType.INERTIA, unitArr);
         }
         {
             Unit[] unitArr = {KILOGRAM.divide(CM3), KILOGRAM.divide(M3),
-                    POUND.divide(IN3), POUND.divide(FT3), SLUG.divide(IN3), SLUG.divide(FT3)};
+                    POUND.divide(IN3), POUND.divide(FT3), SLUG.divide(IN3), SLUG.divide(FT3), SLINCH.divide(IN3)};
             sets.put(SetType.MASS_DENSITY, unitArr);
         }
         {
@@ -217,6 +223,11 @@ public final class UnitSet implements Cloneable {
                 mass = SLUG;
                 break;
             
+            case US_ISS:
+                length = INCH;
+                mass = SLINCH;
+                break;
+                
             case US_FPS:
                 length = FOOT;
                 mass = POUND;
@@ -307,6 +318,8 @@ public final class UnitSet implements Cloneable {
             force = KILOGRAM_FORCE;
         else if (equivUnit(mass, SLUG) && equivUnit(accel, FPS2))
             force = POUND_FORCE;
+        else if (equivUnit(mass, SLINCH) && equivUnit(accel, IPS2))
+            force = POUND_FORCE;
         else if (equivUnit(mass, POUND) && equivUnit(accel, FPS2))
             force = POUNDAL;
         else if (equivUnit(mass, POUND) && equivUnit(accel, G))
@@ -342,6 +355,9 @@ public final class UnitSet implements Cloneable {
                     type = UnitSystem.US_FPS;
                     isCoherent = true;
                 }
+            } else if (length.equals(INCH) && mass.equals(SLINCH)) {
+                type = UnitSystem.US_ISS;
+                isCoherent = true;
             }
         }
         

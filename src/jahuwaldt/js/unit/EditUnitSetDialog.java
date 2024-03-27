@@ -1,3 +1,20 @@
+/**
+ * EditUnitSetDialog -- A dialog that allows the user to select a set of units to be used.
+ *
+ * Copyright (C) 2008-2024, by Joseph A. Huwaldt. All rights reserved.
+ *
+ * This library is free software; you can redistribute it and/or modify it under the terms
+ * of the GNU Lesser General Public License as published by the Free Software Foundation;
+ * either version 2 of the License, or (at your option) any later version.
+ *
+ * This library is distributed in the hope that it will be useful, but WITHOUT ANY
+ * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+ * PARTICULAR PURPOSE. See the GNU Library General Public License for more details.
+ *
+ * You should have received a copy of the GNU Lesser General Public License along with
+ * this program; if not, write to the Free Software Foundation, Inc., 59 Temple Place -
+ * Suite 330, Boston, MA 02111-1307, USA. Or visit: http://www.gnu.org/licenses/lgpl.html
+ */
 package jahuwaldt.js.unit;
 
 import jahuwaldt.swing.EscapeJDialog;
@@ -18,7 +35,7 @@ import javax.swing.JButton;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt, Date: July 21, 2008
- * @version March 17, 2017
+ * @version March 27, 2024
  */
 @SuppressWarnings("serial")
 public class EditUnitSetDialog extends EscapeJDialog implements ActionListener {
