@@ -14,12 +14,9 @@ package jahuwaldt.swing;
 
 import java.io.*;
 import java.util.Locale;
-import static java.util.Objects.isNull;
 import static java.util.Objects.nonNull;
 import javax.swing.JFrame;
 import javax.swing.JRootPane;
-
-
 
 /**
  * A set of utilities that are used by my programs when running under MacOS only. These
@@ -31,7 +28,7 @@ import javax.swing.JRootPane;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: September 3, 2000
- * @version December 3, 2023
+ * @version January 27, 2024
  */
 public class MacOSUtilities {
 
@@ -51,14 +48,14 @@ public class MacOSUtilities {
 	}
 
 	/**
-	*  Returns the a File reference to the specified resource in the MacOS X application
+	*  Returns the a File reference to the specified resource in the MacOS application
 	*  bundle's Resource directory.  This method takes advantage of the application
-	*  bundle's used by MacOS X to hide resources from the user.
-	*  If not running on a MacOS X system, then the resource is searched for in three
+	*  bundle's used by MacOS to hide resources from the user.
+	*  If not running on a MacOS system, then the resource is searched for in three
 	*  locations.  1st the directory that the application is running in.  2nd the
 	*  default application name supplied is combined with
 	*  ".app/Contents/Resources/" + resourceName and searched for in the current directory.
-	*  This is how a MacOS X application bundle would appear on a non-Mac system.
+	*  This is how a MacOS application bundle would appear on a non-Mac system.
 	*  Third, the default application name is combined with ".app/Contents/Resources/" + resourceName
 	*  and searched for in the install directory (if it can be determined).
 	*
@@ -73,7 +70,7 @@ public class MacOSUtilities {
 
         if (!file.exists()) {
 
-            //	Try looking in a MacOS X style application bundle in current (working) directory.
+            //	Try looking in a MacOS style application bundle in current (working) directory.
             String sep = System.getProperty("file.separator");
             StringBuilder path = new StringBuilder(defaultAppName);
             path.append(".app");
@@ -85,7 +82,7 @@ public class MacOSUtilities {
             path.append(resourceName);
             file = new File(path.toString());
 
-            //	Try looking for MacOS X style application bundle in install directory (if known).
+            //	Try looking for MacOS style application bundle in install directory (if known).
             if (!file.exists()) {
                 String installPath = System.getProperty("lax.root.install.dir");
                 if (installPath == null || installPath.equals(""))
@@ -110,13 +107,13 @@ public class MacOSUtilities {
 	/**
 	*  Returns the a File reference to the specified resource in the specified
 	*  sub-directory of the application bundle's Resource directory.  This
-	*  method takes advantage of the application bundle's used by MacOS X to
+	*  method takes advantage of the application bundle's used by MacOS to
 	*  hide resources from the user.
-	*  If not running on a MacOS X system, then the resource is searched for in three
+	*  If not running on a MacOS system, then the resource is searched for in three
 	*  locations.  1st the directory that the application is running in.  2nd the
 	*  default application name supplied is combined with
 	*  ".app/Contents/Resources/" + resourceName and searched for in the current directory.
-	*  This is how a MacOS X application bundle would appear on a non-Mac system.
+	*  This is how a MacOS application bundle would appear on a non-Mac system.
 	*  Third, the default application name is combined with ".app/Contents/Resources/" + resourceName
 	*  and searched for in the install directory (if it can be determined).
 	*
@@ -137,7 +134,7 @@ public class MacOSUtilities {
 
         if (!file.exists()) {
 
-            //	Try looking in a MacOS X style application bundle in current (working) directory.
+            //	Try looking in a MacOS style application bundle in current (working) directory.
             path = new StringBuffer(defaultAppName);
             path.append(".app");
             path.append(sep);
@@ -150,7 +147,7 @@ public class MacOSUtilities {
             path.append(resourceName);
             file = new File(path.toString());
 
-            //	Try looking for MacOS X style application bundle in install directory (if known).
+            //	Try looking for MacOS style application bundle in install directory (if known).
             if (!file.exists()) {
                 String installPath = System.getProperty("lax.root.install.dir");
                 if (installPath == null || installPath.equals(""))
@@ -172,6 +169,39 @@ public class MacOSUtilities {
 	}
 	
 	
+	/**
+	 * Return a reference to the MacOS application support folder.
+     * This method throws a <code>FileNotFoundException</code>
+	 * on other platforms, which is the same as what this method does on MacOS
+	 * when the folder can't be found.
+     * 
+     * @param appName The name of this application.
+	 * @param create whether to create the folder if it doesn't already exist
+	 * @return the application support folder object, or null
+	 * @exception FileNotFoundException when the folder can't be found
+	 */
+	public static File appSupportFolder(String appName, boolean create) throws FileNotFoundException {
+        if (!isMacOS())
+            throw new FileNotFoundException();
+        
+        //  Get the user's home directory path.
+        File home = new File(System.getProperty("user.home"));
+        
+        //  Construct the path to the Application Support folder for this application.
+        File appSpt = new File(home, "Library/Application Support");
+        if (!appSpt.exists() || !appSpt.canWrite())
+            throw new FileNotFoundException("Can't find \"Library/Application Support\" folder.");
+        
+        //  Construct the application support folder for this application.
+        File folder = new File(appSpt, appName);
+        
+        //  If the folder doesn't exist, create it.
+        if (create && !folder.exists())
+            folder.mkdir();
+        
+        return folder;
+    }
+    
     /**
      * Sets the "Window.documentModified" client property on the frame's root pane to the
      * value indicated. On a Mac, the modified-document mark is standardized as a black
