@@ -1,7 +1,7 @@
 /**
- * CLVTOPSDataReader -- Reads data from NASA TREETOPS/CLVTOPS simulation data files.
+ * TREETOPSDataReader -- Reads data from NASA TREETOPS/CLVTOPS simulation data files.
  *
- * Copyright (C) 2017-2020, by Joseph A. Huwaldt. All rights reserved.
+ * Copyright (C) 2017-2024, by Joseph A. Huwaldt. All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify it under the terms
  * of the GNU Lesser General Public License as published by the Free Software Foundation;
@@ -39,7 +39,7 @@ import javax.measure.unit.Unit;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: March 17, 2017
- * @version January 22, 2020
+ * @version March 27, 2024
  */
 public class TREETOPSDataReader implements DataReader {
 
@@ -318,6 +318,9 @@ public class TREETOPSDataReader implements DataReader {
             HashMap<String,List<String>> wjiData = new HashMap();
             HashMap<String,List<String>> qbodyData = new HashMap();
             HashMap<String,List<String>> rvectData = new HashMap();
+            HashMap<String,List<String>> massData = new HashMap();
+            HashMap<String,List<String>> cmData = new HashMap();
+            HashMap<String,List<String>> moipoiData = new HashMap();
             HashMap<String,List<String>> etaData = new HashMap();
             HashMap<String,List<String>> etaDotData = new HashMap();
             HashMap<String,List<String>> udjbjData = new HashMap();
@@ -368,7 +371,7 @@ public class TREETOPSDataReader implements DataReader {
                     
                     case "UP":
                         //  We have an actuator output.
-                        arr = parseCRFDestInput(parts, arr, actuatorData, ACTUATOR, nativeUnits);
+                        arr = parseCRFDestInput(parts, arr, actuatorData, ACTUATOR);
                         break;
                         
                     case "THETA":
@@ -440,6 +443,21 @@ public class TREETOPSDataReader implements DataReader {
                     case "RHJ":
                         //  We have hinge location vector output.
                         arr = parseCRFElementOutput(parts, arr, 11, rvectData, BODY, nativeUnits);
+                        break;
+                        
+                    case "MASS":
+                        //  We have body mass output.
+                        arr = parseCRFElementOutput(parts, arr, 14, massData, BODY, nativeUnits);
+                        break;
+                       
+                    case "CM":
+                        //  We have body center of mass outputs.
+                        arr = parseCRFElementOutput(parts, arr, 15, cmData, BODY, nativeUnits);
+                        break;
+                       
+                    case "MOIPOI":
+                        //  We have body inertia outputs.
+                        arr = parseCRFElementOutput(parts, arr, 18, moipoiData, BODY, nativeUnits);
                         break;
                         
                     case "FCONI":
@@ -518,7 +536,7 @@ public class TREETOPSDataReader implements DataReader {
             idStr = tokens[3];
             
             //  Make sure it is actually a number (an exception is thrown if it is not).
-            int id = Integer.parseInt(idStr);
+            Integer.parseInt(idStr);
         }
         
         //  Determine the index of the output in this column.
@@ -653,11 +671,9 @@ public class TREETOPSDataReader implements DataReader {
      * @param existingData A dictionary containing data on the destinations that have
      *                     already been read in.
      * @param type         A constant representing the type of the data.
-     * @param nativeUnits  The unit set representing the native units for this TreeTops
-     *                     model.
      */
     private static ArrayParam parseCRFDestInput(String[] tokens, ArrayParam arr, 
-            HashMap<String,List<String>> existingData, String type, UnitSet nativeUnits) {
+            HashMap<String,List<String>> existingData, String type) {
 
         //  The output index number or element type.
         String inputIdxStr = tokens[2].trim();
@@ -668,7 +684,7 @@ public class TREETOPSDataReader implements DataReader {
             idStr = tokens[3].trim();
             
             //  Make sure it is actually a number (an exception thrown if it is not).
-            int id = Integer.parseInt(idStr);
+            Integer.parseInt(idStr);
         }
 
         //  Determine the index of the input in this column.
