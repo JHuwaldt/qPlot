@@ -42,7 +42,7 @@ import javax.swing.event.HyperlinkListener;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: February 16, 2000
- * @version January 15, 2024
+ * @version January 27, 2024
  */
 public class AppUtilities {
 
@@ -1293,7 +1293,7 @@ public class AppUtilities {
 
             //  Create a backup set of credits if we didn't find the text file.
             text = "<html><body><b>Author:</b><br>" + resBundle.getString("appAuthor") + "<br>";
-            text += "<a href=\"mailto:jhuwaldt@mac.com\">" + resBundle.getString("appAuthorEmail") + "</a><br>";
+            text += "<a href=\"mailto:" + resBundle.getString("appAuthorEmail") + "\">" + resBundle.getString("appAuthorEmail") + "</a><br>";
             text += "<P ALIGN=CENTER><BR>" + resBundle.getString("appName") + " comes with ABSOLUTELY NO WARRANTY;";
             text += "</body></html>";
         }
