@@ -1,7 +1,7 @@
 README for:  qPlot
 Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
-Version:  1.3.1
-Date:  January 20, 2024
+Version:  1.3.2
+Date:  March 27, 2024
 Web site:  http://thehuwaldtfamily.org/java/Applications/qPlot/qPlot.html
 
 
@@ -18,6 +18,9 @@ File formats that can be plotted with this program include:
 
 
 Revision History:
+Version: 1.3.2 27-MAR-2024
+* Modified to support recent versions of TREETOPS that have added mass properties outputs.
+
 Version: 1.3.1 20-JAN-2024
 * Modified to remove the seriously out of date MRJAdapter and Bare Bones Browser Launcher libraries and replaced them with the now standard java.awt.Desktop class.
 * Modified MacOS application bundle to work better on modern versions of MacOS.
