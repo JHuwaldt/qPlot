@@ -26,7 +26,7 @@ import java.util.zip.GZIPOutputStream;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: November 27, 2009
- * @version July 7, 2018
+ * @version March 28, 2024
  */
 public final class FileUtils {
     //  This class now requires Java 1.7 or later!
@@ -137,6 +137,38 @@ public final class FileUtils {
         return "";
     }
 
+    /**
+     * Sets the Java "user.dir" environment variable to the absolute path of the
+     * specified directory name. If the specified directory doesn't exist, this
+     * function tries to create it before setting the environment variable to it.
+     *
+     * @param directory_name The directory name to set the "user.dir" to.
+     * @return Returns true if the directory was set and false if it was not.
+     * @see getCurrentDirectory
+     */
+    public static boolean setCurrentDirectory(String directory_name) {
+        boolean result = false;  // Boolean indicating whether directory was set
+ 
+        File directory = new File(directory_name).getAbsoluteFile();
+        if (directory.exists() || directory.mkdirs()) {
+            result = (System.setProperty("user.dir", directory.getAbsolutePath()) != null);
+        }
+ 
+        return result;
+    }
+ 
+    /**
+     * Return the current working directory as defined by the "user.dir" environment
+     * variable as a File object.
+     *
+     * @return A File object representing the "user.dir" directory.
+     * @see setCurrentDirectory
+     */
+    public static File getCurrentDirectory() {
+        String path = System.getProperty("user.dir");
+        return new File(path).getAbsoluteFile();
+    }
+    
     /**
      * Copy a file from the source to the destination locations.
      *
