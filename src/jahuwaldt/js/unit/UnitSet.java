@@ -20,6 +20,7 @@ package jahuwaldt.js.unit;
 import java.beans.PropertyChangeListener;
 import java.beans.PropertyChangeSupport;
 import java.util.HashMap;
+import java.util.Objects;
 import javax.measure.converter.ConversionException;
 import javax.measure.converter.UnitConverter;
 import javax.measure.quantity.*;
@@ -37,7 +38,7 @@ import javolution.xml.stream.XMLStreamException;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: July 12, 2008
- * @version March 27, 2024
+ * @version March 28, 2024
  */
 public final class UnitSet implements Cloneable {
 
@@ -80,9 +81,10 @@ public final class UnitSet implements Cloneable {
      * The different unit set types in this collection.
      */
     public enum SetType {
-
-        TIME, LENGTH, MASS, ANGLE, AREA, VOLUME, VELOCITY, ACCELERATION, FORCE, INERTIA, MASS_DENSITY,
-        ANGULAR_VELOCITY, TORQUE
+        DIMENSIONLESS, TIME, LENGTH, MASS, ANGLE, AREA, VOLUME, VELOCITY, ACCELERATION,
+        FORCE, INERTIA, MASS_DENSITY, ANGULAR_VELOCITY, ANGULAR_ACCELERATION, TORQUE,
+        PRESSURE, ANGULAR_MOMENTUM, ANGULAR_MOMENTUM_RATE, MAGNETIC_FLUX_DENSITY,
+        INV_TIME, LINEAR_STIFFNESS, LINEAR_DAMPING, ROT_STIFFNESS, ROT_DAMPING
     }
 
     /**
@@ -99,7 +101,7 @@ public final class UnitSet implements Cloneable {
     private static final Unit<Acceleration> IPS2 = INCH.divide(SECOND.pow(2)).asType(Acceleration.class);
     
     //  A collection of unit sets (arrays of related and compatible units).
-    private static final HashMap<SetType, Unit[]> sets = new HashMap();
+    private static final HashMap<SetType, Unit[]> SETS = new HashMap();
 
     static {
         Unit<Length> CM = CENTIMETER;
@@ -116,67 +118,116 @@ public final class UnitSet implements Cloneable {
         Unit FT3 = FT2.times(FOOT);
 
         {
+            Unit[] unitArr = {Dimensionless.UNIT};
+            SETS.put(SetType.DIMENSIONLESS, unitArr);
+        }
+        {
             Unit[] unitArr = {SECOND, MINUTE, HOUR, DAY};
-            sets.put(SetType.TIME, unitArr);
+            SETS.put(SetType.TIME, unitArr);
+        }
+        {
+            Unit[] unitArr = {SECOND.inverse(), MINUTE.inverse(), HOUR.inverse(), DAY.inverse()};
+            SETS.put(SetType.INV_TIME, unitArr);
         }
         {
             Unit[] unitArr = {MM, CM, METER, KILOMETER,
                     INCH, FOOT, NAUTICAL_MILE, MILE};
-            sets.put(SetType.LENGTH, unitArr);
+            SETS.put(SetType.LENGTH, unitArr);
         }
         {
             Unit[] unitArr = {GRAM, KILOGRAM, METRIC_TON, OUNCE, POUND, SLUG, SLINCH, TON_US};
-            sets.put(SetType.MASS, unitArr);
+            SETS.put(SetType.MASS, unitArr);
         }
         {
             Unit[] unitArr = {RADIAN, DEGREE_ANGLE, REVOLUTION, SECOND_ANGLE, MINUTE_ANGLE };
-            sets.put(SetType.ANGLE, unitArr);
+            SETS.put(SetType.ANGLE, unitArr);
         }
         
         {
             Unit[] unitArr = {MM2, CM2, M2, HECTARE, KILOMETER.pow(2),
                     IN2, FT2, MILE.pow(2)};
-            sets.put(SetType.AREA, unitArr);
+            SETS.put(SetType.AREA, unitArr);
         }
         {
             Unit[] unitArr = {MM3, CM3, LITER, M3, KILOMETER.pow(3),
                     IN3, FT3, MILE.pow(3)};
-            sets.put(SetType.VOLUME, unitArr);
+            SETS.put(SetType.VOLUME, unitArr);
         }
         
         {
             Unit[] unitArr = {MM.divide(SECOND), CM.divide(SECOND), METERS_PER_SECOND, KILOMETERS_PER_HOUR,
                 INCH.divide(SECOND), FEET_PER_SECOND, KNOT, MILES_PER_HOUR};
-            sets.put(SetType.VELOCITY, unitArr);
+            SETS.put(SetType.VELOCITY, unitArr);
         }
         {
             Unit[] unitArr = {MM.divide(SECOND.pow(2)), CM.divide(SECOND.pow(2)), METERS_PER_SQUARE_SECOND,
                 INCH.divide(SECOND.pow(2)), FPS2, NonSI.G};
-            sets.put(SetType.ACCELERATION, unitArr);
+            SETS.put(SetType.ACCELERATION, unitArr);
         }
         
         {
             Unit[] unitArr = {DYNE, NEWTON, KILOGRAM_FORCE, POUND_FORCE, POUNDAL};
-            sets.put(SetType.FORCE, unitArr);
+            SETS.put(SetType.FORCE, unitArr);
         }
        
         {
             Unit[] unitArr = {KILOGRAM.times(CM2), KILOGRAM.times(M2),
                     POUND.times(IN2), POUND.times(FT2), SLUG.times(FT2), SLINCH.times(IN2)};
-            sets.put(SetType.INERTIA, unitArr);
+            SETS.put(SetType.INERTIA, unitArr);
         }
         {
             Unit[] unitArr = {KILOGRAM.divide(CM3), KILOGRAM.divide(M3),
                     POUND.divide(IN3), POUND.divide(FT3), SLUG.divide(IN3), SLUG.divide(FT3), SLINCH.divide(IN3)};
-            sets.put(SetType.MASS_DENSITY, unitArr);
+            SETS.put(SetType.MASS_DENSITY, unitArr);
         }
         {
             Unit[] unitArr = {RADIAN.divide(SECOND), DEGREE_ANGLE.divide(SECOND), REVOLUTION.divide(SECOND)};
-            sets.put(SetType.ANGULAR_VELOCITY, unitArr);
+            SETS.put(SetType.ANGULAR_VELOCITY, unitArr);
+        }
+        {
+            Unit[] unitArr = {AngularAcceleration.UNIT, DEGREE_ANGLE.divide(SECOND.pow(2)), REVOLUTION.divide(SECOND.pow(2))};
+            SETS.put(SetType.ANGULAR_ACCELERATION, unitArr);
+        }
+        {
+            Unit[] unitArr = {PASCAL, BAR, POUNDS_PER_SQUARE_INCH, POUNDS_PER_SQUARE_FOOT, 
+                ATMOSPHERE, MILLIMETER_OF_MERCURY};
+            SETS.put(SetType.PRESSURE, unitArr);
         }
         {
             Unit[] unitArr = {NEWTON.times(CM), Torque.UNIT, POUND_FORCE.times(INCH), POUND_FORCE.times(FOOT)};
-            sets.put(SetType.TORQUE, unitArr);
+            SETS.put(SetType.TORQUE, unitArr);
+        }
+        {
+            Unit[] unitArr = {KILOGRAM.times(CM.pow(2).divide(SECOND)), KILOGRAM.times(METER.pow(2).divide(SECOND)),
+                    POUND.times(FOOT.pow(2).divide(SECOND)), SLUG.pow(2).times(FOOT.divide(SECOND)) };
+            SETS.put(SetType.ANGULAR_MOMENTUM, unitArr);
+        }
+        {
+            Unit[] unitArr = {KILOGRAM.times(CM.divide(SECOND).pow(2)), KILOGRAM.times(METER.divide(SECOND).pow(2)),
+                    POUND.times(FOOT.divide(SECOND).pow(2)), SLUG.times(FOOT.divide(SECOND).pow(2)) };
+            SETS.put(SetType.ANGULAR_MOMENTUM_RATE, unitArr);
+        }
+        {
+            Unit[] unitArr = {TESLA, GAUSS, NEWTON.divide(AMPERE.times(METER)),POUND_FORCE.divide(AMPERE.times(FOOT))};
+            SETS.put(SetType.MAGNETIC_FLUX_DENSITY, unitArr);
+        }
+        {
+            Unit[] unitArr = {NEWTON.divide(CENTIMETER),LinearStiffness.UNIT,POUND_FORCE.divide(INCH),POUND_FORCE.divide(FOOT)};
+            SETS.put(SetType.LINEAR_STIFFNESS, unitArr);
+        }
+        {
+            Unit[] unitArr = {LinearDamping.UNIT,KILOGRAM.divide(SECOND),POUND_FORCE.divide(FEET_PER_SECOND)};
+            SETS.put(SetType.LINEAR_DAMPING, unitArr);
+        }
+        {
+            Unit[] unitArr = {JOULE.divide(RADIAN),RotationalStiffness.UNIT,NEWTON.times(METER).divide(DEG),
+                POUND_FORCE.times(FOOT).divide(RADIAN),POUND_FORCE.times(FOOT).divide(DEG)};
+            SETS.put(SetType.ROT_STIFFNESS, unitArr);
+        }
+        {
+            Unit[] unitArr = {NEWTON.times(CENTIMETER).times(SECOND).divide(RADIAN),JOULE.times(SECOND).divide(RADIAN),RotationalDamping.UNIT,
+                POUND_FORCE.times(INCH).times(SECOND).divide(RADIAN),POUND_FORCE.times(FOOT).times(SECOND).divide(RADIAN)};
+            SETS.put(SetType.ROT_DAMPING, unitArr);
         }
     }
 
@@ -204,7 +255,17 @@ public final class UnitSet implements Cloneable {
     private Unit<VolumetricDensity> massDensity;
     private Unit<Inertia> inertia;
     private Unit<AngularVelocity> angularVelocity;
+    private Unit<AngularAcceleration> angularAcceleration;
+    private Unit<Pressure> pressure;
     private Unit<Torque> torque;
+    private Unit<AngularMomentum> angMomentum;
+    private Unit<AngularMomentumRate> angMomentumRate;
+    private Unit<MagneticFluxDensity> magFluxDensity;
+    private Unit<InverseTime> invTime;
+    private Unit<LinearStiffness> linStiffness;
+    private Unit<LinearDamping> linDamping;
+    private Unit<RotationalStiffness> rotStiffness;
+    private Unit<RotationalDamping> rotDamping;
     
 
     /**
@@ -268,7 +329,7 @@ public final class UnitSet implements Cloneable {
      * @return The unit set array requested
      */
     public static Unit[] getSet(SetType type) {
-        return sets.get(type);
+        return SETS.get(type);
     }
 
     /**
@@ -331,7 +392,23 @@ public final class UnitSet implements Cloneable {
         inertia = mass.times(area).asType(Inertia.class);
         
         angularVelocity = angle.divide(time).asType(AngularVelocity.class);
+        angularAcceleration = angle.divide(time.pow(2)).asType(AngularAcceleration.class);
+        
+        pressure = force.divide(length.times(length)).asType(Pressure.class);
+        
         torque = force.times(length).asType(Torque.class);
+        
+        angMomentum = mass.times(length.pow(2).divide(time)).asType(AngularMomentum.class);
+        angMomentumRate = mass.times(length.divide(time).pow(2)).asType(AngularMomentumRate.class);
+
+        magFluxDensity = force.divide(AMPERE.times(length)).asType(MagneticFluxDensity.class);
+        
+        invTime = time.inverse().asType(InverseTime.class);
+        
+        linStiffness = force.divide(length).asType(LinearStiffness.class);
+        linDamping = force.divide(velocity).asType(LinearDamping.class);
+        rotStiffness = force.times(length).divide(angle).asType(RotationalStiffness.class);
+        rotDamping = force.times(length).divide(angularVelocity).asType(RotationalDamping.class);
         
         //  The derived units are not consistent.
         isConsistent = true;
@@ -446,11 +523,61 @@ public final class UnitSet implements Cloneable {
         if (!unitInSet(set, angularVelocity))
             addUnitToSet(set, angularVelocity);
         
+        //  Angular acceleration
+        set = getSet(SetType.ANGULAR_ACCELERATION);
+        if (!unitInSet(set, angularAcceleration))
+            addUnitToSet(set, angularAcceleration);
+        
+        //  Pressure
+        set = getSet(SetType.PRESSURE);
+        if (!unitInSet(set, pressure))
+            addUnitToSet(set, pressure);
+        
         //  Torque
         set = getSet(SetType.TORQUE);
         if (!unitInSet(set, torque))
             addUnitToSet(set, torque);
         
+        //  Angular Momentum
+        set = getSet(SetType.ANGULAR_MOMENTUM);
+        if (!unitInSet(set, angMomentum))
+            addUnitToSet(set, angMomentum);
+        
+        //  Angular Momentum Rate
+        set = getSet(SetType.ANGULAR_MOMENTUM_RATE);
+        if (!unitInSet(set, angMomentumRate))
+            addUnitToSet(set, angMomentumRate);
+        
+        //  Magnetic Flux Density
+        set = getSet(SetType.MAGNETIC_FLUX_DENSITY);
+        if (!unitInSet(set, magFluxDensity))
+            addUnitToSet(set, magFluxDensity);
+        
+        //  Inverse Time
+        set = getSet(SetType.INV_TIME);
+        if (!unitInSet(set, invTime))
+            addUnitToSet(set, invTime);
+        
+        //  Linear Stiffness
+        set = getSet(SetType.LINEAR_STIFFNESS);
+        if (!unitInSet(set, linStiffness))
+            addUnitToSet(set, linStiffness);
+        
+        //  Linear Damping
+        set = getSet(SetType.LINEAR_DAMPING);
+        if (!unitInSet(set, linDamping))
+            addUnitToSet(set, linDamping);
+        
+        //  Rotational Stiffness
+        set = getSet(SetType.ROT_STIFFNESS);
+        if (!unitInSet(set, rotStiffness))
+            addUnitToSet(set, rotStiffness);
+        
+        //  Rotational Damping
+        set = getSet(SetType.ROT_DAMPING);
+        if (!unitInSet(set, rotDamping))
+            addUnitToSet(set, rotDamping);
+                
     }
 
     /**
@@ -476,6 +603,15 @@ public final class UnitSet implements Cloneable {
         return newArray;
     }
 
+    /**
+     * Return the unit that represents a dimensionless quantity or no dimension.
+     * 
+     * @return The dimensionless unit.
+     */
+    public Unit<Dimensionless> dimensionless() {
+        return Dimensionless.UNIT;
+    }
+    
     /**
      * Return the duration of time units for this unit set.
      * 
@@ -672,6 +808,24 @@ public final class UnitSet implements Cloneable {
     }
     
     /**
+     * Return the angular acceleration units.
+     * 
+     * @return Angular acceleration units.
+     */
+    public Unit<AngularAcceleration> angularAcceleration() {
+        return angularAcceleration;
+    }
+    
+    /**
+     * Return the pressure units.
+     * 
+     * @return The pressure units.
+     */
+    public Unit<Pressure> pressure() {
+        return pressure;
+    }
+        
+    /**
      * Return the torque units.
      * 
      * @return The torque units.
@@ -680,6 +834,78 @@ public final class UnitSet implements Cloneable {
         return torque;
     }
     
+    /**
+     * Return the angular momentum units.
+     * 
+     * @return The angular momentum units.
+     */
+    public Unit<AngularMomentum> angularMomentum() {
+        return angMomentum;
+    }
+    
+    /**
+     * Return the angular momentum rate units.
+     * 
+     * @return The rate of change of angular momentum units.
+     */
+    public Unit<AngularMomentumRate> angularMomentumRate() {
+        return angMomentumRate;
+    }
+    
+    /**
+     * Return the magnetic flux density units.
+     * 
+     * @return The rate of change of angular momentum units.
+     */
+    public Unit<MagneticFluxDensity> magneticFluxDensity() {
+        return magFluxDensity;
+    }
+    
+    /**
+     * Return the inverse time units.
+     * 
+     * @return The inverse time duration units.
+     */
+    public Unit<InverseTime> inverseTime() {
+        return invTime;
+    }
+    
+    /**
+     * Return the linear stiffness (force/distance) units.
+     * 
+     * @return The linear stiffness units.
+     */
+    public Unit<LinearStiffness> linearStiffness() {
+        return linStiffness;
+    }
+    
+    /**
+     * Return the linear damping (force/velocity) units.
+     * 
+     * @return The linear damping units.
+     */
+    public Unit<LinearDamping> linearDamping() {
+        return linDamping;
+    }
+    
+    /**
+     * Return the rotational stiffness (energy/angle) units.
+     * 
+     * @return The rotational stiffness units.
+     */
+    public Unit<RotationalStiffness> rotationalStiffness() {
+        return rotStiffness;
+    }
+    
+    /**
+     * Return the rotational damping (energy/angular velocity) units.
+     * 
+     * @return The rotational damping units.
+     */
+    public Unit<RotationalDamping> rotationalDamping() {
+        return rotDamping;
+    }
+        
     /**
      * Creates and returns a copy of this object.
      * 
@@ -740,6 +966,26 @@ public final class UnitSet implements Cloneable {
             return false;
         if (!angularVelocity.equals(that.angularVelocity))
             return false;
+        if (!angularAcceleration.equals(that.angularAcceleration))
+            return false;
+        if (!pressure.equals(that.pressure))
+            return false;
+        if (!angMomentum.equals(that.angMomentum))
+            return false;
+        if (!angMomentumRate.equals(that.angMomentumRate))
+            return false;
+        if (!magFluxDensity.equals(that.magFluxDensity))
+            return false;
+        if (!invTime.equals(that.invTime))
+            return false;
+        if (!linStiffness.equals(that.linStiffness))
+            return false;
+        if (!linDamping.equals(that.linDamping))
+            return false;
+        if (!rotStiffness.equals(that.rotStiffness))
+            return false;
+        if (!rotDamping.equals(that.rotDamping))
+            return false;
         
         return torque.equals(that.torque);
     }
@@ -751,23 +997,10 @@ public final class UnitSet implements Cloneable {
      */
     @Override
     public int hashCode() {
-        int hash = 7;
-        hash = 53 * hash + this.type.hashCode();
-        hash = 53 * hash + this.time.hashCode();
-        hash = 53 * hash + this.length.hashCode();
-        hash = 53 * hash + this.mass.hashCode();
-        hash = 53 * hash + this.angle.hashCode();
-        
-        hash = 53 * hash + this.area.hashCode();
-        hash = 53 * hash + this.volume.hashCode();
-        hash = 53 * hash + this.velocity.hashCode();
-        hash = 53 * hash + this.accel.hashCode();
-        hash = 53 * hash + this.massDensity.hashCode();
-        hash = 53 * hash + this.inertia.hashCode();
-        hash = 53 * hash + this.angularVelocity.hashCode();
-        hash = 53 * hash + this.torque.hashCode();
-        
-        return hash;
+        return Objects.hash(type, time, length, mass, angle,
+                area, volume, velocity, accel, massDensity, inertia, angularVelocity, angularAcceleration,
+                pressure, torque, angMomentum, angMomentumRate, magFluxDensity, invTime, 
+                linStiffness, linDamping, rotStiffness, rotDamping);
     }
     
     /**
