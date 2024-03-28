@@ -55,6 +55,7 @@ public class TREETOPSDataReader implements DataReader {
     private static final String SENSOR = "Sensor";
     private static final String FUNCTION = "Function";
     private static final String ACTUATOR = "Actuator";
+    private static final String DEVICE = "Device";
     private static final String CONTROLLER_OUT = "Controller Output";
     private static final String CONTROLLER_IN = "Controller Input";
     
@@ -93,6 +94,7 @@ public class TREETOPSDataReader implements DataReader {
         IDABR.put(SENSOR, "SE");
         IDABR.put(FUNCTION, "FU");
         IDABR.put(ACTUATOR, "AC");
+        IDABR.put(DEVICE, "DEMAG");
         IDABR.put(CONTROLLER_OUT, "RC");
         IDABR.put(CONTROLLER_IN, "UC");
     }
@@ -305,6 +307,7 @@ public class TREETOPSDataReader implements DataReader {
             HashMap<String,List<String>> sensorData = new HashMap();
             HashMap<String,List<String>> functionData = new HashMap();
             HashMap<String,List<String>> actuatorData = new HashMap();
+            HashMap<String,List<String>> deviceData = new HashMap();
             HashMap<String,List<String>> controllerOutData = new HashMap();
             HashMap<String,List<String>> controllerInData = new HashMap();
             HashMap<String,List<String>> thetaData = new HashMap();
@@ -374,6 +377,11 @@ public class TREETOPSDataReader implements DataReader {
                         arr = parseCRFDestInput(parts, arr, actuatorData, ACTUATOR);
                         break;
                         
+                    case "DEMAG":
+                        //  We have device output.
+                        arr = parseCRFElementOutput(parts, arr, 0, deviceData, DEVICE, nativeUnits);
+                        break;
+                    
                     case "THETA":
                         //  We have hinge angle output.
                         arr = parseCRFElementOutput(parts, arr, 0, thetaData, HINGE, nativeUnits);

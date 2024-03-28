@@ -1,7 +1,7 @@
 README for:  qPlot
 Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
-Version:  1.3.2
-Date:  March 27, 2024
+Version:  1.3.3
+Date:  March 28, 2024
 Web site:  http://thehuwaldtfamily.org/java/Applications/qPlot/qPlot.html
 
 
@@ -18,6 +18,9 @@ File formats that can be plotted with this program include:
 
 
 Revision History:
+Version: 1.3.3 28-MAR-2024
+* Modified to add support TREETOPS device outputs (this had been missed earlier somehow).
+
 Version: 1.3.2 27-MAR-2024
 * Modified to support recent versions of TREETOPS that have added mass properties outputs.
 
