@@ -80,8 +80,8 @@
                 bundleid="jahuwaldt.${ant.project.name}"
                 highResolutionCapable="true"
                 allowMixedLocalizations="true"
-                vmoptions="-Xmx128m"
             >
+            <!--    vmoptions="-Xmx128m"-->
             
             <!-- MacOS specific options, optional -->
             <javaproperty name="apple.laf.useScreenMenuBar" value="true"/>
