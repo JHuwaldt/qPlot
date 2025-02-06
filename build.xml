@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project name="qPlot" default="install" basedir=".">
     <property name="dispName" value="qPlot"/> <!-- Application display name-->
-    <property name="version" value="1.3.3"/> <!-- MacOS version string -->
+    <property name="version" value="1.3.3b"/> <!-- MacOS version string -->
     <property name="src" location="src"/> <!-- java source folder -->
     <property name="bin" location="bin"/> <!-- intermediate build products -->
     <property name="jars" location="jars"/> <!-- jar files -->
@@ -81,7 +81,6 @@
                 highResolutionCapable="true"
                 allowMixedLocalizations="true"
             >
-            <!--    vmoptions="-Xmx128m"-->
             
             <!-- MacOS specific options, optional -->
             <javaproperty name="apple.laf.useScreenMenuBar" value="true"/>
@@ -130,6 +129,11 @@
             <arg line="-R ${jre_src}/${jre_name} &quot;${basedir}/${dist}/${application.jre}&quot;"/>
         </exec>
         
+        <!-- Ad hoc sign the executable -->
+        <exec executable="/usr/bin/codesign">
+            <arg line="--force --deep -s - &quot;${dist}/${dispName}.app&quot;"/>
+        </exec>
+        
     </target>
 
     <!-- Install target, for building the actual product -->
@@ -157,4 +161,5 @@
             <fileset dir="${basedir}/${dist}" includes="*.jar" />
         </delete>
     </target>
+    
 </project>

@@ -1,7 +1,7 @@
 README for:  qPlot
 Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
-Version:  1.3.3
-Date:  March 28, 2024
+Version:  1.3.3b
+Date:  February 5, 2025
 Web site:  http://thehuwaldtfamily.org/java/Applications/qPlot/qPlot.html
 
 
@@ -18,6 +18,9 @@ File formats that can be plotted with this program include:
 
 
 Revision History:
+Version: 1.3.3b 05-FEB-2025
+* Fixed an issue with running on MacOS 15.1. Other OS versions are unchanged.
+
 Version: 1.3.3 28-MAR-2024
 * Modified to add support TREETOPS device outputs (this had been missed earlier somehow).
 
@@ -58,7 +61,7 @@ Version 0.0.0 MAY-2003
 
 Legal notice:
 qPlot Java program for quickly plotting tabulated data.
-Copyright (C) 2011-2024, Joseph A. Huwaldt <jhuwaldt@mac.com>. All rights reserved.
+Copyright (C) 2011-2025, Joseph A. Huwaldt <jhuwaldt@mac.com>. All rights reserved.
 
 This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version.
 
