@@ -1,7 +1,7 @@
 /**
  * TextParam -- A parameter that contains a single text string.
  *
- * Copyright (C) 2003-2015, by Joseph A. Huwaldt. All rights reserved.
+ * Copyright (C) 2003-2025, by Joseph A. Huwaldt. All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify it under the terms
  * of the GNU Library General Public License as published by the Free Software Foundation;
@@ -28,7 +28,7 @@ import javolution.text.TextBuilder;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: March 5, 2003
- * @version October 15, 2015
+ * @version February 23, 2025
  */
 public final class TextParam extends DataParam {
 
@@ -45,6 +45,7 @@ public final class TextParam extends DataParam {
      *
      * @param name The name to be assigned to this parameter (may not be
      *             <code>null</code>).
+     * @return A new instance of this class with the specified name.
      */
     public static TextParam newInstance(CharSequence name) {
         TextParam o = FACTORY.object();
@@ -82,6 +83,8 @@ public final class TextParam extends DataParam {
     /**
      * Recycles a parameter instance immediately (on the stack when executing in a
      * StackContext).
+     *
+     * @param instance The instance of this class to recycle.
      */
     public static void recycle(TextParam instance) {
         FACTORY.recycle(instance);
@@ -94,6 +97,10 @@ public final class TextParam extends DataParam {
 
     /**
      * Returns a text parameter with the specified name and text (which may be null).
+     *
+     * @param name The name of the parameter.
+     * @param text The text to be stored with this parameter.
+     * @return A new instance of a text parameter with the specified name and text.
      */
     public static TextParam valueOf(CharSequence name, CharSequence text) {
 
@@ -106,6 +113,8 @@ public final class TextParam extends DataParam {
     /**
      * Return the text of this text parameter. Could return an empty string if there is no
      * text.
+     *
+     * @return The text of this text parameter
      */
     public Text getText() {
         return _value;
@@ -113,6 +122,8 @@ public final class TextParam extends DataParam {
 
     /**
      * Change the text contained in this parameter. The text can not be null.
+     *
+     * @param text The text to be stored in this parameter.
      */
     public void setText(CharSequence text) {
         if (text == null)

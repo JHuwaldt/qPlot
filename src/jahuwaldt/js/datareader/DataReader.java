@@ -1,7 +1,7 @@
 /**
  * DataReader -- Interface for classes that read and write data files.
  *
- * Copyright (C) 2003-2015, by Joseph A. Huwaldt. All rights reserved.
+ * Copyright (C) 2003-2025, by Joseph A. Huwaldt. All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify it under the terms
  * of the GNU Lesser General Public License as published by the Free Software Foundation;
@@ -33,7 +33,7 @@ import java.util.ResourceBundle;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: March 6, 2003
- * @version October 15, 2015
+ * @version February 23, 2025
  */
 public interface DataReader extends Comparable<DataReader> {
 
@@ -67,7 +67,7 @@ public interface DataReader extends Comparable<DataReader> {
      * @param input    An input stream containing the data to be read.
      * @return A list of DataSet objects that contain the data read in from the specified
      * stream.
-     * @throws Exception If there is a problem reading the specified stream.
+     * @throws IOException If there is a problem reading the specified stream.
      */
     public List<DataSet> read(String pathName, InputStream input) throws IOException;
 
@@ -82,7 +82,11 @@ public interface DataReader extends Comparable<DataReader> {
     public void write(OutputStream output, List<DataSet> data) throws IOException;
 
     /**
-     * Sets the default set name to use for data formats that do not have named data sets.
+     * Sets the default set name to use for data formats that do not have named
+     * data sets.
+     *
+     * @param name The default set name to use for data formats that do not have
+     *              named data sets.
      */
     public void setDefaultSetName(CharSequence name);
 
@@ -99,12 +103,16 @@ public interface DataReader extends Comparable<DataReader> {
      *         DataReader.YES if the file format is definitely recognized by this reader.
      *         DataReader.MAYBE if the file format might be readable by this reader, but
      *         that can't easily be determined without actually reading the file.
+     * @throws IOException if the data can not be read in.
      */
     public int canReadData(String pathName, BufferedInputStream input) throws IOException;
 
     /**
      * Returns true if this class can write at least some data in the format supported by
      * this class. Returns false if it can not.
+     *
+     * @return A value of true if this class can write at least some data, false
+     *         otherwise.
      */
     public boolean canWriteData();
 
@@ -124,6 +132,9 @@ public interface DataReader extends Comparable<DataReader> {
 
     /**
      * Returns the preferred file extension (not including the ".") for files of this
+     * DataReader's type.
+     *
+     * @return The preferred file extension (not including the ".") for files of this
      * DataReader's type.
      */
     public String getExtension();

@@ -810,9 +810,10 @@ public class TREETOPSDataReader implements DataReader {
      * This class can not write to the CLVTOPS format file(s), so this method always throws
      * an exception.
      * 
-     * @param parent
-     * @param data
-     * @return 
+     * @param parent the parent frame
+     * @param data the data to be selected from.
+     * @return the selected data.
+     * @throws UnsupportedOperationException always thrown
      */
     @Override
     public List<DataSet> selectDataForSaving(Frame parent, List<DataSet> data) {
@@ -827,6 +828,7 @@ public class TREETOPSDataReader implements DataReader {
      * @param output The output stream to which the data is to be written.
      * @param data   A list of {@link DataSet} objects containing data to be written out.
      * @throws IOException If there is a problem writing to the specified stream.
+     * @throws UnsupportedOperationException always thrown
      */
     @Override
     public void write(OutputStream output, List<DataSet> data) throws IOException {

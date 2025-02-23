@@ -1,7 +1,7 @@
 /**
  * DataParam -- A data parameter or variable in a case.
  *
- * Copyright (C) 2003-2015, by Joseph A. Huwaldt. All rights reserved.
+ * Copyright (C) 2003-2025, by Joseph A. Huwaldt. All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify it under the terms
  * of the GNU Lesser General Public License as published by the Free Software Foundation;
@@ -26,7 +26,7 @@ import javolution.text.Text;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: March 5, 2003
- * @version October 15, 2015
+ * @version February 23, 2025
  */
 public abstract class DataParam implements DataElement {
 
@@ -133,14 +133,18 @@ public abstract class DataParam implements DataElement {
     /**
      * Create a Text representation of this parameter which simply consists of the
      * parameter's name.
+     *
+     * @return A Text representation of this parameter
      */
     public Text toText() {
         return Text.valueOf(getName());
     }
 
     /**
-     * Create a string representation of this parameter which simply consists of the
+     * Create a String representation of this parameter which simply consists of the
      * parameter's name.
+     *
+     * @return A String representation of this parameter
      */
     @Override
     public String toString() {

@@ -13,11 +13,14 @@
 **/
 package jahuwaldt.swing;
 
-import javax.swing.*;
+import java.awt.Dimension;
+import java.awt.Font;
+import java.awt.Rectangle;
+import java.awt.geom.Rectangle2D;
+import java.io.OutputStream;
+import static java.util.Objects.isNull;
+import javax.swing.JTextArea;
 import javax.swing.text.BadLocationException;
-
-import java.io.*;
-import java.awt.*;
 
 /**
  * A JTextArea component that can display text that has been streamed to it
@@ -26,13 +29,13 @@ import java.awt.*;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Elliotte Rusty Harold	Date: 1999
- * @version September 14, 2012
+ * @version December 20, 2023
  *
  */
 @SuppressWarnings("serial")
 public class JStreamedTextArea extends JTextArea {
 
-    private OutputStream theOutput = new TextAreaOutputStream();
+    private final OutputStream theOutput = new TextAreaOutputStream();
     private boolean autoscroll = false;	//	Auto scroll to bottom when new content added if true.
 
     public JStreamedTextArea() {
@@ -47,6 +50,7 @@ public class JStreamedTextArea extends JTextArea {
         this("", rows, columns);
     }
 
+    @SuppressWarnings("OverridableMethodCallInConstructor")
     public JStreamedTextArea(String text, int rows, int columns) {
         super(text, rows, columns);
         this.setEditable(false);
@@ -71,6 +75,18 @@ public class JStreamedTextArea extends JTextArea {
         }
     }
 
+    @SuppressWarnings("null")
+    private static Rectangle toRectangle(Rectangle2D b) {
+        if (isNull(b))
+            return null;
+        if (b instanceof Rectangle) {
+            return (Rectangle) b;
+        } else {
+            return new Rectangle((int) b.getX(), (int) b.getY(),
+                    (int) b.getWidth(), (int) b.getHeight());
+        }
+    }
+    
     /**
      * Scroll to the bottom in a way that plays nice with Swing updates and that
      * does not remove the current user's selection.
@@ -81,7 +97,7 @@ public class JStreamedTextArea extends JTextArea {
             public void run() {
                 try {
                     int endPosition = getDocument().getLength();
-                    Rectangle bottom = modelToView(endPosition);
+                    Rectangle bottom = toRectangle(modelToView2D(endPosition));
                     scrollRectToVisible(bottom);
                 } catch (BadLocationException e) {
                     System.err.println("Could not scroll to " + e);

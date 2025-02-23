@@ -1,7 +1,7 @@
 /**
  * DataCase -- A collection of parameters that make up a single case in a data set.
  *
- * Copyright (C) 2003-2015, by Joseph A. Huwaldt. All rights reserved.
+ * Copyright (C) 2003-2025, by Joseph A. Huwaldt. All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify it under the terms
  * of the GNU Lesser General Public License as published by the Free Software Foundation;
@@ -32,7 +32,7 @@ import javolution.util.FastTable;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: March 5, 2003
- * @version October 15, 2015
+ * @version February 23, 2025
  */
 public final class DataCase extends DataElementList<DataParam> {
 
@@ -43,6 +43,7 @@ public final class DataCase extends DataElementList<DataParam> {
      *
      * @param name   The name to be assigned to this case (may not be <code>null</code>).
      * @param params A collection that contains a set of parameters.
+     * @return A new case made up of any DataParam objects found in the specified collection.
      * @throws ArrayIndexOutOfBoundsException if an array added to this case has a
      * different number of elements than an array already in this case.
      */
@@ -174,6 +175,8 @@ public final class DataCase extends DataElementList<DataParam> {
     /**
      * Returns the size of any array in this case (since all arrays must have the same
      * number of elements). If there are no arrays in this case, zero is returned.
+     *
+     * @return The size of any array in this case.
      */
     public int getAllowedArraySize() {
         int size = 0;
@@ -191,6 +194,8 @@ public final class DataCase extends DataElementList<DataParam> {
     /**
      * Returns a list of all the Text/Note objects in this case. If there are no text
      * parameters, null is returned.
+     *
+     * @return A list of all the Text/Note objects in this case.
      */
     public List<TextParam> getAllText() {
 
@@ -219,8 +224,10 @@ public final class DataCase extends DataElementList<DataParam> {
     }
 
     /**
-     * Returns a list of all the ScalarParam objects in this case. If there are no scalar
+     * Returns a list of all the {@link ScalarParam} objects in this case. If there are no scalar
      * parameters, null is returned.
+     *
+     * @return A list of all the ScalarParam objects in this case.
      */
     public List<ScalarParam> getAllScalars() {
 
@@ -236,8 +243,10 @@ public final class DataCase extends DataElementList<DataParam> {
     }
 
     /**
-     * Returns a list of all the ArrayParam objects in this case. If there are no array
+     * Returns a list of all the {@link ArrayParam} objects in this case. If there are no array
      * parameters, null is returned.
+     *
+     * @return A list of all the ArrayParam objects in this case.
      */
     public List<ArrayParam> getAllArrays() {
 
@@ -280,6 +289,8 @@ public final class DataCase extends DataElementList<DataParam> {
     /**
      * Recycles a case instance immediately (on the stack when executing in a
      * StackContext).
+     *
+     * @param instance The case instance to recycle.
      */
     public static void recycle(DataCase instance) {
         FACTORY.recycle(instance);

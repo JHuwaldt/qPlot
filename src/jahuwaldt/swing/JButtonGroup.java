@@ -23,7 +23,7 @@ import javax.swing.*;
  * <code>javax.swing.ButtonGroup</code> to provide methods that allow working
  * with button references instead of button models.
  *
- * Modified by Joseph A. Huwaldt, Date: September 16, 2012
+ * Modified by Joseph A. Huwaldt, Date: February 23, 2025
  *
  * @author Daniel Tofan
  * @version 1.0	April 2003
@@ -236,6 +236,7 @@ public class JButtonGroup extends ButtonGroup {
     /**
      * Checks whether the group contains the given button
      *
+     * @param button The button to search for in this button group.
      * @return
      * <code>true</code> if the button is contained in the group,
      * <code>false</code> otherwise
@@ -246,6 +247,9 @@ public class JButtonGroup extends ButtonGroup {
 
     /**
      * Enables or disables all the buttons in this button group.
+     *
+     * @param flag set to <code>true</code> to enable all the buttons in this group
+     * or <code>false</code> to disable them.
      */
     public void setEnabled(boolean flag) {
         List<AbstractButton> btns = getButtons();
@@ -256,6 +260,8 @@ public class JButtonGroup extends ButtonGroup {
 
     /**
      * Returns true if any button in this button group is enabled.
+     *
+     * @return <code>true</code> if any button in this group is enabled.
      */
     public boolean isEnabled() {
         List<AbstractButton> btns = getButtons();

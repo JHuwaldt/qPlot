@@ -1,7 +1,7 @@
 /**
  * DataElementList -- Interface in common to all data element lists.
  *
- * Copyright (C) 2003-2015, by Joseph A. Huwaldt. All rights reserved.
+ * Copyright (C) 2003-2025, by Joseph A. Huwaldt. All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify it under the terms
  * of the GNU Lesser General Public License as published by the Free Software Foundation;
@@ -29,7 +29,7 @@ import javolution.util.FastTable;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: March 5, 2003
- * @version October 15, 2015
+ * @version February 23, 2025
  */
 public abstract class DataElementList<E extends DataElement> extends AbstractList<E> implements DataElement, Reusable {
 
@@ -378,6 +378,8 @@ public abstract class DataElementList<E extends DataElement> extends AbstractLis
     /**
      * Create a Text representation of this data element which simply consists of the
      * element's name.
+     *
+     * @return A Text representation of this parameter
      */
     public Text toText() {
         return Text.valueOf(getName());

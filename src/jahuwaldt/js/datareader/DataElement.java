@@ -1,7 +1,7 @@
 /**
  * DataElement -- Defines the interface in common to all data elements..
  *
- * Copyright (C) 2003-2015, by Joseph A. Huwaldt. All rights reserved.
+ * Copyright (C) 2003-2025, by Joseph A. Huwaldt. All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify it under the terms
  * of the GNU Lesser General Public License as published by the Free Software Foundation;
@@ -25,7 +25,7 @@ import java.util.ResourceBundle;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: March 5, 2003
- * @version October 15, 2015
+ * @version February 23, 2025
  */
 public interface DataElement extends Comparable<DataElement> {
 
@@ -36,23 +36,32 @@ public interface DataElement extends Comparable<DataElement> {
     
     /**
      * Return the name of this data element.
+     *
+     * @return The name of this data element.
      */
     public CharSequence getName();
 
     /**
      * Change the name of this data element to the specified name.
+     *
+     * @param newName The name of this data element.
      */
     public void setName(CharSequence newName);
 
     /**
      * Return any user defined object associated with this data element. If there is no
      * user data, then null is returned.
+     *
+     * @return The user defined object associated with this data element or null
+     *          if there isn't any.
      */
     public Object getUserObject();
 
     /**
      * Set the user defined object associated with this data element. This can be used to
      * store any type of information with a data element that could be useful.
+     *
+     * @param data The user data to associate with this element.
      */
     public void setUserObject(Object data);
 }

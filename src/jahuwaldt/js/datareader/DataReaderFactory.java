@@ -1,7 +1,7 @@
 /**
  * DataReaderFactory -- Factory that returns appropriate DataReader objects.
  *
- * Copyright (C) 2003-2015, by Joseph A. Huwaldt. All rights reserved.
+ * Copyright (C) 2003-2025, by Joseph A. Huwaldt. All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify it under the terms
  * of the GNU Lesser General Public License as published by the Free Software Foundation;
@@ -23,6 +23,8 @@ import java.text.MessageFormat;
 import java.util.Arrays;
 import java.util.Enumeration;
 import static java.util.Objects.requireNonNull;
+import static java.util.Objects.isNull;
+import static java.util.Objects.nonNull;
 import java.util.Properties;
 import java.util.ResourceBundle;
 import javax.swing.JOptionPane;
@@ -40,7 +42,7 @@ import javolution.util.FastComparator;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: March 25, 2003
- * @version October 24, 2015
+ * @version February 23, 2025
  */
 public final class DataReaderFactory {
 
@@ -92,7 +94,7 @@ public final class DataReaderFactory {
 
         //  Get the list of data readers that are available.
         DataReader[] allReaders = getAllReaders();
-        if (allReaders == null || allReaders.length < 1)
+        if (isNull(allReaders) || allReaders.length < 1)
             throw new IOException(RESOURCES.getString("noReadersErr"));
 
         FastTable<DataReader> list = FastTable.newInstance();
@@ -162,6 +164,7 @@ public final class DataReaderFactory {
      *         if the user cancels the multiple reader selection dialog.
      * @throws IOException if an appropriate reader for the file could not be found.
      */
+    @SuppressWarnings("null")
     public static DataReader getReader(File theFile) throws IOException {
 
         if (!theFile.exists())
@@ -179,7 +182,7 @@ public final class DataReaderFactory {
 
         } finally {
             //  Make sure and close the input stream.
-            if (input != null)
+            if (nonNull(input))
                 input.close();
         }
 
@@ -201,8 +204,9 @@ public final class DataReaderFactory {
      * Loads a reader list that is a union of *all* resources named 'resourceName' as seen
      * by 'loader'. Null 'loader' is equivalent to the application loader.
      */
+    @SuppressWarnings("null")
     private static DataReader[] loadResourceList(final String resourceName, ClassLoader loader) {
-        if (loader == null)
+        if (isNull(loader))
             loader = ClassLoader.getSystemClassLoader();
 
         final FastSet<DataReader> result = FastSet.newInstance();
@@ -211,7 +215,7 @@ public final class DataReaderFactory {
             // NOTE: using getResources() here
             final Enumeration<URL> resources = loader.getResources(resourceName);
 
-            if (resources != null) {
+            if (nonNull(resources)) {
                 // merge all mappings in 'resources':
 
                 while (resources.hasMoreElements()) {
@@ -230,7 +234,7 @@ public final class DataReaderFactory {
                         continue;
 
                     } finally {
-                        if (urlIn != null)
+                        if (nonNull(urlIn))
                             try {
                                 urlIn.close();
                             } catch (Exception ignore) {

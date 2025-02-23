@@ -1,7 +1,7 @@
 /**
  * DataSet -- A collection of cases that make up a data set.
  *
- * Copyright (C) 2003-2015, by Joseph A. Huwaldt. All rights reserved.
+ * Copyright (C) 2003-2025, by Joseph A. Huwaldt. All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify it under the terms
  * of the GNU Lesser General Public License as published by the Free Software Foundation;
@@ -28,7 +28,7 @@ import javolution.context.ObjectFactory;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: March 5, 2003
- * @version October 13, 2015
+ * @version February 23, 2025
  */
 public final class DataSet extends DataElementList<DataCase> {
 
@@ -41,6 +41,7 @@ public final class DataSet extends DataElementList<DataCase> {
      * store a list of {@link DataCase} objects and any associated user data.
      *
      * @param name The name to be assigned to this set (may not be <code>null</code>).
+     * @return A new instance of a DateSet with the specified name.
      */
     public static DataSet newInstance(CharSequence name) {
         DataSet o = FACTORY.object();
@@ -68,6 +69,8 @@ public final class DataSet extends DataElementList<DataCase> {
     /**
      * Recycles a set instance immediately (on the stack when executing in a
      * StackContext).
+     *
+     * @param instance The instance of this class to recycle.
      */
     public static void recycle(DataSet instance) {
         FACTORY.recycle(instance);
@@ -86,6 +89,7 @@ public final class DataSet extends DataElementList<DataCase> {
      *
      * @param name  The name to be assigned to this set (may not be <code>null</code>).
      * @param cases A collection that contains a set of cases.
+     * @return A new DataSet with the specified name and collection of cases.
      */
     public static DataSet valueOf(String name, Collection<?> cases) {
 

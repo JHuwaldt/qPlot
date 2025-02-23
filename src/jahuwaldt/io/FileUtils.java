@@ -26,7 +26,7 @@ import java.util.zip.GZIPOutputStream;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: November 27, 2009
- * @version March 28, 2024
+ * @version February 23, 2025
  */
 public final class FileUtils {
     //  This class now requires Java 1.7 or later!
@@ -34,7 +34,7 @@ public final class FileUtils {
     /**
      * A list of characters that are illegal on some of the file systems supported by this
      * program. The characters in this list include:
-     * \n,\r,\t,\0,\f,',?,*,<,>,|,",:,~,@,!,#,[,],=,+,;, and ','.
+     * \n,\r,\t,\0,\f,',?,*,&lt;,&gt;,|,",:,~,@,!,#,[,],=,+,;, and ','.
      */
     private static final char[] ILLEGAL_CHARACTERS
             = {'\n', '\r', '\t', '\0', '\f', '`', '?', '*', '<', '>', '|', '\"', ':', '~', '@', '!', '#',
@@ -699,7 +699,7 @@ public final class FileUtils {
     }
 
     /**
-     * GZIP compress the src file writing to the destination file. The source &
+     * GZIP compress the src file writing to the destination file. The source &amp;
      * destination files may be identical.
      *
      * @param src The source file to be compressed. May not be null.
@@ -777,7 +777,7 @@ public final class FileUtils {
 
     /**
      * Un-GZIP the compressed src file writing the uncompressed data to the destination
-     * file. The source & destination files may be identical.
+     * file. The source &amp; destination files may be identical.
      *
      * @param src The GZIP compressed source file to be de-compressed. May not be null.
      * @param dst The destination file to uncompress the source file to. This may be
