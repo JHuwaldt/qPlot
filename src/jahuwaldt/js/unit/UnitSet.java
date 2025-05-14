@@ -1,7 +1,7 @@
 /**
  * UnitSet -- A container for self-consistent and often coherent unit sets.
  *
- * Copyright (C) 2008-2024, by Joseph A. Huwaldt. All rights reserved.
+ * Copyright (C) 2008-2025, by Joseph A. Huwaldt. All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify it under the terms
  * of the GNU Lesser General Public License as published by the Free Software Foundation;
@@ -38,7 +38,7 @@ import javolution.xml.stream.XMLStreamException;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: July 12, 2008
- * @version March 28, 2024
+ * @version May 14, 2025
  */
 public final class UnitSet implements Cloneable {
 
@@ -84,7 +84,17 @@ public final class UnitSet implements Cloneable {
         DIMENSIONLESS, TIME, LENGTH, MASS, ANGLE, AREA, VOLUME, VELOCITY, ACCELERATION,
         FORCE, INERTIA, MASS_DENSITY, ANGULAR_VELOCITY, ANGULAR_ACCELERATION, TORQUE,
         PRESSURE, ANGULAR_MOMENTUM, ANGULAR_MOMENTUM_RATE, MAGNETIC_FLUX_DENSITY,
-        INV_TIME, LINEAR_STIFFNESS, LINEAR_DAMPING, ROT_STIFFNESS, ROT_DAMPING
+        INV_TIME, LINEAR_STIFFNESS, LINEAR_DAMPING, ROT_STIFFNESS, ROT_DAMPING;
+        
+        /**
+         * Return the array of unit options for this unit set type.
+         *
+         * @return An array containing a set of specific units that apply to this type of
+         *         unit.
+         */
+        public Unit[] getSet() {
+            return UnitSet.getSet(this);
+        }
     }
 
     /**
