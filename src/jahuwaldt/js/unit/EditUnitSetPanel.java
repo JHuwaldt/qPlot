@@ -1,7 +1,7 @@
 /**
  * EditUnitSetPanel -- A panel that allows the user to select a set of units to be used.
  *
- * Copyright (C) 2008-2024, by Joseph A. Huwaldt. All rights reserved.
+ * Copyright (C) 2008-2025, by Joseph A. Huwaldt. All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify it under the terms
  * of the GNU Lesser General Public License as published by the Free Software Foundation;
@@ -20,6 +20,7 @@ package jahuwaldt.js.unit;
 import jahuwaldt.swing.JButtonGroup;
 import java.awt.Component;
 import java.awt.Dimension;
+import java.awt.Font;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.util.ResourceBundle;
@@ -38,7 +39,7 @@ import javax.swing.table.TableColumn;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt, Date: October 14, 2008
- * @version March 27, 2024
+ * @version June 3, 2025
  */
 @SuppressWarnings("serial")
 public class EditUnitSetPanel extends JPanel {
@@ -263,8 +264,14 @@ public class EditUnitSetPanel extends JPanel {
         panel.setBorder(BorderFactory.createTitledBorder(RESOURCES.getString("derivedUnitsLabel")));
         centerPanel.add(panel);
 
+        // Determine the best table row height for the user's environment.
+        Font defaultTableFont = UIManager.getFont("Table.font");
+        final int ROW_PADDING = 5;
+        int rowHeight         = defaultTableFont.getSize() + ROW_PADDING;
+        
         //  Create a table to display the derived units.
         derTable = new JTable(new DerivativeTableModel());
+        derTable.setRowHeight(rowHeight);
         derTable.setCellSelectionEnabled(false);
         derTable.setColumnSelectionAllowed(false);
         derTable.setRowSelectionAllowed(false);
