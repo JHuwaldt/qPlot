@@ -1,7 +1,7 @@
 README for:  qPlot
 Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
-Version:  1.3.3b
-Date:  February 5, 2025
+Version:  1.3.4
+Date:  January 26, 2026
 Web site:  http://thehuwaldtfamily.org/java/Applications/qPlot/qPlot.html
 
 
@@ -18,6 +18,9 @@ File formats that can be plotted with this program include:
 
 
 Revision History:
+Version: 1.3.4 26-JAN-2026
+* Fixed an issue with reading CSV files that have spaces or commas in the header line.
+
 Version: 1.3.3b 05-FEB-2025
 * Fixed an issue with running on MacOS 15.1. Other OS versions are unchanged.
 

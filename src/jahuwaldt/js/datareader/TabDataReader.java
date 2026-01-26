@@ -2,7 +2,7 @@
  * TabDataReader -- Translates data sets containing ArrayParam objects to and from tab
  * delimited arrays.
  *
- * Copyright (C) 2003-2017, by Joseph A. Huwaldt. All rights reserved.
+ * Copyright (C) 2003-2026, by Joseph A. Huwaldt. All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify it under the terms
  * of the GNU Lesser General Public License as published by the Free Software Foundation;
@@ -43,7 +43,7 @@ import javolution.util.FastTable;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: May 19, 2003
- * @version March 21, 2017
+ * @version January 26, 2026
  */
 public class TabDataReader implements DataReader {
 
@@ -205,8 +205,11 @@ public class TabDataReader implements DataReader {
         //  Tab files contain only a single case, so create that.
         DataCase aCase = DataCase.newInstance(_defaultSetName);
 
+        //  Get the file name extension.
+        String extension = FileUtils.getExtension(pathName);
+
         //  Parse out the parameter names from the 1st line.
-        FastTable<Text> names = inputParameterNames(reader);
+        FastTable<Text> names = inputParameterNames(extension, reader);
 
         //  Read in the optional units from the 2nd line.
         FastTable<Unit<?>> units = inputUnits(reader, names.size());
@@ -283,7 +286,7 @@ public class TabDataReader implements DataReader {
      * of the file. If the file does not contain a header line, then a list of generic
      * parameter names is returned.
      */
-    private FastTable<Text> inputParameterNames(LineNumberReader reader) throws IOException {
+    private FastTable<Text> inputParameterNames(String extension, LineNumberReader reader) throws IOException {
 
         //  Read in the 1st line.
         reader.mark(65536);
@@ -299,10 +302,10 @@ public class TabDataReader implements DataReader {
         FastTable<Text> pNames = FastTable.newInstance();
 
         //  Determine the delimiter(s) to use.
-        if (line.contains("\t"))
+        if ("csv".equals(extension))
+            DELIMITERS = ",";
+        else if (line.contains("\t"))
             DELIMITERS = "\t";
-        else
-            DELIMITERS = " ,\t";
 
         //  Create a tokenizer.
         TextTokenizer tokenizer = TextTokenizer.valueOf(line, DELIMITERS);
