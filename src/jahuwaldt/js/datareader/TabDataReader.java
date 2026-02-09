@@ -43,7 +43,7 @@ import javolution.util.FastTable;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: May 19, 2003
- * @version January 26, 2026
+ * @version February 9, 2026
  */
 public class TabDataReader implements DataReader {
 
@@ -469,7 +469,7 @@ public class TabDataReader implements DataReader {
 
                     //  Catch any NaNs.
                     double value = Double.NaN;
-                    if (!token.contentEquals("NAN")) {
+                    if (!(token.contentEquals("NAN") || token.endsWith("NAN(IND)"))) {
 
                         //  The POST2 to tabular data file converter has a bug that outputs
                         //  some numbers without the "E" exponent. This code trys to deal 
