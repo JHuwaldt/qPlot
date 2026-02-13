@@ -1,7 +1,7 @@
 README for:  qPlot
 Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
-Version:  1.3.5
-Date:  February 9, 2026
+Version:  1.4.0
+Date:  February 13, 2026
 Web site:  http://thehuwaldtfamily.org/java/Applications/qPlot/qPlot.html
 
 
@@ -18,6 +18,10 @@ File formats that can be plotted with this program include:
 
 
 Revision History:
+Version: 1.4.0 13-FEB-2026
+* Added the ability to read Matlab Level 5 files (V5, V6, and V7).
+* Improved the Matlab Level 4 (V4) reader/writer to be compatible with files that contain multiple 1D arrays (one for each parameter).
+
 Version: 1.3.5 09-FEB-2026
 * Fixed an issue with identifying NaN's in some tab delimited files.
 * Added ".profila" as a type of tab delimited ASCII file.
