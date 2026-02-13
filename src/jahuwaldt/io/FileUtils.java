@@ -26,7 +26,7 @@ import java.util.zip.GZIPOutputStream;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: November 27, 2009
- * @version February 23, 2025
+ * @version February 12, 2026
  */
 public final class FileUtils {
     //  This class now requires Java 1.7 or later!
@@ -100,6 +100,11 @@ public final class FileUtils {
      * @return The name of the specified file without the extension (if there is one).
      */
     public static String getFileNameWithoutExtension(String name) {
+        //  Ensure that we strip off any path info.
+        File file = new File(name);
+        name = file.getName();
+        
+        // Now remove the extension.
         int index = name.lastIndexOf('.');
         if (index > 0 && index <= name.length() - 2) {
             name = name.substring(0, index);
