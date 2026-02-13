@@ -1,8 +1,7 @@
 /*
  *   MatV4DataReader  -- Translates DataSets containing ArrayParams to and from MatLab V4 array files.
  *
- *   Copyright (C) 2008-2014 by Joseph A. Huwaldt
- *   All rights reserved.
+ *   Copyright (C) 2008-2026, by Joseph A. Huwaldt. All rights reserved.
  *   
  *   This library is free software; you can redistribute it and/or
  *   modify it under the terms of the GNU Lesser General Public
@@ -21,24 +20,12 @@
  */
 package jahuwaldt.js.datareader;
 
+import jahuwaldt.io.FileUtils;
 import jahuwaldt.swing.AppUtilities;
 import jahuwaldt.tools.math.MathTools;
 import java.awt.Frame;
-import java.io.BufferedInputStream;
-import java.io.BufferedReader;
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.OutputStream;
-import java.io.OutputStreamWriter;
-import java.nio.BufferUnderflowException;
-import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
-import java.nio.DoubleBuffer;
-import java.nio.FloatBuffer;
-import java.nio.IntBuffer;
-import java.nio.ShortBuffer;
+import java.io.*;
+import java.nio.*;
 import java.util.List;
 import javax.measure.quantity.Dimensionless;
 import javolution.context.ArrayFactory;
@@ -53,7 +40,7 @@ import javolution.util.FastTable;
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: September 7, 2008
- * @version April 27, 2014
+ * @version February 12, 2026
  */
 public class MatV4DataReader implements DataReader {
 
@@ -214,46 +201,72 @@ public class MatV4DataReader implements DataReader {
     @Override
 	public List<DataSet> read(String pathName, InputStream input) throws IOException {
 
+        //	MatLab V4 files contain only a single data set, so create that.
+        DataSet set = DataSet.newInstance(_defaultSetName);
+        
+        //	MatLab V4 files contain only a single case, so create that.
+        String caseName = FileUtils.getFileNameWithoutExtension(pathName);
+        DataCase aCase = DataCase.newInstance(caseName);
+
+        while (input.available() > 0) {
+            //	Read in the header data.
+            HeaderData hd = readHeaderData(input);
+
+            //	Read in the array name.
+            Text name = readArrayName(hd, input);
+
+            //	Create a list of empty arrays that have the right sizes.
+            FastTable<double[]> arrs = FastTable.newInstance();
+            for (int i = 0; i < hd.mrows; ++i) {
+                arrs.add(new double[hd.ncols]);
+            }
+
+            //	Read in the (always) 2D array from the MatLab file.
+            readArray(hd, arrs, input);
+
+            if (hd.ncols > 1) {
+                // We have an array with multiple columns, assume each column is a parameter
+                // with no name.
+                
+                //  Convert from simple arrays to ArrayParam instances.
+                FastTable<ArrayParam> arrParams = FastTable.newInstance();
+                for (int i = 0; i < hd.mrows; ++i) {
+                    ArrayParam array = ArrayParam.valueOf("", Dimensionless.UNIT, arrs.get(i));
+                    arrParams.add(array);
+                }
+
+                //  Save all the ArrayParam objects.
+                aCase.setName(name);
+                aCase.addAll(arrParams);
+                FastTable.recycle(arrParams);
+
+            } else {
+                //  We have only a single column of data: one named array only.
+                
+                //  Transpose the data into a single 1D array.
+                double[] arr = new double[hd.mrows];
+                for (int i=0; i < hd.mrows; ++i)
+                    arr[i] = arrs.get(i)[0];
+                
+                //  Create an ArrayParam object.
+                ArrayParam array = ArrayParam.valueOf(name, Dimensionless.UNIT, arr);
+                
+                //  Save all the single ArrayParam object.
+                aCase.add(array);
+            }
+            
+            FastTable.recycle(arrs);
+        }
+
+        //	Add the case to the set.
+        set.add(aCase);
+
 		//	Create an empty list to store DataSets into.
 		FastTable<DataSet> dataSets = FastTable.newInstance();
 
-		//	Read in the header data.
-		HeaderData hd = readHeaderData(input);
-		
-		//	Read in the array name.
-		Text name = readArrayName(hd, input);
-		
-		//	Create a list of empty arrays that have the right sizes.
-		FastTable<double[]> arrs = FastTable.newInstance();
-		for (int i=0; i < hd.mrows; ++i) {
-			arrs.add(new double[hd.ncols]);
-		}
-		
-		//	Read in the 2D array from the MatLab file.
-		readArray(hd, arrs, input);
-		
-        //  Convert from simple arrays to ArrayParam instances.
-        FastTable<ArrayParam> arrParams = FastTable.newInstance();
-		for (int i=0; i < hd.mrows; ++i) {
-			ArrayParam array = ArrayParam.valueOf("", Dimensionless.UNIT, arrs.get(i));
-			arrParams.add(array); 
-		}
-        
-		//	MatLab V4 files contain only a single case, so create that.
-		DataCase aCase = DataCase.newInstance(name);
-		aCase.addAll(arrParams);
-		FastTable.recycle(arrs);
-        FastTable.recycle(arrParams);
-		
-		//	MatLab V4 files contain only a single data set, so create that.
-		DataSet set = DataSet.newInstance(_defaultSetName);
-
-		//	Add the case to the set.
-		set.add(aCase);
-
-		//	Add the set to the list of data sets being output.
-		dataSets.add(set);
-
+        //	Add the set to the list of data sets being output.
+        dataSets.add(set);
+            
 		return dataSets;
 	}
 
@@ -283,30 +296,31 @@ public class MatV4DataReader implements DataReader {
 		FastTable<ArrayParam> arrays = (FastTable<ArrayParam>)aCase.getAllArrays();
 		if (arrays.size() < 1)	return;		//	No array data to be written out.
 		
-		//	Create the header data.
-		int mrows = arrays.size();
-		int ncols = arrays.get(0).size();
-		Text name = Text.valueOf(aCase.getName());
-		
-		//	Make sure there are no illegal characters in the name.
-		name = name.replace(".","_");
-		
-		HeaderData hd = new HeaderData();
-		hd.byteOrder = ByteOrder.BIG_ENDIAN;	//	Java is always big-endian.
-		hd.precision = DOUBLE;
-		hd.mrows = mrows;
-		hd.ncols = ncols;
-		hd.namelen = name.length()+1;
-		
-		//	Write out the header.
-		writeHeaderData(output, hd);
-		
-		//	Write the array title.
-		writeArrayName(output, name);
-		
-		//	Write out the array of data.
-		writeArray(output, arrays);
-		
+        //  Loop over all the arrays to be written out.
+        for (ArrayParam array : arrays) {
+            //	Create the header data.
+            int mrows = array.size();
+            Text name = Text.valueOf(array.getName());
+
+            //	Make sure there are no illegal characters in the name.
+            name = name.replace(".", "_");
+
+            HeaderData hd = new HeaderData();
+            hd.byteOrder = ByteOrder.BIG_ENDIAN;	//	Java is always big-endian.
+            hd.precision = DOUBLE;
+            hd.mrows = mrows;
+            hd.ncols = 1;
+            hd.namelen = name.length() + 1;
+
+            //	Write out the header.
+            writeHeaderData(output, hd);
+
+            //	Write the array name.
+            writeArrayName(output, name);
+
+            //	Write out the array data.
+            writeArray(output, array);
+        }
 	}
 
 
@@ -369,14 +383,12 @@ public class MatV4DataReader implements DataReader {
 	*  Write out the array of data to the output stream.
 	*
 	*  @param out  Output stream to the MatLab V4 file.
-	*  @param arr  The array to be written out.
+	*  @param array  The array to be written out.
 	*/
-	private void writeArray(OutputStream output, List<ArrayParam> arrays) throws IOException {
+	private void writeArray(OutputStream output, ArrayParam array) throws IOException {
 		
-		//	Get the number of rows and columns.
-		ArrayParam param = arrays.get(0);
-		int mrows = arrays.size();
-		int ncols = param.size();
+		//	Get the number of rows (there is only 1 column).
+		int mrows = array.size();
 		
 		//	Allocate a byte buffer for converting doubles to bytes.
 		int size = mrows*8;
@@ -386,24 +398,17 @@ public class MatV4DataReader implements DataReader {
 		//	View the byte buffer as a double buffer for convenience.
 		DoubleBuffer buf = byteBuf.asDoubleBuffer();
 		
-		//	Loop over all the columns and write out the data, one column at a time.
+		//	Conver the ArrayParam into a double array.
 		double[] arr = ArrayFactory.DOUBLES_FACTORY.array(mrows);
-		try {
-		
-			for (int i=0; i < ncols; ++i) {
-			
-				//	Transpose the data as we go.
-				for (int j=0; j < mrows; ++j) {
-					param = arrays.get(j);
-					arr[j] = param.getValue(i);
-				}
-				
-				//	Write out the data.
-				buf.rewind();
-				buf.put(arr, 0, mrows);
-				output.write(bytes, 0, size);
-			}
-		
+        for (int j=0; j < mrows; ++j)
+            arr[j] = array.getValue(j);
+        
+        try {
+            //	Write out the data.
+            buf.rewind();
+            buf.put(arr, 0, mrows);
+            output.write(bytes, 0, size);
+
 		} finally {
 			ArrayFactory.DOUBLES_FACTORY.recycle(arr);
 			ArrayFactory.BYTES_FACTORY.recycle(bytes);
