@@ -130,7 +130,7 @@ public class POST2DataReader implements DataReader {
 	}
 	
 	/**
-	*  Returns false.  This class can not write data to a MatLab V4 formatted file stream.
+	*  Returns false.  This class can not write data to a POST2 formatted file stream.
 	*/
     @Override
 	public boolean canWriteData() {
@@ -180,7 +180,7 @@ public class POST2DataReader implements DataReader {
 	
 	/**
 	*  Method that sets the default set name to use for
-	*  MatLab V4 array data sets.
+	*  a POST2 array data sets.
 	*/
     @Override
 	public void setDefaultSetName(CharSequence name) {
@@ -523,7 +523,7 @@ public class POST2DataReader implements DataReader {
 	
 	
 	/**
-	*  Class that contains the header data for the MatLab V4 file.
+	*  Class that contains the header data for the POST2 file.
 	*/
 	private class HeaderData {
 		//	The byte order of the input stream.
