@@ -43,7 +43,7 @@ import javolution.util.FastTable;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: May 19, 2003
- * @version February 9, 2026
+ * @version March 24, 2026
  */
 public class TabDataReader implements DataReader {
 
@@ -56,7 +56,10 @@ public class TabDataReader implements DataReader {
 
     //  The delimiter to use when writing out files.
     private static final String DELIM = "\t";
-
+    
+    //  The comment character to recognize.
+    private static final String COMMENT = "#";
+    
     //  Text displayed when there are no units defined for an item.
     public static final String NO_UNITS = "nd";
 
@@ -282,6 +285,31 @@ public class TabDataReader implements DataReader {
     }
 
     /**
+     * A function that reads in lines from a file and removes anything following the 
+     * COMMENT character. Any empty lines or comment-only lines are skipped.
+     * 
+     * @param reader The reader from the input stream.
+     * @return A String representing the next line of data (or null if there is no more data).
+     * @throws IOException If an error occurs reading from the Reader.
+     */
+    private static String readLineStripComments(LineNumberReader reader) throws IOException {
+        String line = "";
+        while (line.trim().equals("")) {
+            //  Read in a line.
+            line = reader.readLine();
+            if (line == null)
+                break;
+            
+            //  Strip out anything after a comment character.
+            if (line.contains(COMMENT)) {
+                int idx = line.indexOf(COMMENT);
+                line = line.substring(0, idx);
+            }
+         }
+        return line;
+    }
+    
+    /**
      * Method that reads in and parses out the optional parameter names from the 1st line
      * of the file. If the file does not contain a header line, then a list of generic
      * parameter names is returned.
@@ -290,11 +318,11 @@ public class TabDataReader implements DataReader {
 
         //  Read in the 1st line.
         reader.mark(65536);
-        String line = reader.readLine();
+        String line = readLineStripComments(reader);
         if (line == null)
             throw new IOException(MessageFormat.format(
                     RESOURCES.getString("eolErr"),reader.getLineNumber()));
-
+        
         //  Create a list of accumulated data from the 1st line.
         FastTable<Text> columns = FastTable.newInstance();
 
@@ -360,7 +388,7 @@ public class TabDataReader implements DataReader {
 
         //  Mark position and read in unit line.
         reader.mark(65536);
-        String line = reader.readLine();
+        String line = readLineStripComments(reader);
 
         //  Create a tokenizer.
         TextTokenizer tokenizer = TextTokenizer.valueOf(line, DELIMITERS);
@@ -429,7 +457,7 @@ public class TabDataReader implements DataReader {
         String aLine;
         do {
             //  Read a line from the file.
-            aLine = reader.readLine();
+            aLine = readLineStripComments(reader);
 
             //  Skip blank lines and lines starting with "--".
             if (aLine == null)
