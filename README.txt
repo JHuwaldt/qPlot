@@ -1,7 +1,7 @@
 README for:  qPlot
 Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
-Version:  1.4.1
-Date:  March 24, 2026
+Version:  1.4.1b
+Date:  November 26, 2026
 Web site:  http://thehuwaldtfamily.org/java/Applications/qPlot/qPlot.html
 
 
@@ -18,6 +18,9 @@ File formats that can be plotted with this program include:
 
 
 Revision History:
+Version: 1.4.1b 26-NOV-2026
+* Fixed an issue with running on MacOS 27.2. Other OS versions are unchanged.
+
 Version: 1.4.1 24-MAR-2026
 * Tab delimited files now ignore any blank lines and any content following a "#" comment character.
 
