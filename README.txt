@@ -2,7 +2,7 @@ README for:  qPlot
 Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
 Version:  1.4.1b
 Date:  November 26, 2026
-Web site:  http://thehuwaldtfamily.org/java/Applications/qPlot/qPlot.html
+Web site:  https://github.com/JHuwaldt/qPlot
 
 
 qPlot is a Java program that can read tabulated data in various formats and quickly and easily create interactive plots of that data. The emphasis of this program is on the "quick and easy" part, not on making the prettiest plots or on having a lot of features. qPlot can read ASCII files with tab, comma or space delimited columns of floating point numerical data with an optional header on the 1st line defining the names of the columns and an optional 2nd line defining the units of each column. The table files optionally be gzip compressed. Multiple sets of data containing the same parameters (columns) can be overlaid to make comparisons. When plotting only a single data set, multiple parameters (columns) can be overlaid to make comparisons. Through the use of a "Plot Definitions File", pre-defined plots can be defined with custom unit conversions and labels. Plots can be exported to PNG image files or SVG vector graphics files. The plotted data can be exported to tab-delimited ASCII files or Matlab V4 array files.
@@ -92,7 +92,7 @@ Some of the code for this program is protected by the GNU Lesser General Public 
 Some of the code for this program is protected by the Apache License (http://ant.apache.org/license.html). You can find a copy of this license included with the program and with the source code.
 
 The source code for this program is available for download here:
-http://thehuwaldtfamily.org/java/Applications/qPlot/qPlot.html
+https://github.com/JHuwaldt/qPlot
 
 Feel free to contact me if you have any problems or questions about this program.
 
