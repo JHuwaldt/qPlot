@@ -1,0 +1,14 @@
+# Text files are stored with LF and checked out with the platform's native line ending.
+* text=auto
+
+# Shell scripts need LF on every platform.
+*.sh text eol=lf
+
+# Binary files: never convert.
+*.gz   binary
+*.icns binary
+*.jar  binary
+*.mat  binary
+*.png  binary
+*.xcf  binary
+resources_macosx/NativeJavaApplicationStub binary
