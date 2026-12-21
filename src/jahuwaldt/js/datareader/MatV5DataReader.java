@@ -43,7 +43,7 @@ import us.hebi.matlab.mat.types.*;
  * Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt Date: September 7, 2008
- * @version February 13, 2026
+ * @version December 21, 2026
  */
 public class MatV5DataReader implements DataReader {
 
@@ -55,6 +55,9 @@ public class MatV5DataReader implements DataReader {
 
     //  The preferred file extension for files of this reader's type.
     public static final String EXTENSION = "mat";
+
+    //  The number of bytes in a MatLab Level 5 file header.
+    private static final int HEADER_SIZE = 128;
 
     /**
      * Returns a string representation of the object. This will return a brief description
@@ -100,23 +103,42 @@ public class MatV5DataReader implements DataReader {
     @Override
     public int canReadData(String pathName, BufferedInputStream input) throws IOException {
 
-        int response = MAYBE;
+        //	Only look at the file header.  The stream can only be reset if a limited
+        //	amount of it is read here, so the whole file must not be parsed.
+        byte[] header = new byte[HEADER_SIZE];
+        int total = 0;
+        input.mark(HEADER_SIZE);
         try {
-            //	Check the format of the file.  If an exception is thrown, then
-            //	we can't read the file.
-            Source src = Sources.wrapInputStream(input);
-            Mat5Reader reader = Mat5.newReader(src).setEntryFilter(header -> header.getDimensions().length > 1);
-            reader.readMat();
-
-        } catch (Exception e) {
-            response = NO;
+            while (total < HEADER_SIZE) {
+                int n = input.read(header, total, HEADER_SIZE - total);
+                if (n < 0)
+                    break;
+                total += n;
+            }
 
         } finally {
             //	Reset the buffer back to where it was before reading from it.
             input.reset();
         }
 
-        return response;
+        return total == HEADER_SIZE && isMat5Header(header) ? MAYBE : NO;
+    }
+
+    /**
+     * Returns true if the bytes are a MatLab Level 5 file header. The first 4 bytes of the
+     * descriptive text are never zero (which tells it apart from a Level 4 file), and the
+     * header ends with the version (0x0100) and an endian indicator.
+     */
+    private static boolean isMat5Header(byte[] header) {
+        for (int i = 0; i < 4; ++i)
+            if (header[i] == 0)
+                return false;
+
+        if (header[126] == 'I' && header[127] == 'M')   //  Little-endian.
+            return header[124] == 0 && header[125] == 1;
+        if (header[126] == 'M' && header[127] == 'I')   //  Big-endian.
+            return header[124] == 1 && header[125] == 0;
+        return false;
     }
 
     /**

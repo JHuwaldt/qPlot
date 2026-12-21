@@ -42,7 +42,7 @@ import javolution.util.FastTable;
  * <p> Modified by: Joseph A. Huwaldt </p>
  *
  * @author Joseph A. Huwaldt, Date: May 19, 2003
- * @version March 24, 2026
+ * @version December 21, 2026
  */
 public class TabDataReader implements DataReader {
 
@@ -403,8 +403,9 @@ public class TabDataReader implements DataReader {
                 if (tokenizer.hasMoreTokens()) {
                     unitName = tokenizer.nextToken().trim();
 
-                    //  Is this "unit" actually a number?
-                    if (i == 0) {
+                    //  Is this "unit" actually a number?  A lone "-" is not, even though
+                    //  it can be parsed as one.
+                    if (i == 0 && !unitName.equals(Text.valueOf("-"))) {
                         try {
                             TypeFormat.parseDouble(unitName);
 
@@ -417,11 +418,12 @@ public class TabDataReader implements DataReader {
                     }
                 }
 
-                if (!unitName.equals(Text.valueOf(NO_UNITS))) {
+                //  A lone "-" also means that there are no units.
+                if (!unitName.equals(Text.valueOf(NO_UNITS)) && !unitName.equals(Text.valueOf("-"))) {
                     //  Normalize some common alternate spellings.  Be careful not to
                     //  change "-" in exponents (e.g. "s^-1") or to match inside other words.
                     String us = unitName.toString();
-                    us = us.replaceAll("\\bsec\\b", "s");
+                    us = us.replaceAll("(?<!\\p{L})([numk\u00B5]?)sec(?!\\p{L})", "$1s");
                     us = us.replaceAll("(?<!\\^)-", "*");
                     us = us.replaceAll("\\bdeg(ree_angle)?\\b", "\u00B0");
                     Unit<?> unit = Unit.valueOf(us);
