@@ -35,10 +35,16 @@ import javolution.util.FastTable;
  * stream containing MatLab V4 array file data. All the arrays must be the same
  * length (in the same case).
  * 
+ * <p> A matrix with a single column is read as one parameter. A matrix with more than
+ * one column is read with each <em>row</em> as a parameter, named with the matrix name
+ * followed by the row number. This is the layout written by qPlot 1.3.5 and earlier.
+ * Note that {@link MatV5DataReader} instead treats each <em>column</em> of a matrix as
+ * a parameter. </p>
+ * 
  * <p> Modified by: Joseph A. Huwaldt </p>
  * 
  * @author Joseph A. Huwaldt Date: September 7, 2008
- * @version February 12, 2026
+ * @version December 21, 2026
  */
 public class MatV4DataReader implements DataReader {
 
@@ -222,13 +228,13 @@ public class MatV4DataReader implements DataReader {
             readArray(hd, arrs, input);
 
             if (hd.ncols > 1) {
-                // We have an array with multiple columns, assume each column is a parameter
-                // with no name.
+                // We have an array with multiple columns, assume each row is a parameter.
+                // They are named after the matrix and numbered (see the class comments).
                 
                 //  Convert from simple arrays to ArrayParam instances.
                 FastTable<ArrayParam> arrParams = FastTable.newInstance();
                 for (int i = 0; i < hd.mrows; ++i) {
-                    ArrayParam array = ArrayParam.valueOf("", Dimensionless.UNIT, arrs.get(i));
+                    ArrayParam array = ArrayParam.valueOf(name.toString() + (i + 1), Dimensionless.UNIT, arrs.get(i));
                     arrParams.add(array);
                 }
 
@@ -294,10 +300,17 @@ public class MatV4DataReader implements DataReader {
 		if (arrays.size() < 1)	return;		//	No array data to be written out.
 		
         //  Loop over all the arrays to be written out.
+        int index = 0;
         for (ArrayParam array : arrays) {
+            ++index;
+
             //	Create the header data.
             int mrows = array.size();
             Text name = Text.valueOf(array.getName());
+
+            //	An array must have a name or the file can't be read back in.
+            if (name.length() == 0)
+                name = Text.valueOf("var" + index);
 
             //	Make sure there are no illegal characters in the name.
             name = name.replace(".", "_");
