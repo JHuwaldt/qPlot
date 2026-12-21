@@ -4,6 +4,7 @@
 # Build products
 /build/
 /bin/
+/bin-test/
 /jars/
 /dist/*
 

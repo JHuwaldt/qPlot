@@ -21,12 +21,18 @@ java -jar jars/qPlot.jar "Sample Data/post3d.dat.gz" --defs "Sample Data/post3d_
 - The app's `Info.plist` points `JAVA_HOME` at the bundled JRE, but a `JAVA_HOME` in the launching shell overrides it. To test the bundled one from a terminal: `env -u JAVA_HOME open -n dist/qPlot.app`.
 - NetBeans uses `nbbuild.xml` and `nbproject/` (output in `build/` and `nbdist/`), separately from `build.xml`. A new jar in `lib/` is picked up by Ant but must also be added to `nbproject/project.properties`.
 
-There are no unit tests or linter. To check behaviour, write a throwaway harness outside the repo, compile it against the jar, and run it headless on files in `Sample Data/`:
+## Tests
 
 ```bash
-javac -cp jars/qPlot.jar -d "$TMP" "$TMP/Check.java"
-java -Djava.awt.headless=true -cp "jars/qPlot.jar:$TMP" Check
+env -u LD -u CC -u CXX ant test
 ```
+
+This compiles and runs the JUnit 5 tests in `test/` (in the default package) against `bin/` and the `.properties` files. The console launcher jar is in `lib-test/` and is not merged into `qPlot.jar`. There is no linter.
+
+- `ant test` always runs the whole suite. To run one class, run the launcher jar directly with `--select-class` and the same class path as the `test` target in `build.xml`.
+- `SampleFileTest` reads every data file in `Sample Data/` and saves it through each writable format, so add new sample files to its list. There is no TREETOPS sample, so that reader is untested.
+- `AppTest` opens real windows and is skipped when there is no display.
+- Run the tests after touching a reader.
 
 ## Architecture
 
