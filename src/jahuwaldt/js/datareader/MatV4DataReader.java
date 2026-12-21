@@ -24,6 +24,7 @@ import jahuwaldt.swing.AppUtilities;
 import java.awt.Frame;
 import java.io.*;
 import java.nio.*;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import javax.measure.quantity.Dimensionless;
 import javolution.context.ArrayFactory;
@@ -61,6 +62,11 @@ public class MatV4DataReader implements DataReader {
 	
 	//	Codes used for precision types.
 	private static final int DOUBLE=0, SINGLE=1, INTEGER=2, SHORT=3;
+	
+	//	Limits used to reject corrupt headers: the longest array name and the most
+	//	bytes of data in one array (about the largest size of a Java array).
+	private static final int MAX_NAME_LENGTH = 65536;
+	private static final long MAX_DATA_SIZE = Integer.MAX_VALUE - 8;
 	
 	/**
 	*  Returns a string representation of the object.  This will return a brief description of the format
@@ -218,14 +224,18 @@ public class MatV4DataReader implements DataReader {
             //	Read in the array name.
             Text name = readArrayName(hd, input);
 
+            //	Read in the data before creating any arrays sized from the header, so that
+            //	a corrupt header can't use up all the memory.
+            byte[] data = readArrayData(hd, input);
+
             //	Create a list of empty arrays that have the right sizes.
             FastTable<double[]> arrs = FastTable.newInstance();
             for (int i = 0; i < hd.mrows; ++i) {
                 arrs.add(new double[hd.ncols]);
             }
 
-            //	Read in the (always) 2D array from the MatLab file.
-            readArray(hd, arrs, input);
+            //	Translate the (always) 2D array from the MatLab file.
+            readArray(hd, arrs, data);
 
             if (hd.ncols > 1) {
                 // We have an array with multiple columns, assume each row is a parameter.
@@ -296,7 +306,7 @@ public class MatV4DataReader implements DataReader {
 		DataCase aCase = set.get(0);
 		
 		//	Get a list of all the ArrayParam objects (since that's all the MatLab file can hold).
-		FastTable<ArrayParam> arrays = (FastTable<ArrayParam>)aCase.getAllArrays();
+		List<ArrayParam> arrays = aCase.getAllArrays();
 		if (arrays.size() < 1)	return;		//	No array data to be written out.
 		
         //  Loop over all the arrays to be written out.
@@ -320,13 +330,14 @@ public class MatV4DataReader implements DataReader {
             hd.precision = DOUBLE;
             hd.mrows = mrows;
             hd.ncols = 1;
-            hd.namelen = name.length() + 1;
+            byte[] nameBytes = name.toString().getBytes(StandardCharsets.UTF_8);
+            hd.namelen = nameBytes.length + 1;
 
             //	Write out the header.
             writeHeaderData(output, hd);
 
             //	Write the array name.
-            writeArrayName(output, name);
+            writeArrayName(output, nameBytes);
 
             //	Write out the array data.
             writeArray(output, array);
@@ -373,16 +384,12 @@ public class MatV4DataReader implements DataReader {
 	*  Write out the name of the array.
 	*
 	*  @param out  Output stream to the MatLab V4 file.
-	*  @param name The name of the array to be written out.
+	*  @param name The encoded name of the array to be written out.
 	*/
-	private void writeArrayName(OutputStream output, Text name) throws IOException {
+	private void writeArrayName(OutputStream output, byte[] name) throws IOException {
 	
-		// Wrap the output stream in a Writer that converts the String to bytes.
-		OutputStreamWriter writer = new OutputStreamWriter(output);
-		
 		//	Write out the name.
-		name.print(writer);
-		writer.flush();
+		output.write(name);
 		
 		//	Write out a terminating byte.
 		output.write(0);
@@ -500,7 +507,7 @@ public class MatV4DataReader implements DataReader {
 			if (type % 10 != 0 || type >= 1000)
 				throw new IOException("Can only read numeric data, not textual from MatLab V4 file.");
 			
-//	Read in the number of rows.
+			//	Read in the number of rows.
 			hd.mrows = buffer.getInt();
 			if (hd.mrows <= 0)	throw new IOException("Bad number of rows in MatLab V4 file. Must be at least 1.");
 			
@@ -513,7 +520,12 @@ public class MatV4DataReader implements DataReader {
 			if (imagf != 0)	throw new IOException("Can not read imaginary numbers from MatLab V4 file.");
 			
 			hd.namelen = buffer.getInt();
-			if (hd.namelen < 2)	throw new IOException("Bad name length in MatLab V4 file.");
+			if (hd.namelen < 2 || hd.namelen > MAX_NAME_LENGTH)
+				throw new IOException("Bad name length in MatLab V4 file.");
+			
+			//	Is the array too large to be read?  Divide to avoid overflow.
+			if (hd.mrows > MAX_DATA_SIZE/wordSize(hd.precision)/hd.ncols)
+				throw new IOException("Array is too large in MatLab V4 file.");
 			
 		} catch (BufferUnderflowException e) {
 			//	Shouldn't be possible.
@@ -544,92 +556,88 @@ public class MatV4DataReader implements DataReader {
 	*  @return A String containing the name of the array in the file.
 	*/
 	private Text readArrayName(HeaderData hd, InputStream is) throws IOException {
-		String name = null;
 		
-		byte[] bytes = ArrayFactory.BYTES_FACTORY.array(hd.namelen);
-		java.util.Arrays.fill(bytes, hd.namelen, bytes.length, (byte)0);
-			
-		try {
+		//	Read in the array name bytes.
+		byte[] bytes = is.readNBytes(hd.namelen);
+		if (bytes.length != hd.namelen)	throw new IOException("Could not read array name from MatLab V4 file.");
 		
-			//	Read in the array name bytes.
-			int num = readFully(is, bytes, hd.namelen);
-			if (num != hd.namelen)	throw new IOException("Could not read array name from MatLab V4 file.");
-			
-			//	Convert the bytes to a String.
-			BufferedReader reader = new BufferedReader(new InputStreamReader(new ByteArrayInputStream(bytes)));
-			name = reader.readLine();
-			if (name == null)	throw new IOException("Trouble reading the array name from the MatLab V4 file.");
-			
-			if (DEBUG) {
-				System.out.println(" name = " + name.trim());
-			}
-			
-		} finally {
-			ArrayFactory.BYTES_FACTORY.recycle(bytes);
+		//	The name ends at the first null byte.
+		int length = 0;
+		while (length < bytes.length && bytes[length] != 0)
+			++length;
+		String name = new String(bytes, 0, length, StandardCharsets.UTF_8);
+		
+		if (DEBUG) {
+			System.out.println(" name = " + name.trim());
 		}
 		
 		return Text.valueOf(name).trim();
 	}
 	
 	/**
-	*  Method that reads in the array of numbers from the MatLab V4 file and
-	*  returns a 2D array of double values.
+	*  Returns the number of bytes per data value for the specified precision code.
+	*/
+	private static int wordSize(int precision) {
+		switch(precision) {
+			case DOUBLE:	return 8;
+			case SHORT:		return 2;
+			default:		return 4;
+		}
+	}
+	
+	/**
+	*  Reads in the bytes of an array of numbers from the MatLab V4 file.  The memory
+	*  used grows with the amount of data actually present in the stream.
 	*
 	*  @param hd   The header data extracted from the input stream.
-	*  @param arrs A list of arrays already sized to hold the data.
 	*  @param is   MatLab V4 binary formatted input stream.
-	*  @return A 2D array of data from the the file.
+	*  @return The raw bytes of the array.
 	*/
-	private void readArray(HeaderData hd, List<double[]> arrs, InputStream is) throws IOException {
+	private byte[] readArrayData(HeaderData hd, InputStream is) throws IOException {
 	
 		//	Determine the size (in bytes) of the array in the input stream.
-		int wordSize = 4;		//	Number of bytes per data value in the stream.
-		switch(hd.precision) {
-			case DOUBLE:	wordSize = 8;	break;
-			
-			case SINGLE:
-			case INTEGER:	wordSize = 4;	break;
-			
-			case SHORT:		wordSize = 2;	break;
-		}
-		int size = wordSize*hd.ncols*hd.mrows;
+		int size = wordSize(hd.precision)*hd.ncols*hd.mrows;
 		
 		if (DEBUG) {
-			System.out.println(" wordSize = " + wordSize);
 			System.out.println(" size = " + size);
 		}
 		
-		//	Read in the remaining data into a byte buffer.
-		byte[] bytes = ArrayFactory.BYTES_FACTORY.array(size);
-		try {
-			int num = readFully(is, bytes, size);
-			if (num != size)	throw new IOException("Unexpected end of file encountered in MatLab V4 file.");
-			
-			//	Create a byte buffer to translate the bytes.
-			ByteBuffer buffer = ByteBuffer.wrap(bytes);
-			buffer = buffer.order(hd.byteOrder);			//	The buffer will convert byte order if necessary.
-			
-			//	Translate all the values from the byte buffer to an array of doubles.
-			switch(hd.precision) {
-				case DOUBLE:
-					translateBytes(hd, arrs, buffer.asDoubleBuffer());
-					break;
-					
-				case SINGLE:
-					translateBytes(hd, arrs, buffer.asFloatBuffer());
-					break;
-					
-				case INTEGER:
-					translateBytes(hd, arrs, buffer.asIntBuffer());
-					break;
-					
-				case SHORT:
-					translateBytes(hd, arrs, buffer.asShortBuffer());
-					break;
-			}
+		byte[] bytes = is.readNBytes(size);
+		if (bytes.length != size)	throw new IOException("Unexpected end of file encountered in MatLab V4 file.");
 		
-		} finally {
-			ArrayFactory.BYTES_FACTORY.recycle(bytes);
+		return bytes;
+	}
+	
+	/**
+	*  Translates the bytes of an array of numbers into a 2D array of double values.
+	*
+	*  @param hd    The header data extracted from the input stream.
+	*  @param arrs  A list of arrays already sized to hold the data.
+	*  @param bytes The raw bytes of the array.
+	*/
+	private void readArray(HeaderData hd, List<double[]> arrs, byte[] bytes) {
+	
+		//	Create a byte buffer to translate the bytes.
+		ByteBuffer buffer = ByteBuffer.wrap(bytes);
+		buffer = buffer.order(hd.byteOrder);			//	The buffer will convert byte order if necessary.
+		
+		//	Translate all the values from the byte buffer to an array of doubles.
+		switch(hd.precision) {
+			case DOUBLE:
+				translateBytes(hd, arrs, buffer.asDoubleBuffer());
+				break;
+				
+			case SINGLE:
+				translateBytes(hd, arrs, buffer.asFloatBuffer());
+				break;
+				
+			case INTEGER:
+				translateBytes(hd, arrs, buffer.asIntBuffer());
+				break;
+				
+			case SHORT:
+				translateBytes(hd, arrs, buffer.asShortBuffer());
+				break;
 		}
 		
 	}

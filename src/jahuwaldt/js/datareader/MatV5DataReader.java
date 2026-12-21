@@ -291,20 +291,20 @@ public class MatV5DataReader implements DataReader {
         return dataSets;
     }
 
-/**
- * Method that writes out the data stored in the specified {@link DataSet} object to the
- * specified output stream in MatLab V5 array format. Only the 1st case in the 1st data
- * set in the specified list is written out. Only arrays are written out. All arrays must
- * be the same length.
- *
- * @param output The output stream to which the data is to be written.
- * @param data   A list of {@link DataSet} objects containing data to be written out. Only
- *               the 1st case in the 1st data set in the list is written out.
- * @throws IOException If there is a problem writing to the specified stream.
- */
-@Override
-        public void write( OutputStream output, List<DataSet> data ) throws IOException {
-		throw new IOException("This method has not yet been implemented");
-	}
+    /**
+     * Method that writes out the data stored in the specified {@link DataSet} object to the
+     * specified output stream in MatLab V5 array format. Only the 1st case in the 1st data
+     * set in the specified list is written out. Only arrays are written out. All arrays must
+     * be the same length.
+     *
+     * @param output The output stream to which the data is to be written.
+     * @param data   A list of {@link DataSet} objects containing data to be written out. Only
+     *               the 1st case in the 1st data set in the list is written out.
+     * @throws IOException If there is a problem writing to the specified stream.
+     */
+    @Override
+    public void write(OutputStream output, List<DataSet> data) throws IOException {
+        throw new IOException("This method has not yet been implemented");
+    }
 
 }
