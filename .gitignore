@@ -1,0 +1,17 @@
+# Subversion metadata from the old working copy
+.svn/
+
+# Build products
+/build/
+/bin/
+/jars/
+/dist/*
+
+# NetBeans project files (never versioned in Subversion)
+/nbproject/
+/nbbuild.xml
+/manifest.mf
+/art/qPlot.icns
+
+# macOS
+.DS_Store

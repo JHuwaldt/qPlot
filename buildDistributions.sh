@@ -5,8 +5,8 @@
 # but this can be commented out for running this on other platforms.
 #
 # The Source distribution can only be created on the original developer's
-# system since the SVN repository is not public.  Comment that section out
-# to run this script on your system.
+# system since it depends on local copies of the third party libraries.
+# Comment that section out to run this script on your system.
 
 # Build the windows distribution.
 DEST_FILE_PFX="qPlot_Windows"
@@ -43,8 +43,9 @@ tar -cvzf dist/$DEST_FILE_PFX.tgz -C dist $DEST_FILE_PFX
 DEST_FILE_PFX="qPlot_Source"
 DEST_DIR="dist/"$DEST_FILE_PFX
 rm -rf $DEST_DIR &>/dev/null
-svn export file:///Users/jhuwaldt/Programming/Repositories/qPlot/trunk/ $DEST_DIR
-rm -rf $DEST_DIR/dist/qPlot.app
+mkdir $DEST_DIR
+git archive HEAD | tar -x -C $DEST_DIR
+mkdir -p $DEST_DIR/dist
 rm -rf $DEST_DIR/art
 cp dist/qPlot.jar $DEST_DIR/dist/.
 cp -r dist/qPlot.app $DEST_DIR/dist/.
