@@ -16,10 +16,7 @@ mkdir $DEST_DIR
 mkdir $DEST_DIR/Licenses
 cp Licenses/*.* $DEST_DIR/Licenses/.
 cp dist/qPlot.jar $DEST_DIR/.
-cp README.txt $DEST_DIR/.
-fold -s $DEST_DIR/README.txt > $DEST_DIR/tmp.txt
-unix2dos -n $DEST_DIR/tmp.txt $DEST_DIR/README.txt
-rm $DEST_DIR/tmp.txt
+fold -s README.txt > $DEST_DIR/README.txt   # "zip -l" below adds the CR's.
 mkdir $DEST_DIR/"Sample Data"
 cp "Sample Data"/*.* $DEST_DIR/"Sample Data"/.
 cd dist
@@ -64,16 +61,14 @@ cd ..
 
 
 # Build the MacOS distribution.
-export DEST_FILE_PFX="qPlot_MacOS"
-export DEST_DIR="dist/"$DEST_FILE_PFX
-rm -rf $DEST_DIR &>/dev/null
+DEST_FILE_PFX="qPlot_MacOS"
+DEST_DIR="dist/"$DEST_FILE_PFX
+rm -rf $DEST_DIR dist/$DEST_FILE_PFX.dmg &>/dev/null
 mkdir $DEST_DIR
 mkdir $DEST_DIR/Licenses
 cp Licenses/*.* $DEST_DIR/Licenses/.
-cp -r dist/qPlot.app $DEST_DIR/.
+cp -R dist/qPlot.app $DEST_DIR/.
+ln -s /Applications $DEST_DIR/Applications
 cp README.txt $DEST_DIR/.
-cp -r dist/qPlot_Windows/Sample\ Data $DEST_DIR/Sample\ Data
-hdiutil create dist/qPlot_tmp.dmg -srcfolder $DEST_DIR -fs HFS+ -format UDRW -volname "qPlot" -ov 
-# hdiutil convert dist/qPlot_tmp.dmg -format UDBZ -o dist/$DEST_FILE_PFX.dmg
-# rm dist/qPlot_tmp.dmg
-
+cp -R dist/qPlot_Windows/Sample\ Data $DEST_DIR/Sample\ Data
+scripts/makeDmg.sh $DEST_DIR "qPlot" dist/$DEST_FILE_PFX.dmg "qPlot.app"
