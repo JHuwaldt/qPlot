@@ -7,10 +7,11 @@
 /jars/
 /dist/*
 
-# NetBeans project files (never versioned in Subversion)
-/nbproject/
-/nbbuild.xml
-/manifest.mf
+# NetBeans per-user settings and build output
+/nbproject/private/
+/nbdist/
+
+# Local icon file (never versioned in Subversion)
 /art/qPlot.icns
 
 # macOS
