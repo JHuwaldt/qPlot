@@ -43,7 +43,6 @@ rm -rf $DEST_DIR &>/dev/null
 mkdir $DEST_DIR
 git archive HEAD | tar -x -C $DEST_DIR
 mkdir -p $DEST_DIR/dist
-rm -rf $DEST_DIR/art
 cp dist/qPlot.jar $DEST_DIR/dist/.
 cp -r dist/qPlot.app $DEST_DIR/dist/.
 mkdir $DEST_DIR/Third_Party

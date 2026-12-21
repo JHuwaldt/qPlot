@@ -10,6 +10,8 @@ qPlot is a Java desktop application for quickly plotting tabulated data. The emp
 - **Save** plots as PNG or SVG files, print them, or export the data to another format.
 - **Reload** a case from its file, to follow data that is still being written.
 
+![qPlot's main and plot windows comparing altitude against time for two runs](art/Screen_Shots/ScreenShot1.png)
+
 See [README.txt](README.txt) for the full revision history. The program's home page is [github.com/JHuwaldt/qPlot](https://github.com/JHuwaldt/qPlot).
 
 ## Supported formats
