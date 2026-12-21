@@ -49,7 +49,7 @@
         <jar jarfile="${jars}/${ant.project.name}.jar" basedir="${bin}" manifest="${resources}/Manifest" duplicate="preserve">
             <!-- Inject resources -->
             <fileset dir="${resources}/" excludes="${resources}/Manifest"/>
-            <fileset dir="${src}/" excludes="*/.java"/>
+            <fileset dir="${src}/" excludes="**/*.java"/>
             <!-- Merge library jars into final jar file -->
             <zipgroupfileset refid="lib.jars"/>
         </jar>
