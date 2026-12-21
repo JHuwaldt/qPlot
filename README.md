@@ -54,9 +54,55 @@ time,gdalt,Time (sec),Altitude (m),Geodetic Altitude vs Time,,s,s,ft,m,line
 
 Load the file with **Open Plot Definition...** in the File menu, or with `--defs` on the command line.
 
+## Installation
+
+### macOS
+
+The macOS version has its own Java runtime, so you do not need to install Java.
+
+1. Open the qPlot disk image (`.dmg`) file that you downloaded.
+2. Drag **qPlot** to your Applications folder. The `Sample Data` folder has example files that you can copy anywhere you like.
+3. Eject the disk image.
+4. Double-click qPlot in your Applications folder to run it.
+
+macOS may block qPlot the first time you open a downloaded copy, because it does not have an Apple Developer ID signature. If that happens, dismiss the warning and then:
+
+1. Open **System Settings**.
+2. Open **Privacy & Security**.
+3. Scroll down to **Security**.
+4. Find the message saying that qPlot was prevented from running and click **Open Anyway**.
+
+Alternatively, remove the quarantine flag that macOS puts on downloaded files (change the path if you put qPlot somewhere else):
+
+```bash
+xattr -dr com.apple.quarantine /Applications/qPlot.app
+```
+
+To uninstall qPlot, drag it from your Applications folder to the Trash.
+
+### Windows
+
+You need a Java 11 or later Java Runtime Environment (JRE). If you do not have one, you can get it from [java.com](https://www.java.com), or an open source version from [azul.com](https://www.azul.com).
+
+Uncompress `qPlot_Windows.zip`. It contains a folder with a double-clickable JAR file named `qPlot.jar`, a readme file, license information and a `Sample Data` folder.
+
+To install, drag `qPlot.jar` to a convenient location on your hard drive and double-click it to start it. It should work from anywhere.
+
+### Linux (and many flavors of UNIX)
+
+You need a Java 11 or later JRE installed and on your search path. If you do not have one, you can get it from [java.com](https://www.java.com), or an open source version from [azul.com](https://www.azul.com).
+
+Decompress the archive:
+
+```bash
+tar -xvzf qPlot_Linux_and_Others.tgz
+```
+
+This gives a folder containing `qPlot.jar`, a readme file, license information and a `Sample Data` folder. The JAR file is double-clickable, or you can run it from the command line as shown below. You may want to create a shell script to do this for you.
+
 ## Running
 
-The macOS application has its own Java runtime, so nothing else needs to be installed. On other systems, install Java 11 or later and double-click `qPlot.jar`, or run it from the command line:
+From the command line:
 
 ```bash
 java -jar qPlot.jar [--defs plotDefsFile] [file ...]
@@ -68,21 +114,6 @@ java -jar qPlot.jar [--defs plotDefsFile] [file ...]
 | `--defs <file>` | Use this plot definitions file |
 | `-v` | Print the version |
 | `-h`, `--help` | Print the command line help |
-
-### First run on macOS
-
-macOS may block qPlot the first time you open a downloaded copy, because it does not have an Apple Developer ID signature. Copy the application to your Applications folder, try to open it once and dismiss the warning, and then:
-
-1. Open **System Settings**.
-2. Open **Privacy & Security**.
-3. Scroll down to **Security**.
-4. Find the message saying that qPlot was prevented from running and click **Open Anyway**.
-
-Alternatively, remove the quarantine flag that macOS puts on downloaded files (adjust the path if you put the application somewhere else):
-
-```bash
-xattr -dr com.apple.quarantine "/Applications/qPlot.app"
-```
 
 ## Building
 

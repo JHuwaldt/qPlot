@@ -17,6 +17,46 @@ File formats that can be plotted with this program include:
 * NASA TREETOPS/CLVTOPS ASCII output files
 
 
+Installation on macOS:
+The macOS version of qPlot has its own Java runtime, so you do not need to install Java.
+
+1. Open the qPlot disk image (.dmg) file that you downloaded.
+2. Drag "qPlot" to your Applications folder.  The "Sample Data" folder contains example files that you can copy anywhere you like.
+3. Eject the disk image.
+4. Double-click qPlot in your Applications folder to run it.
+
+macOS may block qPlot the first time you open a downloaded copy, because it does not have an Apple Developer ID signature.  If that happens, dismiss the warning and then:
+
+1. Open System Settings.
+2. Open Privacy & Security.
+3. Scroll down to Security.
+4. Find the message saying that qPlot was prevented from running and click "Open Anyway".
+
+Alternatively, you can remove the quarantine flag that macOS puts on downloaded files by entering this command in the Terminal application (change the path if you put qPlot somewhere else):
+
+    xattr -dr com.apple.quarantine /Applications/qPlot.app
+
+To uninstall qPlot, drag it from your Applications folder to the Trash.
+
+
+Installation on Windows:
+You will first have to make sure that you have a Java 11 or later Java Runtime Environment (JRE) installed on your computer.  If you do not, you can get it from: https://www.java.com or an open source version from https://www.azul.com.
+
+You should have received this application as a ZIP archive file (qPlot_Windows.zip).  Uncompress this archive.  It contains a folder with a double-clickable JAR file named qPlot.jar, this readme file, some license information and a "Sample Data" folder.
+
+To install this program, simply drag the qPlot.jar icon to a convenient location on your hard drive and double-click on it to start it.  It should work from anywhere.
+
+
+Installation on Linux (and many flavors of UNIX):
+You will first have to make sure that you have a Java 11 or later JRE installed on your computer and on your search path.  If you do not, you can get it from: https://www.java.com or an open source version from https://www.azul.com.
+
+You should have received this application as a compressed archive file (qPlot_Linux_and_Others.tgz).  After decompressing this file using "tar -xvzf qPlot_Linux_and_Others.tgz", you will get a folder containing a file named qPlot.jar, this readme file, some license information and a "Sample Data" folder.  This is a "double-clickable" jar file, or you can run it from the command line using:
+
+    java -jar qPlot.jar
+
+You may want to create a shell script to do this for you.
+
+
 Revision History:
 Version: 1.4.1b 26-NOV-2026
 * Fixed an issue with running on MacOS 27.2. Other OS versions are unchanged.
