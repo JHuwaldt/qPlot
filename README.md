@@ -61,7 +61,7 @@ Load the file with **Open Plot Definition...** in the File menu, or with `--defs
 The macOS version has its own Java runtime, so you do not need to install Java.
 
 1. Open the qPlot disk image (`.dmg`) file that you downloaded.
-2. Drag **qPlot** to your Applications folder. The `Sample Data` folder has example files that you can copy anywhere you like.
+2. Drag **qPlot** onto the Applications shortcut. The `Sample Data` folder has example files that you can copy anywhere you like.
 3. Eject the disk image.
 4. Double-click qPlot in your Applications folder to run it.
 
