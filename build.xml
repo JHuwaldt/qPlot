@@ -10,7 +10,7 @@
     <property name="bin.test" location="bin-test"/> <!-- compiled tests -->
     <property name="lib.test" location="lib-test"/> <!-- JUnit 5 console launcher (not merged into the jar) -->
     <property name="dist" value="dist"/> <!-- build product location -->
-    <property name="resources" location="Resources"/> <!-- location of general java resources -->
+    <property name="resources" location="resources"/> <!-- location of general java resources -->
     <property name="resources_macosx" location="resources_macosx"/> <!-- location of MacOS specific resources -->
     <property name="compile.debug" value="false"/>
     <property name="application.resources" value="${dist}/${dispName}.app/Contents/Resources"/>

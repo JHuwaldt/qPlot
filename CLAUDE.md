@@ -17,7 +17,6 @@ java -jar jars/qPlot.jar "Sample Data/post3d.dat.gz" --defs "Sample Data/post3d_
 - Plain `ant` runs `install`.
 - **`ant clean` deletes `dist/qPlot.app` and `dist/*.jar`**, which are not in git. Don't run it just to force a rebuild; pass `-Dbin=<dir> -Djars=<dir>` with empty scratch directories instead.
 - `install` needs a JRE at `../MyJavaLib/universal_jre-main/universal-11.jre` (override with `-Djre_src=...`). It copies it into the app bundle and ad-hoc signs the app.
-- `build.xml` refers to `Resources` while the folder is `resources`, so it relies on a case-insensitive file system.
 - The app's `Info.plist` points `JAVA_HOME` at the bundled JRE, but a `JAVA_HOME` in the launching shell overrides it. To test the bundled one from a terminal: `env -u JAVA_HOME open -n dist/qPlot.app`.
 - NetBeans uses `nbbuild.xml` and `nbproject/` (output in `build/` and `nbdist/`), separately from `build.xml`. A new jar in `lib/` is picked up by Ant but must also be added to `nbproject/project.properties`.
 
