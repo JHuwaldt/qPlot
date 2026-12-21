@@ -1,7 +1,7 @@
 README for:  qPlot
 Written by:  Joseph A. Huwaldt <jhuwaldt@mac.com>
-Version:  1.4.1b
-Date:  November 26, 2026
+Version:  1.5.0
+Date:  December 21, 2026
 Web site:  https://github.com/JHuwaldt/qPlot
 
 
@@ -58,6 +58,16 @@ You may want to create a shell script to do this for you.
 
 
 Revision History:
+Version: 1.5.0 21-DEC-2026
+* Fixed a problem that prevented large MATLAB Level 5 files from being opened.
+* A unit of "-" in a delimited text file is now treated as non-dimensional, the same as "nd".
+* Parameters read from a multi-column MATLAB Level 4 matrix are now named after the matrix and row number, so that they can be saved and read back in.
+* Improved the error handling for damaged MATLAB Level 4 files.
+* Updated the underlying library code with a number of other bug fixes.
+* Changed the license to the GNU General Public License version 3 or later.
+* Moved the project web site to https://github.com/JHuwaldt/qPlot.
+* Added installation instructions to this file.
+
 Version: 1.4.1b 26-NOV-2026
 * Fixed an issue with running on MacOS 27.2. Other OS versions are unchanged.
 
@@ -118,7 +128,7 @@ Version 0.0.0 MAY-2003
 
 Legal notice:
 qPlot Java program for quickly plotting tabulated data.
-Copyright (C) 2011-2025, Joseph A. Huwaldt <jhuwaldt@mac.com>. All rights reserved.
+Copyright (C) 2011-2026, Joseph A. Huwaldt <jhuwaldt@mac.com>. All rights reserved.
 
 This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 3 of the License, or (at your option) any later version.
 
