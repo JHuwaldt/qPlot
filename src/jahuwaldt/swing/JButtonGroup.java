@@ -156,11 +156,23 @@ public class JButtonGroup extends ButtonGroup {
     @Override
     public void setSelected(ButtonModel model, boolean selected) {
         AbstractButton button = getButton(model);
-        if (buttons.contains(button)) {
-            prevSelectedButton = getSelected();
+        if (button != null && buttons.contains(button)) {
+            AbstractButton before = selectedButton;
             super.setSelected(model, selected);
-            selectedButton = button;
+            
+            //	Only record a change if the group's selection actually changed to this button.
+            if (getSelection() == model && before != button) {
+                prevSelectedButton = before;
+                selectedButton = button;
+            }
         }
+    }
+
+    @Override
+    public void clearSelection() {
+        prevSelectedButton = selectedButton;
+        selectedButton = null;
+        super.clearSelection();
     }
 
     /**

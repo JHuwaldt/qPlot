@@ -5,15 +5,14 @@
  *
  * This library is free software; you can redistribute it and/or modify it under the terms
  * of the GNU Lesser General Public License as published by the Free Software Foundation;
- * either version 2 of the License, or (at your option) any later version.
+ * either version 3 of the License, or (at your option) any later version.
  *
  * This library is distributed in the hope that it will be useful, but WITHOUT ANY
  * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
- * PARTICULAR PURPOSE. See the GNU Library General Public License for more details.
+ * PARTICULAR PURPOSE. See the GNU Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License along with
- * this program; if not, write to the Free Software Foundation, Inc., 59 Temple Place -
- * Suite 330, Boston, MA 02111-1307, USA. Or visit: http://www.gnu.org/licenses/lgpl.html
+ * this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package jahuwaldt.js.datareader;
 
@@ -333,7 +332,7 @@ public final class ArrayParam<Q extends Quantity> extends UnitParameter<Q, Array
     private boolean equalArrays(double[] arr1, double[] arr2, int length) {
         for (int i = 0; i < length; ++i) {
             double v = arr1[i];
-            if (arr2[i] != v)
+            if (Double.compare(arr2[i], v) != 0)
                 return false;
         }
         return true;
@@ -349,7 +348,9 @@ public final class ArrayParam<Q extends Quantity> extends UnitParameter<Q, Array
         int hash = super.hashCode();
 
         hash = hash * 31 + _numElements;
-        hash = hash * 31 + Arrays.hashCode(_values);
+        //  Only the first _numElements values are significant (the backing array may be larger).
+        for (int i = 0; i < _numElements; ++i)
+            hash = hash * 31 + Double.hashCode(_values[i]);
 
         return hash;
     }

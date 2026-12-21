@@ -5,15 +5,14 @@
  *
  * This library is free software; you can redistribute it and/or modify it under the terms
  * of the GNU Lesser General Public License as published by the Free Software Foundation;
- * either version 2 of the License, or (at your option) any later version.
+ * either version 3 of the License, or (at your option) any later version.
  *
  * This library is distributed in the hope that it will be useful, but WITHOUT ANY
  * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
- * PARTICULAR PURPOSE. See the GNU Library General Public License for more details.
+ * PARTICULAR PURPOSE. See the GNU Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License along with
- * this program; if not, write to the Free Software Foundation, Inc., 59 Temple Place -
- * Suite 330, Boston, MA 02111-1307, USA. Or visit: http://www.gnu.org/licenses/lgpl.html
+ * this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package jahuwaldt.js.datareader;
 
@@ -89,6 +88,7 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
      * used if multiple selections are possible.
      */
     private JTable outputTable;
+    private AbstractTableModel outputModel;
 
     //  A list of the cases that were selected by the user.
     private DataSet selectedCases;
@@ -224,7 +224,7 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
         //  If only a single row exists, preselect it.
         if (rowData.size() == 1)
             inputTable.selectAll();
-        else {
+        else if (rowData.size() > 0) {
             ListSelectionModel selModel = inputTable.getSelectionModel();
             selModel.setSelectionInterval(0, 0);
         }
@@ -256,7 +256,7 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
             tablePanel.add(createButtonPanel());
 
             //  Create an output table that displays selected tables.
-            outputTable = new JTable(new AbstractTableModel() {
+            outputModel = new AbstractTableModel() {
                 @Override
                 public String getColumnName(int col) {
                     if (numSets == 1)
@@ -287,7 +287,8 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
                 public boolean isCellEditable(int row, int col) {
                     return false;
                 }
-            });
+            };
+            outputTable = new JTable(outputModel);
             outputTable.setCellSelectionEnabled(false);
             outputTable.setColumnSelectionAllowed(false);
             outputTable.setRowSelectionAllowed(true);
@@ -483,6 +484,8 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
         for (int i = 0; i < numSelected; ++i) {
             int modelRow = inputTable.convertRowIndexToModel(selected[i]);  //  Convert from View to Model indexes.
             DataElement element = elements.get(modelRow);
+            if (isSelected(element))
+                continue;       //  Don't add the same element twice.
             selElements.add(element);
             ArrayList<Object> colData = new ArrayList<>();
             colData.add(inputTable.getValueAt(selected[i], 0));
@@ -492,7 +495,7 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
 
         if (numSelected > 0)
             //  Update the output table's UI.
-            outputTable.revalidate();
+            outputModel.fireTableDataChanged();
 
     }
 
@@ -505,6 +508,8 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
         for (int i = 0; i < numRows; ++i) {
             int modelRow = inputTable.convertRowIndexToModel(i);    //  Convert from View to Model indexes.
             DataElement element = elements.get(modelRow);
+            if (isSelected(element))
+                continue;       //  Don't add the same element twice.
             selElements.add(element);
             ArrayList<Object> colData = new ArrayList<>();
             colData.add(inputTable.getValueAt(i, 0));
@@ -512,8 +517,20 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
             selRowData.add(colData);
         }
 
-        outputTable.revalidate();
+        outputModel.fireTableDataChanged();
 
+    }
+
+    /**
+     * Return true if the specified element (compared by identity) is already in the
+     * list of selected elements.
+     */
+    private boolean isSelected(DataElement element) {
+        for (DataElement e : selElements) {
+            if (e == element)
+                return true;
+        }
+        return false;
     }
 
     /**
@@ -525,12 +542,13 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
         int[] selected = outputTable.getSelectedRows();
         int numSelected = selected.length;
 
-        for (int i = 0; i < numSelected; ++i) {
+        //  Remove from the end so that the remaining indexes stay valid.
+        for (int i = numSelected - 1; i >= 0; --i) {
             selElements.remove(selected[i]);
             selRowData.remove(selected[i]);
         }
 
-        outputTable.revalidate();
+        outputModel.fireTableDataChanged();
     }
 
     /**
@@ -540,7 +558,7 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
         selElements.clear();
         selRowData.clear();
 
-        outputTable.revalidate();
+        outputModel.fireTableDataChanged();
     }
 
     /**
@@ -661,7 +679,7 @@ public class SelectCasesDialog extends EscapeJDialog implements ActionListener {
         inputSorter.setRowFilter(rf);
 
         //  Make sure something in the table is selected.
-        if (inputTable.getSelectedRow() < 0) {
+        if (inputTable.getSelectedRow() < 0 && inputTable.getRowCount() > 0) {
             ListSelectionModel selModel = inputTable.getSelectionModel();
             selModel.setSelectionInterval(0, 0);
         }

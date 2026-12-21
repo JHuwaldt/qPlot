@@ -205,6 +205,8 @@ public class SortedListModel extends AbstractListModel {
             resetModelData();
         } else {
             comparator = comp;
+            if (sortOrder == SortOrder.UNORDERED)
+                sortOrder = SortOrder.ASCENDING;	//	Supplying a comparator means the list should be sorted.
             Collections.sort(sortedModel);
         }
         fireContentsChanged(ListDataEvent.CONTENTS_CHANGED, 0, sortedModel.size()-1);
@@ -305,7 +307,9 @@ public class SortedListModel extends AbstractListModel {
      */
     @SuppressWarnings("unchecked")
 	private void unsortedContentsChanged(ListDataEvent e) {
-        Collections.sort(sortedModel);
+        //	Only re-sort if we are actually supposed to be sorted.
+        if (sortOrder != SortOrder.UNORDERED)
+            Collections.sort(sortedModel);
         fireContentsChanged(ListDataEvent.CONTENTS_CHANGED, 0, sortedModel.size()-1);
     }
     
@@ -316,7 +320,10 @@ public class SortedListModel extends AbstractListModel {
     @SuppressWarnings({ "unchecked", "rawtypes" })
 	private int findInsertionPoint(SortedListEntry entry) {
         int insertionPoint = sortedModel.size();
-        if (sortOrder != SortOrder.UNORDERED)  {
+        if (sortOrder == SortOrder.UNORDERED)  {
+            //	Unordered means the same order as the underlying model.
+            insertionPoint = Math.min(entry.getIndex(), insertionPoint);
+        } else {
             insertionPoint = Collections.binarySearch((List)sortedModel, entry);
             if (insertionPoint < 0) {
                 insertionPoint = -(insertionPoint +1);

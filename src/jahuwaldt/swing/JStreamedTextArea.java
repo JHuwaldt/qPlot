@@ -120,23 +120,34 @@ public class JStreamedTextArea extends JTextArea {
 
     private class TextAreaOutputStream extends OutputStream {
 
+        //  Decodes the bytes using the default character set.  Bytes of a multi-byte
+        //  character that haven't all arrived yet are held until the rest are written.
+        private final java.nio.charset.CharsetDecoder decoder = java.nio.charset.Charset.defaultCharset().newDecoder()
+                .onMalformedInput(java.nio.charset.CodingErrorAction.REPLACE)
+                .onUnmappableCharacter(java.nio.charset.CodingErrorAction.REPLACE);
+        private byte[] pending = new byte[0];
+
         @Override
         public void write(int b) {
-
-            // recall that the int should really just be a byte
-            b &= 0x000000FF;
-
-            // must convert byte to a char in order to append it
-            char c = (char) b;
-            append(String.valueOf(c));
-
+            write(new byte[]{(byte)b}, 0, 1);
         }
 
         @Override
-        public void write(byte[] b, int offset, int length) {
-
-            append(new String(b, offset, length));
-
+        public synchronized void write(byte[] b, int offset, int length) {
+            byte[] all = new byte[pending.length + length];
+            System.arraycopy(pending, 0, all, 0, pending.length);
+            System.arraycopy(b, offset, all, pending.length, length);
+            
+            java.nio.ByteBuffer in = java.nio.ByteBuffer.wrap(all);
+            java.nio.CharBuffer out = java.nio.CharBuffer.allocate((int)(all.length*decoder.maxCharsPerByte()) + 1);
+            decoder.decode(in, out, false);
+            
+            pending = new byte[in.remaining()];
+            in.get(pending);
+            
+            out.flip();
+            if (out.length() > 0)
+                append(out.toString());
         }
     }
 }

@@ -6,15 +6,14 @@
  *
  * This library is free software; you can redistribute it and/or modify it under the terms
  * of the GNU Lesser General Public License as published by the Free Software Foundation;
- * either version 2 of the License, or (at your option) any later version.
+ * either version 3 of the License, or (at your option) any later version.
  *
  * This library is distributed in the hope that it will be useful, but WITHOUT ANY
  * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
- * PARTICULAR PURPOSE. See the GNU Library General Public License for more details.
+ * PARTICULAR PURPOSE. See the GNU Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License along with
- * this program; if not, write to the Free Software Foundation, Inc., 59 Temple Place -
- * Suite 330, Boston, MA 02111-1307, USA. Or visit: http://www.gnu.org/licenses/lgpl.html
+ * this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package jahuwaldt.js.datareader;
 
@@ -93,45 +92,37 @@ public class SelectParamsDialog extends SelectCasesDialog {
         int numSelected = selected.length;
 
         //  Add selected parameters to a new DataCase that corresponds
-        //  to the one the parameter originally came from.
-        int numCases = allCases.size();
+        //  to the one the parameter originally came from.  Cases and parameters
+        //  are matched by identity, not by value, since different cases can
+        //  hold identical parameters (e.g. the same time array) or share a name.
+        java.util.IdentityHashMap<DataCase, DataCase> newCases = new java.util.IdentityHashMap<>();
         for (int i = 0; i < numSelected; ++i) {
             DataParam param = (DataParam)selected[i];
 
             //  Figure out what case this parameter is from.
-            int caseID = 0;
             DataCase parentCase = null;
-            for (; caseID < numCases; ++caseID) {
-                parentCase = (DataCase)allCases.get(caseID);
-                if (parentCase.contains(param))
-                    break;
-            }
-
-            //  Do we already have a case with this name?
-            boolean found = false;
-            DataCase selCase = null;
-            int selCases = selectedParams.size();
-            for (int j = 0; j < selCases; ++j) {
-                selCase = (DataCase)selectedParams.get(j);
-                CharSequence parentCaseName = (parentCase == null ? null : parentCase.getName());
-                if (selCase.getName().equals(parentCaseName)) {
-                    found = true;
-                    break;
+            for (DataCase aCase : allCases) {
+                for (DataParam p : aCase) {
+                    if (p == param) {
+                        parentCase = aCase;
+                        break;
+                    }
                 }
+                if (parentCase != null)
+                    break;
             }
+            if (parentCase == null)
+                continue;       //  Not from any of our cases, so there is nothing to attribute it to.
 
-            //  If we already have this case, add the parameter to it.
-            if (found && selCase != null)
-                selCase.add(param);
-            else {
-                //  Create a new case having the same name as the case where this
-                //  parameter originally came from.
-                CharSequence parentCaseName = (parentCase == null ? null : parentCase.getName());
-                DataCase tempCase = DataCase.newInstance(parentCaseName);
-                tempCase.add(param);
-
-                selectedParams.add(tempCase);
+            //  Do we already have a new case for this one?  If not, create one with the
+            //  same name as the case where this parameter originally came from.
+            DataCase selCase = newCases.get(parentCase);
+            if (selCase == null) {
+                selCase = DataCase.newInstance(parentCase.getName());
+                newCases.put(parentCase, selCase);
+                selectedParams.add(selCase);
             }
+            selCase.add(param);
         }
 
         //  Hide the window.

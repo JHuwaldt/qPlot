@@ -1,19 +1,18 @@
 /**
  * Parameter -- An amount represented by a number and a unit of measure.
  *
- * Copyright (C) 2008-2015 by Joseph A. Huwaldt. All rights reserved.
+ * Copyright (C) 2008-2026 by Joseph A. Huwaldt. All rights reserved.
  *
  * This library is free software; you can redistribute it and/or modify it under the terms
  * of the GNU Lesser General Public License as published by the Free Software Foundation;
- * either version 2 of the License, or (at your option) any later version.
+ * either version 3 of the License, or (at your option) any later version.
  *
  * This library is distributed in the hope that it will be useful, but WITHOUT ANY
  * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
  * PARTICULAR PURPOSE. See the GNU Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License along with
- * this program; if not, write to the Free Software Foundation, Inc., 59 Temple Place -
- * Suite 330, Boston, MA 02111-1307, USA. Or visit: http://www.gnu.org/licenses/lgpl.html
+ * this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package jahuwaldt.js.param;
 
@@ -59,7 +58,7 @@ import org.jscience.mathematics.structure.Field;
  * <p> Modified by: Joseph A. Huwaldt</p>
  *
  * @author Joseph A. Huwaldt Date: November 15, 2008
- * @version March 10, 2017
+ * @version December 15, 2026
  *
  * @param <Q> The Quantity (unit type, such as Length or Volume) of this parameter.
  *
@@ -880,7 +879,7 @@ public final class Parameter<Q extends Quantity> implements
      * @return The angle represented by the inverse-sine of the specified value.
      */
     public static Parameter<Angle> asin(Parameter<Dimensionless> x) {
-        double a = MathLib.asin(x.getValue());
+        double a = MathLib.asin(x.doubleValue(Dimensionless.UNIT));
         return Parameter.valueOf(a, SI.RADIAN);
     }
 
@@ -892,7 +891,7 @@ public final class Parameter<Q extends Quantity> implements
      * @return The angle represented by the inverse-cosine of the specified value.
      */
     public static Parameter<Angle> acos(Parameter<Dimensionless> x) {
-        double a = MathLib.acos(x.getValue());
+        double a = MathLib.acos(x.doubleValue(Dimensionless.UNIT));
         return Parameter.valueOf(a, SI.RADIAN);
     }
 
@@ -904,7 +903,7 @@ public final class Parameter<Q extends Quantity> implements
      * @return The angle represented by the inverse-tangent of the specified value.
      */
     public static Parameter<Angle> atan(Parameter<Dimensionless> x) {
-        double a = MathLib.atan(x.getValue());
+        double a = MathLib.atan(x.doubleValue(Dimensionless.UNIT));
         return Parameter.valueOf(a, SI.RADIAN);
     }
 
@@ -1026,6 +1025,18 @@ public final class Parameter<Q extends Quantity> implements
     }
 
     /**
+     * Converts the text of a unit, as written by {@link Unit#toString}, back into a unit. The
+     * unit parser can't read a leading "1/" (it writes "1/ft" for an inverse length but fails to
+     * read it back), so "1/X" is read as the inverse of X.
+     */
+    private static Unit parseUnit(String text) {
+        String s = text.trim();
+        if (s.startsWith("1/") && s.length() > 2)
+            return Unit.valueOf(s.substring(2)).inverse();
+        return Unit.valueOf(s);
+    }
+
+    /**
      * Holds the default XML representation for the Parameter class. This representation
      * consists of a <code>value</code>, and an <code>unit</code>. The unit attribute
      * determines the Parameter type. For example:
@@ -1036,7 +1047,7 @@ public final class Parameter<Q extends Quantity> implements
 
         @Override
         public Parameter newInstance(Class<Parameter> cls, InputElement xml) throws XMLStreamException {
-            Unit unit = Unit.valueOf(xml.getAttribute("unit"));
+            Unit unit = parseUnit(xml.getAttribute("unit").toString());
             Parameter<?> m = Parameter.newInstance(unit);
             double value = xml.getAttribute("value", 0.0);
             m._value = value;

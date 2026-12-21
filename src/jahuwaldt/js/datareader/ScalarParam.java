@@ -5,15 +5,14 @@
  *
  * This library is free software; you can redistribute it and/or modify it under the terms
  * of the GNU Lesser General Public License as published by the Free Software Foundation;
- * either version 2 of the License, or (at your option) any later version.
+ * either version 3 of the License, or (at your option) any later version.
  *
  * This library is distributed in the hope that it will be useful, but WITHOUT ANY
  * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
- * PARTICULAR PURPOSE. See the GNU Library General Public License for more details.
+ * PARTICULAR PURPOSE. See the GNU Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License along with
- * this program; if not, write to the Free Software Foundation, Inc., 59 Temple Place -
- * Suite 330, Boston, MA 02111-1307, USA. Or visit: http://www.gnu.org/licenses/lgpl.html
+ * this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package jahuwaldt.js.datareader;
 
@@ -65,6 +64,8 @@ public final class ScalarParam<Q extends Quantity> extends UnitParameter<Q, Scal
 
     private static <Q extends Quantity> ScalarParam<Q> copyOf(ScalarParam<Q> original) {
         ScalarParam<Q> measure = FACTORY.object();
+        measure.setName(original.getName());
+        measure.setUserObject(original.getUserObject());
         measure._param = original._param.copy();
         measure._unit = original._unit;
         return measure;
@@ -151,6 +152,7 @@ public final class ScalarParam<Q extends Quantity> extends UnitParameter<Q, Scal
         if (Objects.equals(_unit, requireNonNull(unit)))
             return this;
         ScalarParam<Q> result = ScalarParam.newInstance(getName());
+        result.setUserObject(getUserObject());
         result._unit = unit;
         result._param = _param.to(unit);
         return result;
@@ -170,7 +172,8 @@ public final class ScalarParam<Q extends Quantity> extends UnitParameter<Q, Scal
         requireNonNull(unit, MessageFormat.format(RESOURCES.getString("paramNullErr"),"unit"));
         if (Objects.equals(_unit, unit))
             return (ScalarParam<R>)this;
-        ScalarParam<R> result = (ScalarParam<R>)FACTORY.object();
+        ScalarParam<R> result = (ScalarParam<R>)ScalarParam.newInstance(getName());
+        result.setUserObject(getUserObject());
         result._unit = unit;
         result._param = Parameter.valueOf(getValue(), unit);
         return result;

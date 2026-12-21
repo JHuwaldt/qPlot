@@ -5,15 +5,14 @@
  *
  * This library is free software; you can redistribute it and/or modify it under the terms
  * of the GNU Lesser General Public License as published by the Free Software Foundation;
- * either version 2 of the License, or (at your option) any later version.
+ * either version 3 of the License, or (at your option) any later version.
  *
  * This library is distributed in the hope that it will be useful, but WITHOUT ANY
  * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
- * PARTICULAR PURPOSE. See the GNU Library General Public License for more details.
+ * PARTICULAR PURPOSE. See the GNU Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License along with
- * this program; if not, write to the Free Software Foundation, Inc., 59 Temple Place -
- * Suite 330, Boston, MA 02111-1307, USA. Or visit: http://www.gnu.org/licenses/lgpl.html
+ * this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package jahuwaldt.js.unit;
 
@@ -59,7 +58,7 @@ public class EditUnitSetPanel extends JPanel {
     private JComboBox timeCBox, lengthCBox, massCBox;
 
     //  The data stored in the derived units table.
-    private final Object[][] derRowData = new Object[16][2];
+    private final Object[][] derRowData = new Object[5][2];
 
     //  The JTable displaying the derived units.
     private final JTable derTable;
@@ -110,14 +109,14 @@ public class EditUnitSetPanel extends JPanel {
         JRadioButton rb = new JRadioButton(RESOURCES.getString("siUnitSetTxt"));
         panel.add(rb);
         boolean found = false;
-        if (unitSet.equals(new UnitSet(UnitSet.UnitSystem.SI_MKS))) {
+        if (unitSet.equals(newUnitSet(UnitSet.UnitSystem.SI_MKS))) {
             rb.setSelected(true);
             found = true;
         }
         rb.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                theUnits = new UnitSet(UnitSet.UnitSystem.SI_MKS);
+                theUnits = newUnitSet(UnitSet.UnitSystem.SI_MKS);
                 updateDerivativesTable();
                 setEnableFundamentalUnitBoxes(false);
                 setFundamentalUnitSelections();
@@ -127,14 +126,14 @@ public class EditUnitSetPanel extends JPanel {
 
         rb = new JRadioButton(RESOURCES.getString("cgsUnitSetTxt"));
         panel.add(rb);
-        if (!found && unitSet.equals(new UnitSet(UnitSet.UnitSystem.CGS))) {
+        if (!found && unitSet.equals(newUnitSet(UnitSet.UnitSystem.CGS))) {
             rb.setSelected(true);
             found = true;
         }
         rb.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                theUnits = new UnitSet(UnitSet.UnitSystem.CGS);
+                theUnits = newUnitSet(UnitSet.UnitSystem.CGS);
                 updateDerivativesTable();
                 setEnableFundamentalUnitBoxes(false);
                 setFundamentalUnitSelections();
@@ -144,14 +143,14 @@ public class EditUnitSetPanel extends JPanel {
 
         rb = new JRadioButton(RESOURCES.getString("fssUnitSetTxt"));
         panel.add(rb);
-        if (!found && unitSet.equals(new UnitSet(UnitSet.UnitSystem.US_FSS))) {
+        if (!found && unitSet.equals(newUnitSet(UnitSet.UnitSystem.US_FSS))) {
             rb.setSelected(true);
             found = true;
         }
         rb.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                theUnits = new UnitSet(UnitSet.UnitSystem.US_FSS);
+                theUnits = newUnitSet(UnitSet.UnitSystem.US_FSS);
                 updateDerivativesTable();
                 setEnableFundamentalUnitBoxes(false);
                 setFundamentalUnitSelections();
@@ -161,14 +160,14 @@ public class EditUnitSetPanel extends JPanel {
 
         rb = new JRadioButton(RESOURCES.getString("issUnitSetTxt"));
         panel.add(rb);
-        if (!found && unitSet.equals(new UnitSet(UnitSet.UnitSystem.US_ISS))) {
+        if (!found && unitSet.equals(newUnitSet(UnitSet.UnitSystem.US_ISS))) {
             rb.setSelected(true);
             found = true;
         }
         rb.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                theUnits = new UnitSet(UnitSet.UnitSystem.US_ISS);
+                theUnits = newUnitSet(UnitSet.UnitSystem.US_ISS);
                 updateDerivativesTable();
                 setEnableFundamentalUnitBoxes(false);
                 setFundamentalUnitSelections();
@@ -178,14 +177,14 @@ public class EditUnitSetPanel extends JPanel {
 
         rb = new JRadioButton(RESOURCES.getString("fpsUnitSetTxt"));
         panel.add(rb);
-        if (!found && unitSet.equals(new UnitSet(UnitSet.UnitSystem.US_FPS))) {
+        if (!found && unitSet.equals(newUnitSet(UnitSet.UnitSystem.US_FPS))) {
             rb.setSelected(true);
             found = true;
         }
         rb.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                theUnits = new UnitSet(UnitSet.UnitSystem.US_FPS);
+                theUnits = newUnitSet(UnitSet.UnitSystem.US_FPS);
                 updateDerivativesTable();
                 setEnableFundamentalUnitBoxes(false);
                 setFundamentalUnitSelections();
@@ -304,6 +303,19 @@ public class EditUnitSetPanel extends JPanel {
 
         //  Enable/disable the unit boxes as appropriate.
         setEnableFundamentalUnitBoxes(!found);
+    }
+
+    /**
+     * Create a new unit set for the specified system that keeps the angle unit
+     * of the unit set being edited (the angle unit is not part of the coherent systems).
+     */
+    private UnitSet newUnitSet(UnitSet.UnitSystem system) {
+        UnitSet set = new UnitSet(system);
+        if (!set.angle().equals(theUnits.angle())) {
+            set.setAngle(theUnits.angle());
+            set.makeConsistent();
+        }
+        return set;
     }
 
     /**

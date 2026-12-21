@@ -7,17 +7,15 @@
  *   This library is free software; you can redistribute it and/or
  *   modify it under the terms of the GNU Lesser General Public
  *   License as published by the Free Software Foundation; either
- *   version 2 of the License, or (at your option) any later version.
+ *   version 3 of the License, or (at your option) any later version.
  *   
  *   This library is distributed in the hope that it will be useful,
  *   but WITHOUT ANY WARRANTY; without even the implied warranty of
  *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- *   Library General Public License for more details.
+ *   Lesser General Public License for more details.
  *
  *  You should have received a copy of the GNU Lesser General Public License
- *  along with this program; if not, write to the Free Software
- *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
- *  Or visit:  http://www.gnu.org/licenses/lgpl.html
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package jahuwaldt.js.datareader;
 
@@ -274,6 +272,20 @@ public class POST2DataReader implements DataReader {
 	*  @param is  PROFIL binary formatted input stream.
 	*  @return The header data extracted from the input stream.
 	*/
+	/**
+	*  Read the specified number of bytes, looping over short reads.
+	*  @return The number of bytes read, which is less than size only at the end of the stream.
+	*/
+	private static int readFully(InputStream is, byte[] bytes, int size) throws IOException {
+		int total = 0;
+		while (total < size) {
+			int n = is.read(bytes, total, size - total);
+			if (n < 0)	break;
+			total += n;
+		}
+		return total;
+	}
+
 	private HeaderData readHeaderData(InputStream is) throws IOException {
 	
 		//	Create a header data object.
@@ -284,7 +296,7 @@ public class POST2DataReader implements DataReader {
 		
 		try {
 			//	Read in the 1st block which contains the header info.
-			int numRead = is.read(bytes, 0, BLOCK_SIZE);
+			int numRead = readFully(is, bytes, BLOCK_SIZE);
 			if (numRead != BLOCK_SIZE)	throw new IOException("Could not read the PROFIL file header.");
 		
 		
@@ -404,7 +416,7 @@ public class POST2DataReader implements DataReader {
 		
 		try {
 			//	Read in the 2nd block which contains the parameter names.
-			int numRead = is.read(bytes, 0, BLOCK_SIZE);
+			int numRead = readFully(is, bytes, BLOCK_SIZE);
 			if (numRead != BLOCK_SIZE)	throw new IOException("Could not read the PROFIL parameter names block.");
 			
 			//	Loop over all the parameters.
@@ -450,7 +462,8 @@ public class POST2DataReader implements DataReader {
 			for (int phaseIdx = 0; phaseIdx < hd.nPhases; ++phaseIdx) {
 				if (phaseIdx != 0) {
 					//	Skip the parameter name block.
-					is.read(bytes, 0, BLOCK_SIZE);
+					if (readFully(is, bytes, BLOCK_SIZE) != BLOCK_SIZE)
+						throw new IOException("Unexpected end of file encountered in PROFIL.");
 				}
 				
 				//	Get the number of blocks and steps required.
@@ -467,7 +480,7 @@ public class POST2DataReader implements DataReader {
 				for (int blockIdx = 0; blockIdx < numBlocks; ++blockIdx) {
 				
 					//	Read in the next block of data.
-					int numRead = is.read(bytes, 0, BLOCK_SIZE);
+					int numRead = readFully(is, bytes, BLOCK_SIZE);
 					if (numRead != BLOCK_SIZE)	throw new IOException("Unexpected end of file encountered in PROFIL.");
 			
 					//	Create a byte buffer to translate the bytes.

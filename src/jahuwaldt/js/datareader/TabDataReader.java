@@ -6,15 +6,14 @@
  *
  * This library is free software; you can redistribute it and/or modify it under the terms
  * of the GNU Lesser General Public License as published by the Free Software Foundation;
- * either version 2 of the License, or (at your option) any later version.
+ * either version 3 of the License, or (at your option) any later version.
  *
  * This library is distributed in the hope that it will be useful, but WITHOUT ANY
  * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
- * PARTICULAR PURPOSE. See the GNU Library General Public License for more details.
+ * PARTICULAR PURPOSE. See the GNU Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License along with
- * this program; if not, write to the Free Software Foundation, Inc., 59 Temple Place -
- * Suite 330, Boston, MA 02111-1307, USA. Or visit: http://www.gnu.org/licenses/lgpl.html
+ * this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package jahuwaldt.js.datareader;
 
@@ -330,10 +329,12 @@ public class TabDataReader implements DataReader {
         FastTable<Text> pNames = FastTable.newInstance();
 
         //  Determine the delimiter(s) to use.
-        if ("csv".equals(extension))
+        if ("csv".equalsIgnoreCase(extension))
             DELIMITERS = ",";
         else if (line.contains("\t"))
             DELIMITERS = "\t";
+        else
+            DELIMITERS = " ,\t";
 
         //  Create a tokenizer.
         TextTokenizer tokenizer = TextTokenizer.valueOf(line, DELIMITERS);
@@ -417,11 +418,13 @@ public class TabDataReader implements DataReader {
                 }
 
                 if (!unitName.equals(Text.valueOf(NO_UNITS))) {
-                    //  Do some common unit name substitutions.
-                    unitName = unitName.replace("sec", "s");
-                    unitName = unitName.replace("-", "*");
-                    unitName = unitName.replace("deg", "\u00B0");
-                    Unit<?> unit = Unit.valueOf(unitName);
+                    //  Normalize some common alternate spellings.  Be careful not to
+                    //  change "-" in exponents (e.g. "s^-1") or to match inside other words.
+                    String us = unitName.toString();
+                    us = us.replaceAll("\\bsec\\b", "s");
+                    us = us.replaceAll("(?<!\\^)-", "*");
+                    us = us.replaceAll("\\bdeg(ree_angle)?\\b", "\u00B0");
+                    Unit<?> unit = Unit.valueOf(us);
                     units.set(i, unit);
                 }
             }
@@ -449,11 +452,12 @@ public class TabDataReader implements DataReader {
             List<Text> names, FastTable<Unit<?>> units) throws IOException {
 
         int numParams = names.size();
-        int lineNum = reader.getLineNumber();
+        int lineNum = 0;        //  File line number (1 based) of the row being parsed.
 
         //  Read in all the lines of the file, storing them in memory, to count how
         //  many lines (array elements) there are.
         FastTable<Text> data = FastTable.newInstance();
+        FastTable<Integer> lineNums = FastTable.newInstance();    //  File line number for each entry in data.
         String aLine;
         do {
             //  Read a line from the file.
@@ -467,6 +471,7 @@ public class TabDataReader implements DataReader {
 
             //  Add the line to our list of lines.
             data.add(Text.valueOf(aLine));
+            lineNums.add(reader.getLineNumber());
 
         } while (true);
 
@@ -483,7 +488,8 @@ public class TabDataReader implements DataReader {
         Text token = null;
         int column = 0;
         try {
-            for (int row = 0; row < numElements; ++row, ++lineNum) {
+            for (int row = 0; row < numElements; ++row) {
+                lineNum = lineNums.get(row);
                 Text text = data.get(row);
 
                 //  Create a tokenizer.
@@ -526,7 +532,6 @@ public class TabDataReader implements DataReader {
 
         } catch (NumberFormatException e) {
             ++column;
-            ++lineNum;
             String msg = "null";
             if (token != null)
                 msg = token.toString();
@@ -534,7 +539,6 @@ public class TabDataReader implements DataReader {
                     msg, lineNum, column, names.get(column - 1)),e);
 
         } catch (NoSuchElementException e) {
-            ++lineNum;
             throw new IOException(MessageFormat.format(RESOURCES.getString("eolErr"),lineNum), e);
         }
 
@@ -552,6 +556,7 @@ public class TabDataReader implements DataReader {
         //  Clean up before leaving.
         TextTokenizer.recycle(tokenizer);
         FastTable.recycle(data);
+        FastTable.recycle(lineNums);
         FastTable.recycle(arrays);
         FastTable.recycle(arrParams);
     }

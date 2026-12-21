@@ -5,19 +5,17 @@
  *
  * This library is free software; you can redistribute it and/or modify it under the terms
  * of the GNU Lesser General Public License as published by the Free Software Foundation;
- * either version 2 of the License, or (at your option) any later version.
+ * either version 3 of the License, or (at your option) any later version.
  *
  * This library is distributed in the hope that it will be useful, but WITHOUT ANY
  * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
- * PARTICULAR PURPOSE. See the GNU Library General Public License for more details.
+ * PARTICULAR PURPOSE. See the GNU Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License along with
- * this program; if not, write to the Free Software Foundation, Inc., 59 Temple Place -
- * Suite 330, Boston, MA 02111-1307, USA. Or visit: http://www.gnu.org/licenses/lgpl.html
+ * this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package jahuwaldt.js.datareader;
 
-import jahuwaldt.io.FileUtils;
 import jahuwaldt.js.unit.EditUnitSetDialog;
 import jahuwaldt.js.unit.UnitSet;
 import jahuwaldt.swing.AppUtilities;
@@ -152,12 +150,10 @@ public class TREETOPSDataReader implements DataReader {
         int answer = DataReader.NO;
 
         pathName = pathName.trim();
-        String prefix = FileUtils.getFileNameWithoutExtension(pathName);
-        pathName = pathName.toLowerCase();
         
-        File crfFile = new File(prefix + ".crf");
+        File crfFile = crfFileFor(pathName);
         if (crfFile.exists()) {
-            if (pathName.endsWith(".dat")) {
+            if (pathName.toLowerCase().endsWith(".dat")) {
                 answer = DataReader.YES;
             }
         }
@@ -223,7 +219,7 @@ public class TREETOPSDataReader implements DataReader {
         List<DataSet> data = datReader.read(pathName, input);
         
         //  Now parse the CRF file to define the names for each column in the table.
-        File crfFile = new File(FileUtils.getFileNameWithoutExtension(pathName) + ".crf");
+        File crfFile = crfFileFor(pathName);
         read(crfFile, data.get(0).get(0), nativeUnits);
         
         return data;
@@ -234,6 +230,19 @@ public class TREETOPSDataReader implements DataReader {
      * 
      * @return The unit set for the data in the file.
      */
+    /**
+     * Return the ".crf" file that goes with the specified ".dat" file (same folder,
+     * same name).
+     */
+    private static File crfFileFor(String pathName) {
+        File dat = new File(pathName.trim());
+        String name = dat.getName();
+        int idx = name.lastIndexOf('.');
+        if (idx > 0)
+            name = name.substring(0, idx);
+        return new File(dat.getParentFile(), name + ".crf");
+    }
+
     private static UnitSet askForUnitSet() {
         
         //  Define the default unit set for the locale.

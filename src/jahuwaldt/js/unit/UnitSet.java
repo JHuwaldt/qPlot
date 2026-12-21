@@ -5,15 +5,14 @@
  *
  * This library is free software; you can redistribute it and/or modify it under the terms
  * of the GNU Lesser General Public License as published by the Free Software Foundation;
- * either version 2 of the License, or (at your option) any later version.
+ * either version 3 of the License, or (at your option) any later version.
  *
  * This library is distributed in the hope that it will be useful, but WITHOUT ANY
  * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
- * PARTICULAR PURPOSE. See the GNU Library General Public License for more details.
+ * PARTICULAR PURPOSE. See the GNU Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License along with
- * this program; if not, write to the Free Software Foundation, Inc., 59 Temple Place -
- * Suite 330, Boston, MA 02111-1307, USA. Or visit: http://www.gnu.org/licenses/lgpl.html
+ * this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package jahuwaldt.js.unit;
 
@@ -209,7 +208,7 @@ public final class UnitSet implements Cloneable {
         }
         {
             Unit[] unitArr = {KILOGRAM.times(CM.pow(2).divide(SECOND)), KILOGRAM.times(METER.pow(2).divide(SECOND)),
-                    POUND.times(FOOT.pow(2).divide(SECOND)), SLUG.pow(2).times(FOOT.divide(SECOND)) };
+                    POUND.times(FOOT.pow(2).divide(SECOND)), SLUG.times(FOOT.pow(2).divide(SECOND)) };
             SETS.put(SetType.ANGULAR_MOMENTUM, unitArr);
         }
         {
@@ -284,6 +283,7 @@ public final class UnitSet implements Cloneable {
      * @param system The Unit System type.
      */
     public UnitSet(UnitSystem system) {
+        Objects.requireNonNull(system, "system == null");
         //  Define the fundamental units.
         time = SECOND;
         angle = DEG;
@@ -336,10 +336,13 @@ public final class UnitSet implements Cloneable {
      * Returns an array of units of the specified type (array of related units).
      *
      * @param type The unit type to return an array of units for.
-     * @return The unit set array requested
+     * @return A copy of the unit set array requested (changing it does not change the set).
      */
     public static Unit[] getSet(SetType type) {
-        return SETS.get(type);
+        synchronized (SETS) {
+            Unit[] set = SETS.get(type);
+            return (set != null ? set.clone() : null);      //  Return a copy so that the master list can't be changed.
+        }
     }
 
     /**
@@ -387,6 +390,8 @@ public final class UnitSet implements Cloneable {
             force = NEWTON;
         else if (equivUnit(mass, KILOGRAM) && equivUnit(accel, G))
             force = KILOGRAM_FORCE;
+        else if (equivUnit(mass, GRAM) && equivUnit(accel, CENTIMETER.divide(SECOND.pow(2))))
+            force = DYNE;
         else if (equivUnit(mass, SLUG) && equivUnit(accel, FPS2))
             force = POUND_FORCE;
         else if (equivUnit(mass, SLINCH) && equivUnit(accel, IPS2))
@@ -420,7 +425,7 @@ public final class UnitSet implements Cloneable {
         rotStiffness = force.times(length).divide(angle).asType(RotationalStiffness.class);
         rotDamping = force.times(length).divide(angularVelocity).asType(RotationalDamping.class);
         
-        //  The derived units are not consistent.
+        //  The derived units are now consistent with the fundamental units.
         isConsistent = true;
 
         //  Make sure the newly derived units are in the unit sets.
@@ -475,118 +480,118 @@ public final class UnitSet implements Cloneable {
         //  Time
         Unit[] set = getSet(SetType.TIME);
         if (!unitInSet(set, time))
-            addUnitToSet(set, time);
+            addUnitToSet(SetType.TIME, time);
 
         //  Mass
         set = getSet(SetType.MASS);
         if (!unitInSet(set, mass))
-            addUnitToSet(set, mass);
+            addUnitToSet(SetType.MASS, mass);
 
         //  Length
         set = getSet(SetType.LENGTH);
         if (!unitInSet(set, length))
-            addUnitToSet(set, length);
+            addUnitToSet(SetType.LENGTH, length);
 
         //  Angle
         set = getSet(SetType.ANGLE);
         if (!unitInSet(set, angle))
-            addUnitToSet(set, angle);
+            addUnitToSet(SetType.ANGLE, angle);
 
         
         //  Area
         set = getSet(SetType.AREA);
         if (!unitInSet(set, area))
-            addUnitToSet(set, area);
+            addUnitToSet(SetType.AREA, area);
         
         //  Volume
         set = getSet(SetType.VOLUME);
         if (!unitInSet(set, volume))
-            addUnitToSet(set, volume);
+            addUnitToSet(SetType.VOLUME, volume);
         
         //  Velocity
         set = getSet(SetType.VELOCITY);
         if (!unitInSet(set, velocity))
-            addUnitToSet(set, velocity);
+            addUnitToSet(SetType.VELOCITY, velocity);
         
         //  Acceleration
         set = getSet(SetType.ACCELERATION);
         if (!unitInSet(set, accel))
-            addUnitToSet(set, accel);
+            addUnitToSet(SetType.ACCELERATION, accel);
         
         //  Force
         set = getSet(SetType.FORCE);
         if (!unitInSet(set, force))
-            addUnitToSet(set, force);
+            addUnitToSet(SetType.FORCE, force);
         
         //  Mass density
         set = getSet(SetType.MASS_DENSITY);
         if (!unitInSet(set, massDensity))
-            addUnitToSet(set, massDensity);
+            addUnitToSet(SetType.MASS_DENSITY, massDensity);
 
         //  Inertia
         set = getSet(SetType.INERTIA);
         if (!unitInSet(set, inertia))
-            addUnitToSet(set, inertia);
+            addUnitToSet(SetType.INERTIA, inertia);
 
         //  Angular velocity
         set = getSet(SetType.ANGULAR_VELOCITY);
         if (!unitInSet(set, angularVelocity))
-            addUnitToSet(set, angularVelocity);
+            addUnitToSet(SetType.ANGULAR_VELOCITY, angularVelocity);
         
         //  Angular acceleration
         set = getSet(SetType.ANGULAR_ACCELERATION);
         if (!unitInSet(set, angularAcceleration))
-            addUnitToSet(set, angularAcceleration);
+            addUnitToSet(SetType.ANGULAR_ACCELERATION, angularAcceleration);
         
         //  Pressure
         set = getSet(SetType.PRESSURE);
         if (!unitInSet(set, pressure))
-            addUnitToSet(set, pressure);
+            addUnitToSet(SetType.PRESSURE, pressure);
         
         //  Torque
         set = getSet(SetType.TORQUE);
         if (!unitInSet(set, torque))
-            addUnitToSet(set, torque);
+            addUnitToSet(SetType.TORQUE, torque);
         
         //  Angular Momentum
         set = getSet(SetType.ANGULAR_MOMENTUM);
         if (!unitInSet(set, angMomentum))
-            addUnitToSet(set, angMomentum);
+            addUnitToSet(SetType.ANGULAR_MOMENTUM, angMomentum);
         
         //  Angular Momentum Rate
         set = getSet(SetType.ANGULAR_MOMENTUM_RATE);
         if (!unitInSet(set, angMomentumRate))
-            addUnitToSet(set, angMomentumRate);
+            addUnitToSet(SetType.ANGULAR_MOMENTUM_RATE, angMomentumRate);
         
         //  Magnetic Flux Density
         set = getSet(SetType.MAGNETIC_FLUX_DENSITY);
         if (!unitInSet(set, magFluxDensity))
-            addUnitToSet(set, magFluxDensity);
+            addUnitToSet(SetType.MAGNETIC_FLUX_DENSITY, magFluxDensity);
         
         //  Inverse Time
         set = getSet(SetType.INV_TIME);
         if (!unitInSet(set, invTime))
-            addUnitToSet(set, invTime);
+            addUnitToSet(SetType.INV_TIME, invTime);
         
         //  Linear Stiffness
         set = getSet(SetType.LINEAR_STIFFNESS);
         if (!unitInSet(set, linStiffness))
-            addUnitToSet(set, linStiffness);
+            addUnitToSet(SetType.LINEAR_STIFFNESS, linStiffness);
         
         //  Linear Damping
         set = getSet(SetType.LINEAR_DAMPING);
         if (!unitInSet(set, linDamping))
-            addUnitToSet(set, linDamping);
+            addUnitToSet(SetType.LINEAR_DAMPING, linDamping);
         
         //  Rotational Stiffness
         set = getSet(SetType.ROT_STIFFNESS);
         if (!unitInSet(set, rotStiffness))
-            addUnitToSet(set, rotStiffness);
+            addUnitToSet(SetType.ROT_STIFFNESS, rotStiffness);
         
         //  Rotational Damping
         set = getSet(SetType.ROT_DAMPING);
         if (!unitInSet(set, rotDamping))
-            addUnitToSet(set, rotDamping);
+            addUnitToSet(SetType.ROT_DAMPING, rotDamping);
                 
     }
 
@@ -605,12 +610,17 @@ public final class UnitSet implements Cloneable {
      * Method that adds the specified unit to the specified array of units by creating a
      * new array and adding the unit to the end of it.
      */
-    private Unit[] addUnitToSet(Unit[] set, Unit unit) {
-        int size = set.length;
-        Unit[] newArray = new Unit[size + 1];
-        System.arraycopy(set, 0, newArray, 0, size);
-        newArray[size] = unit;
-        return newArray;
+    private void addUnitToSet(SetType type, Unit unit) {
+        synchronized (SETS) {
+            Unit[] set = SETS.get(type);
+            if (unitInSet(set, unit))
+                return;
+            int size = set.length;
+            Unit[] newArray = new Unit[size + 1];
+            System.arraycopy(set, 0, newArray, 0, size);
+            newArray[size] = unit;
+            SETS.put(type, newArray);
+        }
     }
 
     /**
@@ -929,6 +939,9 @@ public final class UnitSet implements Cloneable {
             // Make a shallow copy.
             result = super.clone();
 
+            //  The clone must not share the original's listeners.
+            ((UnitSet)result).propertyChange = new PropertyChangeSupport(result);
+
         } catch (Exception e) {
             // Can't happen if this object implements Cloneable.
             e.printStackTrace();
@@ -1016,7 +1029,7 @@ public final class UnitSet implements Cloneable {
     /**
      * Use this object to notify uses of changes in the inputs to a body part.
      */
-    private transient final PropertyChangeSupport propertyChange = new PropertyChangeSupport(this);
+    private transient PropertyChangeSupport propertyChange = new PropertyChangeSupport(this);
     
     public synchronized void addPropertyChangeListener(PropertyChangeListener l) {
         propertyChange.addPropertyChangeListener(l);
@@ -1041,17 +1054,17 @@ public final class UnitSet implements Cloneable {
         }
     }
     
-	/**
- 	* Holds the default XML representation for this class.
- 	*/
-	protected static final XMLFormat<UnitSet> XML = new XMLFormat<UnitSet>(UnitSet.class) {
+    /**
+    * Holds the default XML representation for this class.
+    */
+    protected static final XMLFormat<UnitSet> XML = new XMLFormat<UnitSet>(UnitSet.class) {
 
-		@Override
-		public UnitSet newInstance(Class<UnitSet> cls, XMLFormat.InputElement xml) throws XMLStreamException {
+        @Override
+        public UnitSet newInstance(Class<UnitSet> cls, XMLFormat.InputElement xml) throws XMLStreamException {
             
             //  Parse out the unit system type.
             UnitSystem[] systems = UnitSystem.values();
-			int typeIdx = xml.getAttribute("type", 0);
+            int typeIdx = xml.getAttribute("type", 0);
             UnitSystem type = systems[typeIdx];
             
             //  Create the new unit set.
@@ -1074,20 +1087,20 @@ public final class UnitSet implements Cloneable {
             return db;
         }
         
-		@Override
-		public void read(XMLFormat.InputElement xml, UnitSet db) throws XMLStreamException {
+        @Override
+        public void read(XMLFormat.InputElement xml, UnitSet db) throws XMLStreamException {
             //  Nothing to do.  Already read everything in in "newInstance".
-		}
+        }
 
-		@Override
-		public void write(UnitSet db, XMLFormat.OutputElement xml) throws XMLStreamException {
-			xml.setAttribute("type", db.type.ordinal());
+        @Override
+        public void write(UnitSet db, XMLFormat.OutputElement xml) throws XMLStreamException {
+            xml.setAttribute("type", db.type.ordinal());
             xml.setAttribute("isConsistent", db.isConsistent);
             xml.setAttribute("time", db.time.toString());
             xml.setAttribute("length", db.length.toString());
             xml.setAttribute("mass", db.mass.toString());
             xml.setAttribute("angle", db.angle.toString());
         }
-	};
-	
+    };
+    
 }

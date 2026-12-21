@@ -1,28 +1,26 @@
 /*
  *   MatV4DataReader  -- Translates DataSets containing ArrayParams to and from MatLab V4 array files.
  *
- *   Copyright (C) 2008-2026, by Joseph A. Huwaldt. All rights reserved.
+ *   Copyright (C) 2008-2026 by Joseph A. Huwaldt
+ *   All rights reserved.
  *   
  *   This library is free software; you can redistribute it and/or
  *   modify it under the terms of the GNU Lesser General Public
  *   License as published by the Free Software Foundation; either
- *   version 2 of the License, or (at your option) any later version.
+ *   version 3 of the License, or (at your option) any later version.
  *   
  *   This library is distributed in the hope that it will be useful,
  *   but WITHOUT ANY WARRANTY; without even the implied warranty of
  *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- *   Library General Public License for more details.
+ *   Lesser General Public License for more details.
  *
  *  You should have received a copy of the GNU Lesser General Public License
- *  along with this program; if not, write to the Free Software
- *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
- *  Or visit:  http://www.gnu.org/licenses/lgpl.html
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package jahuwaldt.js.datareader;
 
 import jahuwaldt.io.FileUtils;
 import jahuwaldt.swing.AppUtilities;
-import jahuwaldt.tools.math.MathTools;
 import java.awt.Frame;
 import java.io.*;
 import java.nio.*;
@@ -208,9 +206,8 @@ public class MatV4DataReader implements DataReader {
         String caseName = FileUtils.getFileNameWithoutExtension(pathName);
         DataCase aCase = DataCase.newInstance(caseName);
 
-        while (input.available() > 0) {
-            //	Read in the header data.
-            HeaderData hd = readHeaderData(input);
+        //	Read matrices until the end of the file (the header is null there).
+        for (HeaderData hd = readHeaderData(input); hd != null; hd = readHeaderData(input, true)) {
 
             //	Read in the array name.
             Text name = readArrayName(hd, input);
@@ -424,6 +421,24 @@ public class MatV4DataReader implements DataReader {
 	*  @return The header data extracted from the input stream.
 	*/
 	private HeaderData readHeaderData(InputStream is) throws IOException {
+		return readHeaderData(is, false);
+	}
+
+	/**
+	*  Read the specified number of bytes, looping over short reads.
+	*  @return The number of bytes read, which is less than size only at the end of the stream.
+	*/
+	private static int readFully(InputStream is, byte[] bytes, int size) throws IOException {
+		int total = 0;
+		while (total < size) {
+			int n = is.read(bytes, total, size - total);
+			if (n < 0)	break;
+			total += n;
+		}
+		return total;
+	}
+
+	private HeaderData readHeaderData(InputStream is, boolean eofOK) throws IOException {
 	
 		//	Create a header object.
 		HeaderData hd = new HeaderData();
@@ -431,7 +446,11 @@ public class MatV4DataReader implements DataReader {
 		//	Read in the 20 byte header.
 		int size = 5*4;
 		byte[] bytes = ArrayFactory.BYTES_FACTORY.array(size);
-		int numRead = is.read(bytes, 0, size);
+		int numRead = readFully(is, bytes, size);
+		if (numRead == 0 && eofOK) {
+			ArrayFactory.BYTES_FACTORY.recycle(bytes);
+			return null;		//	Clean end of file, no more matrices.
+		}
 		if (numRead != size)	throw new IOException("Could not read the MatLab V4 file header.");
 		
 		//	Determine the byte order.
@@ -453,22 +472,22 @@ public class MatV4DataReader implements DataReader {
 				type -= 1000;
 			}
 			
-			//	Is the data column-wise or row-wise.
-			int columnWise = (int)MathTools.roundToPlace(type, 2);
+			//	The type code is MOPT: M = byte order (already removed), O = 0 for column-wise data,
+			//	P = precision, T = 0 for numeric or 1 for text.
+			int columnWise = (type/100) % 10;
 			if (columnWise != 0)
 				throw new IOException("Can only read column-wise data from MatLab V4 file.");
 			
 			//	What form is the data in (double, single, various integer types).
-			hd.precision = (int)MathTools.roundToPlace(type, 1);
+			hd.precision = (type/10) % 10;
 			if (hd.precision < 0 || hd.precision > 3)
 				throw new IOException("Unrecognized precision value in MatLab V4 file.  Must be 0, 1, 2, or 3.");
-			type -= 10*hd.precision;
 			
 			//	Is the data numeric or textual?
-			if (type != 0)
+			if (type % 10 != 0 || type >= 1000)
 				throw new IOException("Can only read numeric data, not textual from MatLab V4 file.");
 			
-			//	Read in the number of rows.
+//	Read in the number of rows.
 			hd.mrows = buffer.getInt();
 			if (hd.mrows <= 0)	throw new IOException("Bad number of rows in MatLab V4 file. Must be at least 1.");
 			
@@ -520,7 +539,7 @@ public class MatV4DataReader implements DataReader {
 		try {
 		
 			//	Read in the array name bytes.
-			int num = is.read(bytes, 0, hd.namelen);
+			int num = readFully(is, bytes, hd.namelen);
 			if (num != hd.namelen)	throw new IOException("Could not read array name from MatLab V4 file.");
 			
 			//	Convert the bytes to a String.
@@ -570,7 +589,7 @@ public class MatV4DataReader implements DataReader {
 		//	Read in the remaining data into a byte buffer.
 		byte[] bytes = ArrayFactory.BYTES_FACTORY.array(size);
 		try {
-			int num = is.read(bytes, 0, size);
+			int num = readFully(is, bytes, size);
 			if (num != size)	throw new IOException("Unexpected end of file encountered in MatLab V4 file.");
 			
 			//	Create a byte buffer to translate the bytes.

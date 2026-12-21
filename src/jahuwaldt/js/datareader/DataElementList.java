@@ -5,15 +5,14 @@
  *
  * This library is free software; you can redistribute it and/or modify it under the terms
  * of the GNU Lesser General Public License as published by the Free Software Foundation;
- * either version 2 of the License, or (at your option) any later version.
+ * either version 3 of the License, or (at your option) any later version.
  *
  * This library is distributed in the hope that it will be useful, but WITHOUT ANY
  * WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
- * PARTICULAR PURPOSE. See the GNU Library General Public License for more details.
+ * PARTICULAR PURPOSE. See the GNU Lesser General Public License for more details.
  *
  * You should have received a copy of the GNU Lesser General Public License along with
- * this program; if not, write to the Free Software Foundation, Inc., 59 Temple Place -
- * Suite 330, Boston, MA 02111-1307, USA. Or visit: http://www.gnu.org/licenses/lgpl.html
+ * this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package jahuwaldt.js.datareader;
 
@@ -328,7 +327,7 @@ public abstract class DataElementList<E extends DataElement> extends AbstractLis
     public void setName(CharSequence name) {
         if (name == null)
             throw new NullPointerException(MessageFormat.format(
-                    RESOURCES.getString("paramNullErr"),"unit"));
+                    RESOURCES.getString("paramNullErr"),"name"));
         _name = name;
     }
 
@@ -349,7 +348,7 @@ public abstract class DataElementList<E extends DataElement> extends AbstractLis
             return false;
 
         DataElementList<?> that = (DataElementList<?>)obj;
-        if (!this._name.equals(that._name))
+        if (!this._name.toString().equals(that._name.toString()))
             return false;
         if (this._userData == null) {
             if (that._userData != null)

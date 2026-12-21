@@ -7,17 +7,15 @@
  *   This library is free software; you can redistribute it and/or
  *   modify it under the terms of the GNU Lesser General Public
  *   License as published by the Free Software Foundation; either
- *   version 2 of the License, or (at your option) any later version.
+ *   version 3 of the License, or (at your option) any later version.
  *   
  *   This library is distributed in the hope that it will be useful,
  *   but WITHOUT ANY WARRANTY; without even the implied warranty of
  *   MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
- *   Library General Public License for more details.
+ *   Lesser General Public License for more details.
  *
  *  You should have received a copy of the GNU Lesser General Public License
- *  along with this program; if not, write to the Free Software
- *  Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
- *  Or visit:  http://www.gnu.org/licenses/lgpl.html
+ *  along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 package jahuwaldt.js.datareader;
 
@@ -211,13 +209,13 @@ public class OTISDataReader implements DataReader {
 			set.add(aCase);
 			
 			//	Is there any more data?
-			reader.mark(10240);
-			aLine = reader.readLine();
-			while (aLine != null && aLine.trim().equals("")) {
+			//	Skip any blank lines, then back up to the start of the first non-blank line.
+			do {
+				reader.mark(10240);
 				aLine = reader.readLine();
-			}
-			reader.reset();
+			} while (aLine != null && aLine.trim().equals(""));
 			if (aLine == null)	break;
+			reader.reset();
 		}
 		
 		//	If there is only one run, then the "Run #" part can be left out.
