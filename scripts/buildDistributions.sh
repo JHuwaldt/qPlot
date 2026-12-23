@@ -8,6 +8,9 @@
 # system since it depends on local copies of the third party libraries.
 # Comment that section out to run this script on your system.
 
+# Run from the project folder, wherever this script is started from.
+cd "$(dirname "$0")/.." || exit 1
+
 # Build the windows distribution.
 DEST_FILE_PFX="qPlot_Windows"
 DEST_DIR="dist/"$DEST_FILE_PFX

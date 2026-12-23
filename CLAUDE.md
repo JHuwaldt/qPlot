@@ -56,5 +56,5 @@ This compiles and runs the JUnit 5 tests in `test/` (in the default package) aga
 ## Releases and licensing
 
 - The version is set in three places: `build.xml`, `resources/appStrings.properties` (`appVersion`) and `README.txt`, which also holds the revision history.
-- `buildDistributions.sh` packages releases; its source archive comes from `git archive HEAD`, and it also needs files from `../MyJavaLib`.
+- `scripts/buildDistributions.sh` packages releases; its source archive comes from `git archive HEAD`, and it also needs files from `../MyJavaLib`.
 - The program is GPL v3 or later; the code under `src/jahuwaldt/` is mostly LGPL v3 or later. Each source file's header states its own license, so keep it.
